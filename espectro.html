@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Espectro E.030-2026</title>
+<meta name="claude:search" content="Calculadora web del espectro de pseudo-aceleraciones de diseño en las direcciones X e Y según la norma peruana E.030-2026. Se eligen zona, suelo, Vs30, categoría, sistema estructural e irregularidades, y la página dibuja el espectro y da la tabla T vs Sa/g para copiar a ETABS o SAP2000, o para descargar como archivo Excel con hojas de parámetros y espectros. Herramienta de ingeniería sísmica tipo hoja de cálculo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eceae6,#14130f);--panel:light-dark(#fff,#221f1c);--ink:light-dark(#111,#eeeae4);--mute:light-dark(#5b5650,#a8a198);--line:light-dark(#cfcac2,#3a3530);--acc:#e0412b;--y:light-dark(#1d4e89,#7fb0ea)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-weight:700;line-height:1.05;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.scroll{overflow-x:auto}
+button,select,input{font:inherit;font-size:16px;color:var(--ink)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav.top{background:#0d2d4f;color:#fff}
+nav.top .wrap{display:flex;align-items:center;justify-content:space-between;min-height:56px;gap:12px;flex-wrap:wrap}
+nav.top a{color:#fff;text-decoration:none;font-weight:700;display:inline-flex;align-items:center;gap:8px;min-height:44px}
+header{background:#123a63 linear-gradient(rgba(255,255,255,.09) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(255,255,255,.09) 1px,transparent 1px) 0 0/24px 24px;color:#fff;padding:30px 0 34px;margin-bottom:20px}
+header .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+@media(max-width:760px){header .wrap{grid-template-columns:minmax(0,1fr)}}
+header h1{font-size:clamp(30px,5vw,48px);font-weight:800}
+header p{margin:10px 0 0;color:rgba(255,255,255,.78);max-width:64ch}
+.fx{border:2px solid rgba(255,255,255,.75);padding:12px 18px;font:600 clamp(18px,2.6vw,24px)/1.2 "JetBrains Mono",ui-monospace,monospace;white-space:nowrap;background:rgba(13,45,79,.55)}
+.fx small{display:block;font-size:12px;color:rgba(255,255,255,.7);font-weight:500;margin-top:4px}
+.fx b{color:#ff8a78}
+</style>
+<nav class="top"><div class="wrap"><a href="index.html">← Guilber Alberca Vallejos · Ing. Civil</a><span style="font-size:14px;opacity:.75">Herramienta 01 · Espectro E.030-2026</span></div></nav>
+<header>
+  <div class="wrap">
+    <div>
+      <h1>Espectro de diseño X–Y, E.030-2026</h1>
+      <p>Pseudo-aceleraciones inelásticas para cada dirección según la RM 183-2026-VIVIENDA. Cambia cualquier dato y el espectro, la tabla y el Excel se actualizan al instante.</p>
+    </div>
+    <div class="fx">Sa = <b>Z·U·C·S</b> / R · g<small>R = R0 · Ia · Ip · Art. 41.1 y 26</small></div>
+  </div>
+</header>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;box-shadow:0 1px 0 var(--line)}
+form.card{border-top:5px solid #123a63}
+.card h2{font-size:18px;margin-bottom:10px}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+select,input[type=number]{width:100%;min-height:44px;padding:8px 10px;background:var(--panel);border:1px solid var(--line);border-radius:4px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.dir{border-top:1px solid var(--line);margin-top:16px;padding-top:6px}
+.dir h2 .sw{display:inline-block;width:14px;height:4px;vertical-align:middle;margin-right:8px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:var(--ink);margin:4px 0;min-height:32px}
+.chk input{width:20px;height:20px;margin-top:2px;flex:none}
+details{margin-top:6px}summary{cursor:pointer;font-size:14px;padding:8px 0;min-height:44px;display:flex;align-items:center}
+.hide{display:none}
+.note{font-size:13px;color:var(--mute);margin-top:6px}
+</style>
+<main class="wrap grid">
+<form class="card" id="f" autocomplete="off">
+  <h2>Sitio y uso</h2>
+  <div class="row2">
+    <div><label for="zona">Zona</label>
+      <select id="zona"><option value="4">Zona 4 · Z = 0.45</option><option value="3">Zona 3 · Z = 0.35</option><option value="2" selected>Zona 2 · Z = 0.25</option><option value="1">Zona 1 · Z = 0.10</option></select></div>
+    <div><label for="suelo">Perfil de suelo</label>
+      <select id="suelo"><option>S0</option><option>S1</option><option selected>S2</option><option>S3</option><option>S4</option></select></div>
+  </div>
+  <div id="vsBox"><label for="vs30">Vs30 (m/s), vacío = desconocido</label>
+    <input type="number" id="vs30" min="0" step="1" placeholder="Extremo desfavorable"></div>
+  <div id="sitio" class="hide">
+    <p class="note">Zona 4 con S4: la norma exige análisis de respuesta de sitio. Ingrese los valores del estudio.</p>
+    <div class="row2"><div><label for="Sm">S</label><input type="number" id="Sm" step="0.01" value="1.3"></div>
+    <div><label for="TPm">TP (s)</label><input type="number" id="TPm" step="0.01" value="1.2"></div></div>
+    <label for="TLm">TL (s)</label><input type="number" id="TLm" step="0.01" value="1.6">
+  </div>
+  <label for="cat">Categoría</label>
+  <select id="cat"><option value="A1">A1 · Esencial (salud) · U = 1.5</option><option value="A2">A2 · Esencial · U = 1.5</option><option value="B">B · Importante · U = 1.3</option><option value="C" selected>C · Común · U = 1.0</option></select>
+  <label class="chk hide" id="aisBox"><input type="checkbox" id="ais"> Salud con aislamiento sísmico (U = 1.0)</label>
+
+  <div id="dirs"></div>
+
+  <div class="dir"><h2>Rango de periodos</h2>
+    <div class="row2"><div><label for="tmax">T máx (s)</label><input type="number" id="tmax" value="6" step="0.5" min="0.5"></div>
+    <div><label for="dt">ΔT (s)</label><input type="number" id="dt" value="0.01" step="0.01" min="0.001"></div></div>
+  </div>
+</form>
+
+<style>
+.res{display:grid;gap:16px}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.kp div{background:var(--panel);padding:10px 12px}
+.kp b{display:block;font-size:26px;line-height:1.1;font-weight:800}
+.kp span{font-size:13px;color:var(--mute)}
+.kp .x b{color:var(--acc)}.kp .y b{color:var(--y)}
+#warn:empty{display:none}
+#warn{background:light-dark(#fbe9e5,#3a1d17);border:1px solid var(--acc);border-radius:6px;padding:10px 14px;font-size:14px}
+#warn p{margin:4px 0}
+svg{width:100%;height:340px;display:block}
+.leg{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;margin-top:6px}
+.leg i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
+</style>
+<section class="res">
+  <div class="kp" id="kp"></div>
+  <div id="warn"></div>
+  <div class="card">
+    <h2 id="ttl">Espectro inelástico de pseudo-aceleraciones</h2>
+    <svg id="ch" role="img" aria-label="Gráfico del espectro Sa/g versus periodo"></svg>
+    <div class="leg"><span><i style="background:var(--acc)"></i>Dirección X</span><span><i style="background:var(--y)"></i>Dirección Y</span><span><i style="background:var(--mute)"></i>Vertical (2/3)</span></div>
+  </div>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.bar button{min-height:44px;padding:8px 14px;border:1px solid var(--ink);background:var(--panel);border-radius:4px;cursor:pointer}
+.bar button.p{background:var(--ink);color:var(--panel)}
+.bar .ok{align-self:center;font-size:14px;color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-weight:600;color:var(--mute);font-size:13px}
+tr.k td{font-weight:700}
+.tb{max-height:420px;overflow:auto}
+</style>
+  <div class="card">
+    <h2>Tabla para ETABS / SAP2000</h2>
+    <div class="bar">
+      <button type="button" class="p" id="xls" style="background:#1d6f42;border-color:#1d6f42;color:#fff">Descargar Excel (.xlsx)</button>
+      <button type="button" class="p" data-c="x">Copiar espectro X</button>
+      <button type="button" class="p" data-c="y">Copiar espectro Y</button>
+      <button type="button" data-c="v">Copiar vertical</button>
+      <button type="button" data-c="all">Copiar tabla completa</button>
+      <span class="ok" id="ok" aria-live="polite"></span>
+    </div>
+    <p class="note">Copia dos columnas T (s) y Sa/g. Péguelas en un .txt y en ETABS use Define › Functions › Response Spectrum › From File (Period vs Value), con factor de escala g = 9.81 en el caso de carga.</p>
+    <div class="tb scroll"><table><thead><tr><th>T (s)</th><th>C</th><th>Sa/g X</th><th>Sa/g Y</th><th>Sa X (m/s²)</th><th>Sa Y (m/s²)</th></tr></thead><tbody id="tb"></tbody></table></div>
+  </div>
+  <p class="note">Valores tomados del texto de la NTE E.030-2026. Verifíquelos con la norma oficial antes de usarlos en un proyecto. C/R ≥ 0.11 (Art. 34.2) se revisa con el periodo fundamental en el análisis estático.</p>
+</section>
+</main>
+<div style="height:32px"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id), g=9.81;
+const Z={4:.45,3:.35,2:.25,1:.10};
+const VS={S2:[350,550],S3:[200,350]};
+const ST={4:{S0:.8,S1:1,S2:[1,1.1],S3:[1.1,1.2],S4:null},3:{S0:.8,S1:1,S2:[1,1.15],S3:[1.15,1.2],S4:1.3},2:{S0:.8,S1:1,S2:[1,1.3],S3:[1.3,1.4],S4:1.7},1:{S0:.8,S1:1,S2:[1,1.3],S3:[1.3,1.6],S4:2.4}};
+const TP={S0:.3,S1:.4,S2:[.4,.6],S3:[.6,.9],S4:1.2}, TL={S0:3,S1:2.5,S2:[2.5,2],S3:[2,1.6],S4:1.6};
+const U={A1:1.5,A2:1.5,B:1.3,C:1};
+const R0=[["Concreto armado · Pórticos",8],["Concreto armado · Dual",7],["Concreto armado · Muros estructurales",6],["Concreto armado · Muros de ductilidad limitada",3.5],["Albañilería armada o confinada",3],["Acero · SMF",8],["Acero · IMF",5],["Acero · OMF",4],["Acero · SCBF",7],["Acero · OCBF",4],["Acero · EBF",8],["Madera (esfuerzos admisibles)",7],["Péndulo invertido",2.5]];
+const IA=[["Piso blando o piso débil",.75],["Irregularidad extrema de rigidez o resistencia",.5,1],["Irregularidad de masa o peso",.9],["Irregularidad geométrica vertical",.9],["Discontinuidad en sistemas resistentes",.8],["Discontinuidad extrema de sistemas resistentes",.6,1]];
+const IP=[["Irregularidad torsional",.75],["Irregularidad torsional extrema",.6,1],["Esquinas entrantes",.9],["Discontinuidad del diafragma",.85],["Sistemas no paralelos",.9]];
+
+const chk=(d,p,arr)=>arr.map((r,i)=>`<label class="chk"><input type="checkbox" id="${d}${p}${i}"> ${r[0]} · ${r[1].toFixed(2)}</label>`).join('');
+$('dirs').innerHTML=['x','y'].map(d=>`<div class="dir"><h2><span class="sw" style="background:var(--${d=='x'?'acc':'y'})"></span>Dirección ${d.toUpperCase()}</h2>
+<label for="r0${d}">Sistema estructural (R0)</label><select id="r0${d}">${R0.map((r,i)=>`<option value="${i}">${r[0]} · ${r[1]}</option>`).join('')}</select>
+<details><summary>Irregularidad en altura (Ia)</summary>${chk(d,'a',IA)}</details>
+<details><summary>Irregularidad en planta (Ip)</summary>${chk(d,'p',IP)}</details></div>`).join('');
+$('r0y').value=1;
+
+const ip=(v,s,vs)=>{if(!Array.isArray(v))return v;if(vs==null)return v[1];const[a,b]=VS[s],x=Math.min(Math.max(vs,a),b);return v[0]+(b-x)/(b-a)*(v[1]-v[0])};
+const Cf=(T,tp,tl)=>T<.2*tp?1+7.5*T/tp:T<=tp?2.5:T<tl?2.5*tp/T:2.5*tp*tl/T/T;
+const irr=(d,p,arr)=>{let m=1,e=0,any=0;arr.forEach((r,i)=>{if($(d+p+i).checked){any=1;m=Math.min(m,r[1]);if(r[2])e=1}});return{m,e,any}};
+
+const ids=['zona','suelo','vs30','Sm','TPm','TLm','cat','ais','tmax','dt','r0x','r0y',...['x','y'].flatMap(d=>[...IA.map((_,i)=>d+'a'+i),...IP.map((_,i)=>d+'p'+i)])];
+try{const s=JSON.parse(localStorage.getItem('e030-2026')||'{}');ids.forEach(k=>{if(k in s){const e=$(k);e.type=='checkbox'?e.checked=s[k]:e.value=s[k]}})}catch(e){}
+const save=()=>{try{const s={};ids.forEach(k=>{const e=$(k);s[k]=e.type=='checkbox'?e.checked:e.value});localStorage.setItem('e030-2026',JSON.stringify(s))}catch(e){}};
+
+let D=null;
+function calc(){
+  const z=+$('zona').value,s=$('suelo').value,cat=$('cat').value;
+  $('vsBox').classList.toggle('hide',!(s in VS));
+  const man=z==4&&s=='S4';$('sitio').classList.toggle('hide',!man);
+  const aisOk=cat=='A1'&&z>=3;$('aisBox').classList.toggle('hide',!aisOk);
+  const vsr=$('vs30').value, vs=(s in VS&&vsr!=='')?+vsr:null;
+  let S,tp,tl;
+  if(man){S=+$('Sm').value;tp=+$('TPm').value;tl=+$('TLm').value}
+  else{S=ip(ST[z][s],s,vs);tp=ip(TP[s],s,vs);tl=ip(TL[s],s,vs)}
+  const u=aisOk&&$('ais').checked?1:U[cat], zz=Z[z];
+  const W=[];
+  if(vs!=null){const[a,b]=VS[s];if(vs<a||vs>b)W.push(`Vs30 = ${vs} m/s está fuera del rango de ${s} (${a}–${b}); se usa el límite.`)}
+  if(s in VS&&vs==null)W.push(`Sin Vs30: se usa el extremo desfavorable de ${s} (S, TP y TL superiores).`);
+  const dir={};
+  for(const d of['x','y']){
+    const r0=R0[$('r0'+d).value][1],a=irr(d,'a',IA),p=irr(d,'p',IP),R=r0*a.m*p.m;
+    dir[d]={r0,ia:a.m,ip:p.m,R};
+    const any=a.any||p.any,ext=a.e||p.e,D_=d.toUpperCase();
+    let m='';
+    if(cat[0]=='A'){if(z>=2&&any)m='categoría A en zonas 4, 3 y 2 no admite irregularidades.';else if(z==1&&ext)m='categoría A en zona 1 no admite irregularidades extremas.'}
+    else if(cat=='B'&&z>=2&&ext)m='categoría B en zonas 4, 3 y 2 no admite irregularidades extremas.';
+    else if(cat=='C'&&z>=3&&ext)m='categoría C en zonas 4 y 3 no admite irregularidades extremas.';
+    else if(cat=='C'&&z==2&&ext)m='categoría C en zona 2 no admite irregularidades extremas, salvo hasta 2 pisos u 8 m.';
+    if(m)W.push(`<b>Dirección ${D_}:</b> ${m} (Art. 25, Tabla 13)`);
+    if(2.5/R<.11)W.push(`Dirección ${D_}: C/R en la meseta es menor que 0.11; revise Art. 34.2.`);
+  }
+  const tmax=Math.max(+$('tmax').value||6,.2),dt=Math.max(+$('dt').value||.01,.001);
+  let T=[];for(let t=0;t<=tmax+dt/2;t+=dt)T.push(+t.toFixed(6));
+  T.push(.2*tp,tp,tl);T=[...new Set(T.map(t=>+t.toFixed(6)))].filter(t=>t<=tmax+1e-9).sort((a,b)=>a-b);
+  const rows=T.map(t=>{const c=Cf(t,tp,tl),k=zz*u*c*S;return{t,c,x:k/dir.x.R,y:k/dir.y.R}});
+  D={z:zz,u,S,tp,tl,dir,rows,s,vs};
+  const f=(v,n=3)=>v.toFixed(n);
+  $('kp').innerHTML=[["Z",f(zz,2)],["U",f(u,2)],["S",f(S)],["TP (s)",f(tp,2)],["TL (s)",f(tl,2)],["Rx",f(dir.x.R,2),'x'],["Ry",f(dir.y.R,2),'y'],["Sa/g máx X",f(zz*u*2.5*S/dir.x.R,4),'x'],["Sa/g máx Y",f(zz*u*2.5*S/dir.y.R,4),'y']].map(r=>`<div class="${r[2]||''}"><b>${r[1]}</b><span>${r[0]}</span></div>`).join('');
+  $('warn').innerHTML=W.map(w=>`<p>${w}</p>`).join('');
+  $('ttl').textContent=`Espectro inelástico · Z=${f(zz,2)}, U=${f(u,2)}, S=${f(S)} (${s})`;
+  const key=new Set([.2*tp,tp,tl].map(v=>+v.toFixed(6)));
+  $('tb').innerHTML=rows.map(r=>`<tr${key.has(r.t)?' class="k"':''}><td>${f(r.t,3)}</td><td>${f(r.c)}</td><td>${f(r.x,4)}</td><td>${f(r.y,4)}</td><td>${f(r.x*g,4)}</td><td>${f(r.y*g,4)}</td></tr>`).join('');
+  draw();save();
+}
+
+function draw(){
+  if(!D)return;const svg=$('ch'),w=svg.clientWidth||600,h=340,L=54,Rm=12,Tp=14,B=40;
+  const rs=D.rows,tm=rs[rs.length-1].t,ym=Math.max(...rs.map(r=>Math.max(r.x,r.y)))*1.12;
+  const X=t=>L+t/tm*(w-L-Rm),Y=v=>Tp+(1-v/ym)*(h-Tp-B);
+  const st=getComputedStyle(document.documentElement),cl=n=>st.getPropertyValue(n).trim();
+  const pth=k=>rs.map((r,i)=>(i?'L':'M')+X(r.t).toFixed(1)+','+Y(k(r)).toFixed(1)).join('');
+  const nice=v=>{const p=10**Math.floor(Math.log10(v)),m=v/p;return(m<1.5?1:m<3?2:m<7?5:10)*p};
+  const ys=nice(ym/5),xs=nice(tm/8);let gr='';
+  for(let v=0;v<=ym;v+=ys)gr+=`<line x1="${L}" x2="${w-Rm}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${+v.toFixed(3)}</text>`;
+  for(let t=0;t<=tm+1e-9;t+=xs)gr+=`<text x="${X(t)}" y="${h-B+18}" text-anchor="middle">${+t.toFixed(2)}</text>`;
+  const vl=(t,n)=>t<=tm?`<line x1="${X(t)}" x2="${X(t)}" y1="${Tp}" y2="${h-B}" stroke="var(--mute)" stroke-dasharray="3 4"/><text x="${X(t)+4}" y="${Tp+12}" text-anchor="start">${n} = ${D[n.toLowerCase()].toFixed(2)} s</text>`:'';
+  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  svg.innerHTML=`<g font-size="12" fill="var(--mute)" font-family="inherit">${gr}${vl(D.tp,'TP')}${vl(D.tl,'TL')}
+  <text x="${(L+w-Rm)/2}" y="${h-4}" text-anchor="middle">Periodo T (s)</text><text transform="translate(13 ${(Tp+h-B)/2}) rotate(-90)" text-anchor="middle">Sa / g</text></g>
+  <line x1="${L}" x2="${w-Rm}" y1="${h-B}" y2="${h-B}" stroke="var(--ink)"/><line x1="${L}" x2="${L}" y1="${Tp}" y2="${h-B}" stroke="var(--ink)"/>
+  <path d="${pth(r=>2/3*Math.max(r.x,r.y))}" fill="none" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="2 3"/>
+  <path d="${pth(r=>r.y)}" fill="none" stroke="var(--y)" stroke-width="2.5"/>
+  <path d="${pth(r=>r.x)}" fill="none" stroke="var(--acc)" stroke-width="2.5"/>`;
+}
+
+const ro=new ResizeObserver(draw);ro.observe($('ch'));
+$('f').addEventListener('input',calc);$('f').addEventListener('change',calc);
+$('f').addEventListener('submit',e=>e.preventDefault());
+
+document.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',async()=>{
+  if(!D)return;const k=b.dataset.c,rs=D.rows;let t;
+  if(k=='all')t='T(s)\tC\tSa/g X\tSa/g Y\tSa X (m/s2)\tSa Y (m/s2)\n'+rs.map(r=>[r.t.toFixed(4),r.c.toFixed(4),r.x.toFixed(6),r.y.toFixed(6),(r.x*g).toFixed(5),(r.y*g).toFixed(5)].join('\t')).join('\n');
+  else t=rs.map(r=>r.t.toFixed(4)+'\t'+(k=='v'?2/3*Math.max(r.x,r.y):r[k]).toFixed(6)).join('\n');
+  try{await navigator.clipboard.writeText(t);$('ok').textContent='Copiado'}catch(e){$('ok').textContent='No se pudo copiar; seleccione la tabla manualmente'}
+  setTimeout(()=>$('ok').textContent='',2500);
+}));
+const loadXLSX=()=>window.XLSX?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
+$('xls').addEventListener('click',async()=>{
+  if(!D)return;const o=$('ok');o.textContent='Generando Excel…';
+  try{await loadXLSX()}catch(e){o.textContent='No se pudo cargar el generador de Excel (revise su conexión)';return}
+  const z=$('zona').value,cat=$('cat').value,vs=D.vs==null?'No indicado':D.vs,dx=D.dir.x,dy=D.dir.y;
+  const sx=$('r0x').selectedOptions[0].text,sy=$('r0y').selectedOptions[0].text;
+  const P=[['ESPECTRO DE DISEÑO - NTE E.030-2026 (RM 183-2026-VIVIENDA)'],[],
+    ['Parámetro','Valor','Nota'],
+    ['Zona',+z,''],['Z',D.z,'Tabla 1'],['Perfil de suelo',D.s,''],['Vs30 (m/s)',vs,''],
+    ['S',+D.S.toFixed(4),'Tabla 4'],['TP (s)',+D.tp.toFixed(4),'Tabla 5'],['TL (s)',+D.tl.toFixed(4),'Tabla 5'],
+    ['Categoría',cat,''],['U',D.u,'Tabla 7'],[],
+    ['Dirección','X','Y'],['Sistema estructural',sx,sy],['R0',dx.r0,dy.r0],['Ia',dx.ia,dy.ia],['Ip',dx.ip,dy.ip],
+    ['R = R0·Ia·Ip',+dx.R.toFixed(4),+dy.R.toFixed(4)],
+    ['Sa/g meseta',+(D.z*D.u*2.5*D.S/dx.R).toFixed(6),+(D.z*D.u*2.5*D.S/dy.R).toFixed(6)],[],
+    ['Sa = Z·U·C·S/R · g   |   g = 9.81 m/s²'],['Generado',new Date().toLocaleString('es-PE')]];
+  const E=[['T (s)','C','Sa/g X','Sa/g Y','Sa X (m/s²)','Sa Y (m/s²)','Sa/g vertical (2/3)']].concat(
+    D.rows.map(r=>[+r.t.toFixed(4),+r.c.toFixed(5),+r.x.toFixed(6),+r.y.toFixed(6),+(r.x*g).toFixed(5),+(r.y*g).toFixed(5),+(2/3*Math.max(r.x,r.y)).toFixed(6)]));
+  const et=k=>[['T (s)','Sa/g']].concat(D.rows.map(r=>[+r.t.toFixed(4),+r[k].toFixed(6)]));
+  const wb=XLSX.utils.book_new(),add=(a,n,w)=>{const ws=XLSX.utils.aoa_to_sheet(a);ws['!cols']=w.map(x=>({wch:x}));XLSX.utils.book_append_sheet(wb,ws,n)};
+  add(P,'Parametros',[26,40,40]);add(E,'Espectro',[9,9,11,11,13,13,18]);add(et('x'),'ETABS_X',[9,11]);add(et('y'),'ETABS_Y',[9,11]);
+  const name=`Espectro_E030-2026_Z${z}_${D.s}_${cat}.xlsx`;
+  try{XLSX.writeFile(wb,name);o.textContent='Excel descargado: '+name}catch(e){o.textContent='Este visor no permite descargas; ábralo desde su página web'}
+  setTimeout(()=>o.textContent='',4000);
+});
+calc();
+}
+</script>
+</body>
+</html>

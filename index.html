@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guilber Alberca Vallejos · Ingeniería Civil</title>
+<meta name="claude:search" content="Sitio personal de un ingeniero civil con herramientas de cálculo estructural en línea. La portada es un plano azul con la elevación animada de un edificio aporticado que oscila ante un sismo y un acelerograma en movimiento, y enlaza a una calculadora del espectro de diseño E.030-2026 con exportación a Excel. Estilo de lámina técnica o blueprint, como un portafolio profesional de ingeniería estructural.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eceae6,#14130f);--panel:light-dark(#fff,#1f1d19);--ink:light-dark(#121212,#eeeae4);--mute:light-dark(#57524c,#a8a198);--line:light-dark(#d3cec6,#38332d);--bp:#123a63;--bp2:#0d2d4f;--grid:rgba(255,255,255,.09);--acc:#e0412b;--y:light-dark(#1d4e89,#7fb0ea)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.05;margin:0;font-weight:800}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.bp{background:var(--bp) linear-gradient(var(--grid) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/24px 24px;color:#fff}
+nav{position:sticky;top:0;z-index:5;background:var(--bp2);color:#fff;border-bottom:1px solid rgba(255,255,255,.15)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:18px;text-decoration:none;display:flex;align-items:center;gap:10px}
+.logo svg{width:30px;height:30px}
+nav ul{display:flex;gap:2px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+nav ul a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;text-decoration:none;font-weight:600;font-size:15px;opacity:.85}
+nav ul a:hover{opacity:1;color:#ffb3a6}
+</style>
+<nav><div class="wrap">
+  <a class="logo" href="#inicio"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 27V5h22v22M4 16h22M15 5v22" fill="none" stroke="#fff" stroke-width="3"/><path d="M1 27h28" stroke="#e0412b" stroke-width="3"/></svg>G. Alberca Vallejos · Ing. Civil</a>
+  <ul><li><a href="#herramientas">Herramientas</a></li><li><a href="#metodo">Método</a></li><li><a href="#perfil">Perfil</a></li><li><a href="#contacto">Contacto</a></li></ul>
+</div></nav>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.15fr);gap:36px;align-items:center;padding:52px 16px 40px}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr);padding-top:32px}}
+.hero .k{color:#ffb3a6;font-weight:600;font-size:15px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.hero .k i{width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 0 rgba(224,65,43,.7);animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 12px rgba(224,65,43,0)}100%{box-shadow:0 0 0 0 rgba(224,65,43,0)}}
+.hero h1{font-size:clamp(38px,6vw,60px)}
+.hero h1 em{font-style:normal;color:var(--acc);background:linear-gradient(transparent 62%,rgba(224,65,43,.25) 62%)}
+.hero p{max-width:54ch;color:rgba(255,255,255,.78);margin:18px 0 26px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 22px;background:var(--acc);color:#fff;text-decoration:none;font-weight:700;border-radius:4px;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.btn.o{background:none;border:2px solid rgba(255,255,255,.7);margin:8px 0 0 8px}
+.lam{border:2px solid rgba(255,255,255,.75);background:rgba(13,45,79,.55);position:relative}
+.lam svg{display:block;width:100%;height:auto}
+.caj{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid rgba(255,255,255,.75)}
+.caj div{padding:6px 10px;border-left:1px solid rgba(255,255,255,.4);font-size:11px;line-height:1.3;color:rgba(255,255,255,.65)}
+.caj div:first-child{border-left:0}.caj b{display:block;color:#fff;font-size:13px}
+@media(max-width:520px){.caj{grid-template-columns:repeat(2,minmax(0,1fr))}.caj div:nth-child(3){border-left:0}}
+.sway{transform-origin:330px 330px;animation:sway 3.2s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:skewX(0)}25%{transform:skewX(-3.2deg)}75%{transform:skewX(3.2deg)}}
+.f{animation:fl 3.2s ease-in-out infinite}
+@keyframes fl{0%,100%{opacity:.35}25%,75%{opacity:1}}
+.wave{animation:run 6s linear infinite}
+@keyframes run{to{transform:translateX(-600px)}}
+</style>
+<header class="bp" id="inicio">
+<div class="wrap hero">
+  <div>
+    <div class="k"><i></i>Análisis sísmico según E.030-2026</div>
+    <h1>Estructuras que se <em>calculan</em>, no se suponen.</h1>
+    <p>Herramientas de análisis estructural y sísmico basadas en el Reglamento Nacional de Edificaciones. Rápidas en obra, rigurosas en gabinete y listas para llevar a ETABS o a Excel.</p>
+    <a class="btn" href="espectro.html">Calcular espectro E.030 →</a><a class="btn o" href="#herramientas">Ver herramientas</a>
+  </div>
+  <figure class="lam" style="margin:0">
+    <svg viewBox="0 0 600 400" role="img" aria-label="Elevación animada de un edificio aporticado de cinco pisos oscilando ante un sismo, con acelerograma en la base">
+      <defs>
+        <pattern id="ht" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line y2="8" stroke="rgba(255,255,255,.5)" stroke-width="1.2"/></pattern>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e0412b"/></marker>
+        <marker id="tk" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8"><path d="M2 8L8 2" stroke="#fff" stroke-width="1.5"/></marker>
+        <clipPath id="cw"><rect x="20" y="352" width="560" height="40"/></clipPath>
+      </defs>
+      <rect x="150" y="330" width="380" height="16" fill="url(#ht)"/>
+      <line x1="140" y1="330" x2="540" y2="330" stroke="#fff" stroke-width="2"/>
+      <g fill="#fff"><rect x="196" y="330" width="28" height="12"/><rect x="316" y="330" width="28" height="12"/><rect x="436" y="330" width="28" height="12"/></g>
+      <g class="sway">
+        <g stroke="#fff" stroke-width="7" stroke-linecap="square" fill="none">
+          <path d="M210 330V50M330 330V50M450 330V50"/>
+          <path d="M210 274H450M210 218H450M210 162H450M210 106H450M210 50H450"/>
+        </g>
+        <g fill="rgba(255,255,255,.12)"><rect x="214" y="278" width="112" height="48"/><rect x="334" y="166" width="112" height="48"/><rect x="214" y="110" width="112" height="48"/></g>
+        <g fill="#e0412b"><circle cx="210" cy="50" r="5"/><circle cx="450" cy="50" r="5"/></g>
+      </g>
+      <g stroke="#e0412b" stroke-width="3" marker-end="url(#ar)" class="f">
+        <line x1="166" y1="274" x2="198" y2="274"/><line x1="146" y1="218" x2="198" y2="218"/>
+        <line x1="126" y1="162" x2="198" y2="162"/><line x1="106" y1="106" x2="198" y2="106"/><line x1="86" y1="50" x2="198" y2="50"/>
+      </g>
+      <g font-size="13" font-family="JetBrains Mono,monospace" fill="#fff">
+        <text x="160" y="270" text-anchor="end">F1</text><text x="140" y="214" text-anchor="end">F2</text><text x="120" y="158" text-anchor="end">F3</text><text x="100" y="102" text-anchor="end">F4</text><text x="80" y="46" text-anchor="end">F5</text>
+      </g>
+      <g stroke="#fff" stroke-width="1" fill="none" opacity=".75">
+        <path d="M500 50V330" marker-start="url(#tk)" marker-end="url(#tk)"/><path d="M490 50h20M490 106h20M490 330h20"/>
+        <path d="M210 30H450" marker-start="url(#tk)" marker-end="url(#tk)"/><path d="M210 22v16M330 22v16M450 22v16"/>
+      </g>
+      <g font-size="11" font-family="JetBrains Mono,monospace" fill="rgba(255,255,255,.8)">
+        <text x="506" y="82">h=3.00</text><text x="506" y="200">H=15.00 m</text><text x="270" y="24" text-anchor="middle">6.00</text><text x="390" y="24" text-anchor="middle">6.00</text>
+        <text x="30" y="368">ü g(t)</text>
+      </g>
+      <g clip-path="url(#cw)"><path class="wave" id="wv" fill="none" stroke="#ffb3a6" stroke-width="1.6"/></g>
+    </svg>
+    <div class="caj"><div>Lámina<b>E-01</b></div><div>Elevación<b>Eje A</b></div><div>Norma<b>E.030-2026</b></div><div>Sistema<b>Pórticos C°A°</b></div></div>
+  </figure>
+</div>
+</header>
+
+<style>
+.norm{background:var(--bp2);color:#fff}
+.norm .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px}
+@media(max-width:700px){.norm .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.norm div div{padding:18px 8px}
+.norm b{display:block;font-size:30px;font-weight:800;color:#ffb3a6}
+.norm span{font-size:14px;color:rgba(255,255,255,.75)}
+</style>
+<section class="norm"><div class="wrap">
+  <div><div><b>E.020</b><span>Cargas muertas y vivas</span></div></div>
+  <div><div><b>E.030</b><span>Diseño sismorresistente 2026</span></div></div>
+  <div><div><b>E.060</b><span>Concreto armado</span></div></div>
+  <div><div><b>E.070</b><span>Albañilería confinada</span></div></div>
+</div></section>
+
+<style>
+.sec{padding:64px 0}
+.sec h2{font-size:clamp(30px,4.5vw,44px)}
+.sec .sub{color:var(--mute);margin:10px 0 28px;max-width:62ch}
+.tools{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px}
+@media(max-width:860px){.tools{grid-template-columns:minmax(0,1fr)}}
+.tools .side{display:grid;gap:16px}
+.tool{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:22px;display:flex;flex-direction:column;gap:12px;text-decoration:none;position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s,border-color .2s}
+a.tool:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(0,0,0,.12);border-color:var(--acc)}
+.tool h3{font-size:24px}
+.tool p{margin:0;color:var(--mute);font-size:16px}
+.tag{align-self:flex-start;font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--acc);color:#fff}
+.tag.dev{background:var(--line);color:var(--ink)}
+.go{margin-top:auto;font-weight:800;color:var(--acc)}
+.spec{background:var(--bp);border-radius:6px;padding:10px}
+.spec svg{width:100%;height:160px;display:block}
+.feat{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.feat li{font-size:13px;padding:4px 10px;border:1px solid var(--line);border-radius:4px}
+.tool .ic{width:48px;height:48px}
+</style>
+<section class="sec wrap" id="herramientas">
+  <h2>Herramientas de cálculo</h2>
+  <p class="sub">Calculadoras gratuitas que corren en el navegador, sin instalar nada. Cada resultado indica de qué artículo de la norma sale.</p>
+  <div class="tools">
+    <a class="tool" href="espectro.html">
+      <span class="tag">Disponible</span>
+      <div class="spec"><svg viewBox="0 0 400 160" preserveAspectRatio="none" aria-hidden="true">
+        <g stroke="rgba(255,255,255,.12)"><path d="M0 40H400M0 80H400M0 120H400M80 0V160M160 0V160M240 0V160M320 0V160"/></g>
+        <path d="M10 104L34 26H120C170 66 230 104 390 140" fill="none" stroke="#e0412b" stroke-width="3.5"/>
+        <path d="M10 118L34 54H120C170 86 230 116 390 146" fill="none" stroke="#7fb0ea" stroke-width="3.5"/>
+        <text x="122" y="20" fill="#fff" font-size="12" font-family="JetBrains Mono,monospace">TP</text>
+        <text x="300" y="20" fill="rgba(255,255,255,.7)" font-size="12" font-family="JetBrains Mono,monospace">Sa/g vs T</text>
+      </svg></div>
+      <h3>Espectro de diseño E.030-2026</h3>
+      <p>Pseudo-aceleraciones en X e Y con Z, U, C, S y R. Interpola S, TP y TL por Vs30, revisa las restricciones de irregularidad y exporta el resultado.</p>
+      <ul class="feat"><li>Interpolación Vs30</li><li>R = R0·Ia·Ip</li><li>Excel .xlsx</li><li>Tabla ETABS / SAP2000</li><li>Espectro vertical</li></ul>
+      <span class="go">Abrir calculadora →</span>
+    </a>
+    <div class="side">
+      <div class="tool">
+        <svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="18" width="36" height="12" fill="none" stroke="var(--ink)" stroke-width="3"/><path d="M6 36h36M12 18v18M36 18v18" stroke="var(--acc)" stroke-width="3"/></svg>
+        <span class="tag dev">En desarrollo</span>
+        <h3>Predimensionamiento</h3>
+        <p>Vigas, columnas y losas aligeradas a partir de luces y cargas, con los criterios usuales de la E.060.</p>
+      </div>
+      <div class="tool">
+        <svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 40h32M14 40V20M24 40V10M34 40V26" stroke="var(--ink)" stroke-width="3"/><path d="M10 14l4 4 4-4M20 6l4 4 4-4" fill="none" stroke="var(--acc)" stroke-width="3"/></svg>
+        <span class="tag dev">En desarrollo</span>
+        <h3>Metrado de cargas</h3>
+        <p>Cargas muertas y vivas por piso según la E.020, con el peso sísmico para el análisis estático.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.met{background:var(--panel);border-block:1px solid var(--line)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;counter-reset:s}
+@media(max-width:860px){.steps{grid-template-columns:minmax(0,1fr)}}
+.st{padding:22px 20px 22px 0;border-top:4px solid var(--ink);position:relative}
+.st:last-child{border-top-color:var(--acc)}
+.st::before{counter-increment:s;content:counter(s);position:absolute;top:-22px;left:0;width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--panel);display:grid;place-items:center;font-weight:800}
+.st:last-child::before{background:var(--acc);color:#fff}
+.st h3{font-size:20px;margin:16px 0 6px}
+.st p{margin:0;color:var(--mute);font-size:15px;max-width:30ch}
+.st code{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--acc)}
+</style>
+<section class="met" id="metodo"><div class="sec wrap">
+  <h2>De los datos de sitio al modelo</h2>
+  <p class="sub">El flujo que sigue la calculadora, el mismo que harías a mano con la norma abierta.</p>
+  <div class="steps">
+    <div class="st"><h3>Sitio</h3><p>Zona sísmica y perfil de suelo con su Vs30. Salen <code>Z</code>, <code>S</code>, <code>TP</code> y <code>TL</code>.</p></div>
+    <div class="st"><h3>Uso y sistema</h3><p>Categoría de la edificación y sistema por dirección: <code>U</code>, <code>R0</code>, <code>Ia</code>, <code>Ip</code>.</p></div>
+    <div class="st"><h3>Espectro</h3><p><code>Sa = Z·U·C·S/R · g</code> para cada periodo, en X y en Y.</p></div>
+    <div class="st"><h3>Modelo</h3><p>Tabla T vs Sa/g a ETABS o SAP2000, o el libro de Excel para la memoria de cálculo.</p></div>
+  </div>
+</div></section>
+
+<style>
+.perfil{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
+@media(max-width:820px){.perfil{grid-template-columns:minmax(0,1fr)}}
+.perfil p{max-width:60ch}
+.areas{list-style:none;margin:0;padding:0;border:2px solid var(--ink);border-radius:6px;overflow:hidden;background:var(--panel)}
+.areas li{padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border-top:1px solid var(--line)}
+.areas li:first-child{border-top:0}
+.areas b{font-size:17px}
+.areas .bar{grid-column:1/-1;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.areas .bar i{display:block;height:100%;background:var(--acc)}
+.areas span{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--mute)}
+.warn{font-size:15px;color:var(--mute);border-left:4px solid var(--acc);padding-left:12px}
+</style>
+<section class="sec wrap perfil" id="perfil">
+  <div>
+    <h2 style="margin-bottom:16px">Perfil</h2>
+    <p>Soy <b>Guilber Alberca Vallejos</b>, ingeniero civil. Trabajo el análisis y diseño de estructuras y me gusta convertir los procedimientos de las normas técnicas en herramientas simples, trazables y fáciles de verificar.</p>
+    <p class="warn">Las herramientas de este sitio son de apoyo. Los resultados deben verificarse con la norma oficial y el criterio del ingeniero responsable.</p>
+  </div>
+  <ul class="areas" id="areas"></ul>
+</section>
+
+<style>
+footer{padding:36px 0 44px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px 28px;justify-content:space-between;align-items:center}
+footer h2{font-size:28px}
+footer a{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:700;text-decoration:none;border-bottom:2px solid var(--acc)}
+footer small{color:rgba(255,255,255,.6);width:100%}
+.ct{display:flex;flex-wrap:wrap;gap:8px 24px}.ct svg{width:22px;height:22px;flex:none}
+</style>
+<footer class="bp" id="contacto"><div class="wrap">
+  <h2>¿Hablamos de tu proyecto?</h2>
+  <div class="ct">
+    <a href="https://wa.me/51927871123"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 7.5c.3-.6.8-.6 1.1 0l.8 1.8c.1.3 0 .6-.2.8l-.6.6c.6 1.4 1.7 2.5 3.1 3.1l.6-.6c.2-.2.5-.3.8-.2l1.8.8c.6.3.6.8 0 1.1-1 .8-2.4 1-3.6.4a9 9 0 0 1-4.2-4.2c-.6-1.2-.4-2.6.4-3.6z" fill="currentColor"/></svg>WhatsApp +51 927 871 123</a>
+    <a href="https://www.linkedin.com/in/guilber-alberca-vallejos-5ab41340b"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 10v7M7 7v.01M11 17v-7M11 13.5c0-2 1.2-3.5 3-3.5s3 1 3 3.5V17" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>LinkedIn</a>
+    <a href="https://github.com/Alberca05"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 18c-4 1-4-2-6-2M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>GitHub</a>
+  </div>
+  <small>© <span id="yr">2026</span> Guilber Alberca Vallejos · Ingeniería Civil · Herramientas basadas en el RNE del Perú</small>
+</div></footer>
+
+<script>
+{
+const A=[["Análisis sísmico","E.030-2026"],["Concreto armado","E.060"],["Cargas","E.020"],["Albañilería","E.070"],["Modelamiento","ETABS · SAP2000"]];
+document.getElementById('areas').innerHTML=A.map(a=>`<li><b>${a[0]}</b><span>${a[1]}</span></li>`).join('');
+let d='M20 372';for(let x=0;x<=1200;x+=3){const t=x/40,env=Math.min(1,x/120)*(.55+.45*Math.sin(x/190)**2);const y=372+env*(9*Math.sin(t*2.1)+6*Math.sin(t*5.3+1)+3*Math.sin(t*11.7));d+=`L${20+x} ${y.toFixed(1)}`}
+document.getElementById('wv').setAttribute('d',d);
+document.getElementById('yr').textContent=new Date().getFullYear();
+}
+</script>
+</body>
+</html>
