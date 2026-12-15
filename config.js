@@ -7,7 +7,7 @@ window.CONFIG = {
   SUPABASE_KEY: "",
 
   // Plan Premium anual
-  PRECIO_TEXTO: "S/ 99 al año",   // texto que ven los usuarios
+  PRECIO_TEXTO: "S/ 20 al año",   // texto que ven los usuarios
   MONTO: 99,                      // monto en soles
 
   // Datos de cobro (Yape / Plin)
