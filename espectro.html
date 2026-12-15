@@ -35,7 +35,7 @@ header p{margin:10px 0 0;color:rgba(255,255,255,.78);max-width:64ch}
 .fx small{display:block;font-size:12px;color:rgba(255,255,255,.7);font-weight:500;margin-top:4px}
 .fx b{color:#ff8a78}
 </style>
-<nav class="top"><div class="wrap"><a href="index.html">← Guilber Alberca Vallejos · Ing. Civil</a><span style="font-size:14px;opacity:.75">Herramienta 01 · Espectro E.030-2026</span></div></nav>
+<nav class="top"><div class="wrap"><a href="index.html">← Guilber Alberca Vallejos · Ing. Civil</a><div data-cuenta style="display:flex;gap:8px;flex-wrap:wrap"></div></div></nav>
 <header>
   <div class="wrap">
     <div>
@@ -125,6 +125,13 @@ th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white
 th{font-weight:600;color:var(--mute);font-size:13px}
 tr.k td{font-weight:700}
 .tb{max-height:420px;overflow:auto}
+.tbw{position:relative}
+.lock{display:none;position:absolute;inset:0;background:linear-gradient(to bottom,transparent,var(--panel) 45%);flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;padding:20px;text-align:center}
+.lock span{color:var(--mute);font-size:14px}
+.lock button{min-height:48px;padding:0 20px;border:0;border-radius:4px;background:var(--acc);color:#fff;font:inherit;font-weight:800;cursor:pointer}
+.anon .lock{display:flex}.anon .tb{max-height:190px;overflow:hidden;filter:blur(2.5px);user-select:none;pointer-events:none}
+.bar .pro::after{content:"PREMIUM";margin-left:8px;font-size:10px;font-weight:800;padding:2px 6px;border-radius:99px;background:var(--acc);color:#fff;vertical-align:middle}
+.cx-list button.o{border-color:var(--acc);color:var(--acc)}
 </style>
   <div class="card">
     <h2>Tabla para ETABS / SAP2000</h2>
@@ -134,16 +141,22 @@ tr.k td{font-weight:700}
       <button type="button" class="p" data-c="y">Copiar espectro Y</button>
       <button type="button" data-c="v">Copiar vertical</button>
       <button type="button" data-c="all">Copiar tabla completa</button>
+      <button type="button" id="guardar">Guardar proyecto</button>
+      <button type="button" id="misproy">Mis proyectos</button>
       <span class="ok" id="ok" aria-live="polite"></span>
     </div>
     <p class="note">Copia dos columnas T (s) y Sa/g. Péguelas en un .txt y en ETABS use Define › Functions › Response Spectrum › From File (Period vs Value), con factor de escala g = 9.81 en el caso de carga.</p>
-    <div class="tb scroll"><table><thead><tr><th>T (s)</th><th>C</th><th>Sa/g X</th><th>Sa/g Y</th><th>Sa X (m/s²)</th><th>Sa Y (m/s²)</th></tr></thead><tbody id="tb"></tbody></table></div>
+    <div class="tbw"><div class="tb scroll"><table><thead><tr><th>T (s)</th><th>C</th><th>Sa/g X</th><th>Sa/g Y</th><th>Sa X (m/s²)</th><th>Sa Y (m/s²)</th></tr></thead><tbody id="tb"></tbody></table></div>
+      <div class="lock" id="lock"><b>Crea tu cuenta gratis para ver la tabla completa</b><span>Es gratis y toma 30 segundos.</span><button type="button" id="lockbtn">Crear cuenta gratis</button></div></div>
   </div>
   <p class="note">Valores tomados del texto de la NTE E.030-2026. Verifíquelos con la norma oficial antes de usarlos en un proyecto. C/R ≥ 0.11 (Art. 34.2) se revisa con el periodo fundamental en el análisis estático.</p>
 </section>
 </main>
 <div style="height:32px"></div>
 
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="cuenta.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id), g=9.81;
@@ -169,7 +182,9 @@ const irr=(d,p,arr)=>{let m=1,e=0,any=0;arr.forEach((r,i)=>{if($(d+p+i).checked)
 
 const ids=['zona','suelo','vs30','Sm','TPm','TLm','cat','ais','tmax','dt','r0x','r0y',...['x','y'].flatMap(d=>[...IA.map((_,i)=>d+'a'+i),...IP.map((_,i)=>d+'p'+i)])];
 try{const s=JSON.parse(localStorage.getItem('e030-2026')||'{}');ids.forEach(k=>{if(k in s){const e=$(k);e.type=='checkbox'?e.checked=s[k]:e.value=s[k]}})}catch(e){}
-const save=()=>{try{const s={};ids.forEach(k=>{const e=$(k);s[k]=e.type=='checkbox'?e.checked:e.value});localStorage.setItem('e030-2026',JSON.stringify(s))}catch(e){}};
+const estado=()=>{const s={};ids.forEach(k=>{const e=$(k);s[k]=e.type=='checkbox'?e.checked:e.value});return s};
+const aplicar=s=>{ids.forEach(k=>{if(s&&k in s){const e=$(k);e.type=='checkbox'?e.checked=!!s[k]:e.value=s[k]}})};
+const save=()=>{try{localStorage.setItem('e030-2026',JSON.stringify(estado()))}catch(e){}};
 
 let D=null;
 function calc(){
@@ -236,8 +251,9 @@ const ro=new ResizeObserver(draw);ro.observe($('ch'));
 $('f').addEventListener('input',calc);$('f').addEventListener('change',calc);
 $('f').addEventListener('submit',e=>e.preventDefault());
 
+const okP=q=>window.Cuenta?Cuenta.requiere('premium',q):false;
 document.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',async()=>{
-  if(!D)return;const k=b.dataset.c,rs=D.rows;let t;
+  if(!D||!okP('copiar los espectros para ETABS'))return;const k=b.dataset.c,rs=D.rows;let t;
   if(k=='all')t='T(s)\tC\tSa/g X\tSa/g Y\tSa X (m/s2)\tSa Y (m/s2)\n'+rs.map(r=>[r.t.toFixed(4),r.c.toFixed(4),r.x.toFixed(6),r.y.toFixed(6),(r.x*g).toFixed(5),(r.y*g).toFixed(5)].join('\t')).join('\n');
   else t=rs.map(r=>r.t.toFixed(4)+'\t'+(k=='v'?2/3*Math.max(r.x,r.y):r[k]).toFixed(6)).join('\n');
   try{await navigator.clipboard.writeText(t);$('ok').textContent='Copiado'}catch(e){$('ok').textContent='No se pudo copiar; seleccione la tabla manualmente'}
@@ -245,7 +261,7 @@ document.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',asyn
 }));
 const loadXLSX=()=>window.XLSX?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
 $('xls').addEventListener('click',async()=>{
-  if(!D)return;const o=$('ok');o.textContent='Generando Excel…';
+  if(!D||!okP('exportar a Excel'))return;const o=$('ok');o.textContent='Generando Excel…';
   try{await loadXLSX()}catch(e){o.textContent='No se pudo cargar el generador de Excel (revise su conexión)';return}
   const z=$('zona').value,cat=$('cat').value,vs=D.vs==null?'No indicado':D.vs,dx=D.dir.x,dy=D.dir.y;
   const sx=$('r0x').selectedOptions[0].text,sy=$('r0y').selectedOptions[0].text;
@@ -266,6 +282,38 @@ $('xls').addEventListener('click',async()=>{
   const name=`Espectro_E030-2026_Z${z}_${D.s}_${cat}.xlsx`;
   try{XLSX.writeFile(wb,name);o.textContent='Excel descargado: '+name}catch(e){o.textContent='Este visor no permite descargas; ábralo desde su página web'}
   setTimeout(()=>o.textContent='',4000);
+});
+
+// ---------- cuentas: tabla, insignias Premium y proyectos ----------
+const premBtns=[...document.querySelectorAll('[data-c]'),$('xls'),$('guardar'),$('misproy')];
+$('lockbtn').addEventListener('click',()=>window.Cuenta&&Cuenta.abrirRegistro('Con tu cuenta gratis ves la tabla completa de valores.'));
+const pintar=s=>{document.querySelector('.tbw').classList.toggle('anon',!s.user);premBtns.forEach(b=>b.classList.toggle('pro',!s.premium))};
+if(window.Cuenta)Cuenta.alCambiar(pintar);else pintar({user:null,premium:false});
+
+$('guardar').addEventListener('click',()=>{
+  if(!okP('guardar proyectos'))return;
+  const def=`Z${$('zona').value} ${$('suelo').value} ${$('cat').value} · ${new Date().toLocaleDateString('es-PE')}`;
+  const box=Cuenta.modal(`<h3>Guardar proyecto</h3><p>Se guardan todos los datos de entrada para volver a abrirlos después.</p><form><label for="pn">Nombre del proyecto</label><input id="pn" required maxlength="120" value="${Cuenta.esc(def)}"><button class="cx-main" type="submit">Guardar</button></form>`);
+  box.querySelector('form').onsubmit=async e=>{e.preventDefault();
+    const {error}=await Cuenta.sb.from('proyectos').insert({nombre:box.querySelector('#pn').value.trim(),herramienta:'espectro',datos:estado()});
+    if(error){const m=document.createElement('div');m.className='cx-msg err';m.textContent='No se pudo guardar: '+error.message;box.appendChild(m);return}
+    Cuenta.cerrar();$('ok').textContent='Proyecto guardado';setTimeout(()=>$('ok').textContent='',2500)};
+});
+
+$('misproy').addEventListener('click',async()=>{
+  if(!okP('abrir tus proyectos guardados'))return;
+  const box=Cuenta.modal('<h3>Mis proyectos</h3><p>Cargando…</p>');
+  const {data,error}=await Cuenta.sb.from('proyectos').select('id,nombre,creado,datos').eq('herramienta','espectro').order('creado',{ascending:false});
+  const p=box.querySelector('p');
+  if(error){p.textContent='No se pudo cargar: '+error.message;return}
+  if(!data.length){p.textContent='Aún no tienes proyectos guardados. Usa «Guardar proyecto».';return}
+  p.textContent=data.length+' proyecto(s)';
+  const ul=document.createElement('ul');ul.className='cx-list';
+  data.forEach(r=>{const li=document.createElement('li');const sp=document.createElement('span');sp.textContent=r.nombre;const sm=document.createElement('small');sm.textContent=Cuenta.fecha(r.creado);sp.appendChild(sm);
+    const a=document.createElement('button');a.className='o';a.textContent='Abrir';a.onclick=()=>{aplicar(r.datos);calc();Cuenta.cerrar()};
+    const d=document.createElement('button');d.textContent='Borrar';d.onclick=async()=>{if(d.dataset.c!=='1'){d.dataset.c='1';d.textContent='¿Seguro?';return}const {error}=await Cuenta.sb.from('proyectos').delete().eq('id',r.id);if(!error)li.remove()};
+    li.append(sp,a,d);ul.appendChild(li)});
+  box.appendChild(ul);
 });
 calc();
 }
