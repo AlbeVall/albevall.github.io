@@ -24,7 +24,7 @@ html{scroll-padding-top:72px;scroll-behavior:smooth}
 <body>
 
 <style>
-.bp{background:var(--bp) linear-gradient(var(--grid) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/24px 24px;color:#fff}
+.bp{background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/24px 24px var(--bp);color:#fff}
 nav{position:sticky;top:0;z-index:5;background:var(--bp2);color:#fff;border-bottom:1px solid rgba(255,255,255,.15)}
 nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;flex-wrap:wrap}
 .logo{font-weight:800;font-size:18px;text-decoration:none;display:flex;align-items:center;gap:10px}
@@ -208,8 +208,8 @@ a.tool:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(0,0,0,.12);b
 </div></section>
 
 <style>
-.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
-@media(max-width:900px){.plans{grid-template-columns:minmax(0,1fr)}}
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:stretch;max-width:900px}
+@media(max-width:700px){.plans{grid-template-columns:minmax(0,1fr)}}
 .pl{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:24px;display:flex;flex-direction:column;gap:14px}
 .pl.pr{border:3px solid var(--acc);position:relative;box-shadow:0 18px 40px rgba(224,65,43,.15)}
 .pl.pr::before{content:"Recomendado";position:absolute;top:-14px;left:24px;background:var(--acc);color:#fff;font-size:13px;font-weight:800;padding:3px 12px;border-radius:99px}
@@ -228,16 +228,13 @@ a.tool:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(0,0,0,.12);b
 </style>
 <section class="met" id="planes"><div class="sec wrap">
   <h2>Planes</h2>
-  <p class="sub">La calculadora es gratis para todos. Con Premium llevas los resultados directo a tu modelo y a tu memoria de cálculo.</p>
+  <p class="sub">Crea tu cuenta gratis para usar la calculadora. Con Premium llevas los resultados directo a tu modelo y a tu memoria de cálculo.</p>
   <div class="plans">
-    <div class="pl"><h3>Visitante</h3><div class="pz">S/ 0 <small>sin cuenta</small></div>
-      <ul><li>Calculadora del espectro</li><li>Gráfico X, Y y vertical</li><li>Parámetros Z, U, S, TP, TL y R</li><li class="no">Tabla completa de valores</li><li class="no">Excel y copiar a ETABS</li></ul>
-      <button type="button" onclick="location.href='espectro.html'">Usar calculadora</button></div>
-    <div class="pl"><h3>Gratis</h3><div class="pz">S/ 0 <small>con cuenta</small></div>
-      <ul><li>Todo lo de Visitante</li><li>Tabla completa T vs Sa/g en pantalla</li><li class="no">Excel y copiar a ETABS</li><li class="no">Proyectos guardados</li></ul>
+    <div class="pl"><h3>Cuenta gratis</h3><div class="pz">S/ 0 <small>para siempre</small></div>
+      <ul><li>Calculadora del espectro E.030-2026</li><li>Gráfico X, Y y vertical</li><li>Parámetros Z, U, S, TP, TL y R</li><li>Tabla completa T vs Sa/g en pantalla</li><li class="no">Excel y copiar a ETABS</li><li class="no">Proyectos guardados</li></ul>
       <button type="button" data-plan="free">Crear cuenta gratis</button></div>
-    <div class="pl pr"><h3>Premium</h3><div class="pz" id="precio">S/ 99 <small>al año</small></div>
-      <ul><li>Todo lo del plan Gratis</li><li>Exportar a Excel (.xlsx, 4 hojas)</li><li>Copiar espectros X, Y y vertical para ETABS</li><li>Guardar y abrir tus proyectos</li><li>Herramientas nuevas: predimensionamiento y metrado</li></ul>
+    <div class="pl pr"><h3>Premium anual</h3><div class="pz" id="precio">S/ 20 <small>al año</small></div>
+      <ul><li>Todo lo de la cuenta gratis</li><li>Exportar a Excel (.xlsx, 4 hojas)</li><li>Copiar espectros X, Y y vertical para ETABS</li><li>Guardar y abrir tus proyectos</li><li>Herramientas nuevas: predimensionamiento y metrado</li></ul>
       <button type="button" data-plan="prem">Hazte Premium</button>
       <p class="pay">Pago único anual por Yape o Plin. Se activa al verificar tu pago.</p></div>
   </div>

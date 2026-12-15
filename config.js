@@ -8,7 +8,7 @@ window.CONFIG = {
 
   // Plan Premium anual
   PRECIO_TEXTO: "S/ 20 al año",   // texto que ven los usuarios
-  MONTO: 99,                      // monto en soles
+  MONTO: 20,                      // monto en soles
 
   // Datos de cobro (Yape / Plin)
   TITULAR: "Guilber Alberca Vallejos",

@@ -26,7 +26,7 @@ button,select,input{font:inherit;font-size:16px;color:var(--ink)}
 nav.top{background:#0d2d4f;color:#fff}
 nav.top .wrap{display:flex;align-items:center;justify-content:space-between;min-height:56px;gap:12px;flex-wrap:wrap}
 nav.top a{color:#fff;text-decoration:none;font-weight:700;display:inline-flex;align-items:center;gap:8px;min-height:44px}
-header{background:#123a63 linear-gradient(rgba(255,255,255,.09) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(255,255,255,.09) 1px,transparent 1px) 0 0/24px 24px;color:#fff;padding:30px 0 34px;margin-bottom:20px}
+header{background:linear-gradient(rgba(255,255,255,.09) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(255,255,255,.09) 1px,transparent 1px) 0 0/24px 24px #123a63;color:#fff;padding:30px 0 34px;margin-bottom:20px}
 header .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
 @media(max-width:760px){header .wrap{grid-template-columns:minmax(0,1fr)}}
 header h1{font-size:clamp(30px,5vw,48px);font-weight:800}
@@ -63,6 +63,14 @@ details{margin-top:6px}summary{cursor:pointer;font-size:14px;padding:8px 0;min-h
 .hide{display:none}
 .note{font-size:13px;color:var(--mute);margin-top:6px}
 </style>
+<style>
+#gate{display:none;max-width:560px;margin:0 auto 20px;padding:24px;text-align:center;background:var(--panel);border:3px solid var(--acc);border-radius:10px}
+#gate h2{font-size:26px;margin-bottom:8px}#gate p{color:var(--mute);margin:0 0 16px}
+#gate button{min-height:50px;padding:0 22px;margin:4px;border-radius:4px;font:inherit;font-weight:800;font-size:16px;cursor:pointer;border:2px solid var(--ink);background:none;color:var(--ink)}
+#gate button.r{background:var(--acc);border-color:var(--acc);color:#fff}
+.sinc #gate{display:block}.sinc main{filter:blur(3px);pointer-events:none;user-select:none;max-height:520px;overflow:hidden}
+</style>
+<div class="wrap"><div id="gate" role="region" aria-label="Acceso"><h2>Calculadora para usuarios registrados</h2><p>Crea tu cuenta gratis o inicia sesión para calcular el espectro de diseño X–Y según la E.030-2026.</p><button type="button" class="r" id="g-reg">Crear cuenta gratis</button><button type="button" id="g-log">Ya tengo cuenta</button></div></div>
 <main class="wrap grid">
 <form class="card" id="f" autocomplete="off">
   <h2>Sitio y uso</h2>
@@ -287,7 +295,8 @@ $('xls').addEventListener('click',async()=>{
 // ---------- cuentas: tabla, insignias Premium y proyectos ----------
 const premBtns=[...document.querySelectorAll('[data-c]'),$('xls'),$('guardar'),$('misproy')];
 $('lockbtn').addEventListener('click',()=>window.Cuenta&&Cuenta.abrirRegistro('Con tu cuenta gratis ves la tabla completa de valores.'));
-const pintar=s=>{document.querySelector('.tbw').classList.toggle('anon',!s.user);premBtns.forEach(b=>b.classList.toggle('pro',!s.premium))};
+$('g-reg').addEventListener('click',()=>window.Cuenta&&Cuenta.abrirRegistro());$('g-log').addEventListener('click',()=>window.Cuenta&&Cuenta.abrirLogin());
+const pintar=s=>{document.body.classList.toggle('sinc',!!(window.Cuenta&&Cuenta.listo&&s.cargado!==false&&!s.user));document.querySelector('.tbw').classList.toggle('anon',!s.user);premBtns.forEach(b=>b.classList.toggle('pro',!s.premium))};
 if(window.Cuenta)Cuenta.alCambiar(pintar);else pintar({user:null,premium:false});
 
 $('guardar').addEventListener('click',()=>{
