@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hidráulica · Cálculo vivo</title>
+<meta name="claude:search" content="Herramienta web de hidráulica para ingenieros civiles: canales con la ecuación de Manning, tirante normal y crítico; tuberías a presión con Hazen-Williams y Darcy-Weisbach; instalaciones sanitarias según la IS.010 con dotación, cisterna, tanque elevado y método de Hunter; y drenaje pluvial con el método racional de la OS.060, cunetas y alcantarillas. Dibujos de sección, base normativa en cada dato y Excel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eceae6,#14130f);--panel:light-dark(#fff,#1f1d19);--ink:light-dark(#121212,#eeeae4);--mute:light-dark(#57524c,#a8a198);--line:light-dark(#d3cec6,#38332d);--soft:light-dark(#f5f3ef,#26231f);--acc:#e0412b;--y:light-dark(#1d4e89,#7fb0ea);--ok:#1d6f42}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0;font-weight:800}
+.wrap{max-width:1320px;margin:0 auto;padding:0 16px}
+.scroll{overflow-x:auto}
+button,input,select{font:inherit;color:var(--ink)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+td.n,th.n,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav.top{background:#0d2d4f;color:#fff}
+nav.top .wrap{display:flex;align-items:center;justify-content:space-between;min-height:56px;gap:12px;flex-wrap:wrap}
+nav.top a{color:#fff;text-decoration:none;font-weight:700;display:inline-flex;align-items:center;min-height:44px}
+header.hd{background:linear-gradient(rgba(255,255,255,.09) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(255,255,255,.09) 1px,transparent 1px) 0 0/24px 24px #123a63;color:#fff;padding:28px 0 30px}
+header.hd .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+@media(max-width:760px){header.hd .wrap{grid-template-columns:minmax(0,1fr)}}
+header.hd h1{font-size:clamp(30px,5vw,48px)}
+header.hd p{margin:10px 0 0;color:rgba(255,255,255,.78);max-width:66ch}
+.fx{border:2px solid rgba(255,255,255,.75);padding:12px 16px;font:600 clamp(15px,2vw,19px)/1.4 "JetBrains Mono",monospace;background:rgba(13,45,79,.55)}
+.fx b{color:#ff8a78}.fx small{display:block;font-size:12px;color:rgba(255,255,255,.7);font-weight:500;margin-top:4px}
+</style>
+<nav class="top"><div class="wrap"><a href="index.html">← Cálculo vivo</a><div data-cuenta style="display:flex;gap:8px;flex-wrap:wrap"></div></div></nav>
+<header class="hd"><div class="wrap">
+  <div><h1>Hidráulica</h1>
+  <p>Canales, tuberías, instalaciones sanitarias y drenaje pluvial. Cada resultado se verifica contra la IS.010 y la OS.060 y explica su base normativa.</p></div>
+  <div class="fx">Q = (1/<b>n</b>)·A·R<sup>2/3</sup>·S<sup>1/2</sup><br>Q = 0.278·<b>C</b>·I·A<small>Manning · método racional OS.060</small></div>
+</div></header>
+
+<style>
+#gate{display:none;max-width:600px;margin:20px auto 0;padding:24px;text-align:center;background:var(--panel);border:3px solid var(--acc);border-radius:10px;position:relative;z-index:2}
+#gate h2{font-size:26px;margin-bottom:8px}#gate p{color:var(--mute);margin:0 0 16px}
+#gate button{min-height:50px;padding:0 22px;margin:4px;border-radius:4px;font-weight:800;font-size:16px;cursor:pointer;border:2px solid var(--ink);background:none}
+#gate button.r{background:var(--acc);border-color:var(--acc);color:#fff}
+.bloq #gate{display:block}.bloq #app{filter:blur(3px);pointer-events:none;user-select:none;max-height:640px;overflow:hidden}
+.tool{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:16px 0 4px}
+.tool .ob{flex:1 1 260px}
+.tool .ob input{font-weight:800;font-size:20px;border:0;border-bottom:2px dashed var(--line);background:none;width:100%;min-height:44px;padding:0}
+.btn{min-height:44px;padding:0 14px;border-radius:4px;border:1px solid var(--ink);background:var(--panel);font-weight:700;font-size:15px;cursor:pointer}
+.btn.p{background:var(--ink);color:var(--panel)}.btn.xl{background:#1d6f42;border-color:#1d6f42;color:#fff}
+#estado{font-size:14px;color:var(--acc);font-weight:600;min-width:100px}
+.lay{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:16px;align-items:start;padding:12px 0 40px}
+@media(max-width:960px){.lay{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;margin-bottom:16px}
+.card h2{font-size:19px;margin-bottom:4px}
+.card .sub{color:var(--mute);font-size:14px;margin:0 0 10px}
+form.card{border-top:5px solid #123a63}
+label.f{display:block;font-size:13px;color:var(--mute);margin-top:10px}
+label.f input,label.f select{display:block;width:100%;margin-top:4px;min-height:44px;padding:8px 10px;font-size:16px;border:1px solid var(--line);border-radius:4px;background:var(--panel)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--ink);border-radius:6px;overflow:hidden;margin-top:6px}
+.seg button{min-height:44px;border:0;background:none;font-weight:700;cursor:pointer;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+.met{margin-top:6px}.met .row{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line);font-size:14px}
+.met input{min-height:40px;padding:4px 8px;text-align:right;font-family:"JetBrains Mono",monospace;font-size:15px;border:1px solid var(--line);border-radius:4px;background:var(--panel);width:100%}
+.met .tt{font-weight:800}
+.wbig{margin-top:12px;padding:12px;background:var(--soft);border-radius:6px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.wbig b{font:800 24px/1 "JetBrains Mono",monospace;color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:12px;color:var(--mute);font-weight:600;background:var(--soft)}
+th.n,td.n{text-align:right;white-space:nowrap}
+td input,td select{min-height:38px;padding:4px 6px;font-size:16px;border:1px solid var(--line);border-radius:3px;background:var(--panel)}
+td input.n{text-align:right;font-family:"JetBrains Mono",monospace;font-size:15px;width:84px}
+td input.nm{width:70px}
+td .x{min-width:38px;min-height:38px;border:1px solid var(--line);border-radius:3px;background:none;cursor:pointer;font-size:16px}
+tr.sel td{background:color-mix(in srgb,var(--acc) 8%,transparent)}
+tr[data-i]{cursor:pointer}
+.sec{font-weight:800;font-family:"JetBrains Mono",monospace;font-size:15px;white-space:nowrap}
+.okc{color:var(--ok);font-weight:700}.bad{color:var(--acc);font-weight:700}
+.det{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:center}
+@media(max-width:700px){.det{grid-template-columns:minmax(0,1fr)}}
+svg#sec{width:100%;max-width:360px;height:auto;display:block;margin:0 auto}
+.calc{font-family:"JetBrains Mono",monospace;font-size:14px;line-height:1.9}
+.calc b{color:var(--acc)}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;font-size:13px}
+.legend div{display:flex;gap:8px;align-items:center}.legend i{width:16px;height:16px;flex:none;border:2px solid var(--ink)}
+.crit td input{width:70px}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+#print{display:none}
+@media print{@page{size:A4;margin:12mm}body{background:#fff;color:#000}body>*:not(#print){display:none!important}#print{display:block;font-size:11px}#print table{font-size:10px}#print th{background:#eee}}
+</style>
+<style>
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:2px solid var(--ink);margin-top:8px}
+.tabs button{flex:none;min-height:46px;padding:0 16px;border:0;background:none;font-weight:700;font-size:15px;cursor:pointer;border-radius:6px 6px 0 0;color:var(--mute)}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--panel)}
+.tabs .fr{font-size:10px;font-weight:800;padding:1px 6px;border-radius:99px;background:#1d6f42;color:#fff;margin-left:6px;vertical-align:middle}
+.tabs .pr{font-size:10px;font-weight:800;padding:1px 6px;border-radius:99px;background:var(--acc);color:#fff;margin-left:6px;vertical-align:middle}
+.pane{display:none;position:relative}.pane.on{display:block}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:16px}
+.res div{background:var(--panel);padding:12px 14px}
+.res b{display:block;font:800 22px/1.15 "JetBrains Mono",monospace}
+.res span{font-size:12px;color:var(--mute)}
+.res .a b{color:var(--acc)}.res .y b{color:var(--y)}
+.hero2{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding:16px 18px;background:#123a63;color:#fff;border-radius:8px;margin-bottom:16px}
+.hero2 .sym{font:800 clamp(34px,6vw,52px)/1 "JetBrains Mono",monospace;color:#ff8a78}
+.hero2 p{margin:0;color:rgba(255,255,255,.85)}.hero2 h3{font-size:20px}
+svg.ch{width:100%;height:300px;display:block}
+.tsv{width:100%;min-height:44px}
+td input.n{width:80px}
+.lock2{display:none;position:absolute;inset:0;z-index:3;align-items:flex-start;justify-content:center;padding-top:60px;background:color-mix(in srgb,var(--bg) 55%,transparent)}
+.lock2 .card{max-width:520px;text-align:center;border:3px solid var(--acc)}
+.lock2 button{min-height:48px;padding:0 20px;margin:4px;border-radius:4px;font-weight:800;cursor:pointer;border:2px solid var(--ink);background:none}
+.lock2 button.r{background:var(--acc);border-color:var(--acc);color:#fff}
+.pane.lk .lock2{display:flex}.pane.lk .lay{filter:blur(3px);pointer-events:none;user-select:none;max-height:700px;overflow:hidden}
+.chips2{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.chips2 button{min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:99px;background:var(--panel);font-size:13px;cursor:pointer}
+.ok2{color:var(--ok);font-weight:800}.bad2{color:var(--acc);font-weight:800}
+</style>
+<style>
+svg.sec{width:100%;max-width:520px;height:auto;display:block;margin:0 auto}
+.chk{display:grid;gap:6px;margin-top:4px}
+.chk div{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:6px;background:var(--soft);font-size:14px}
+.chk b.ok2,.chk b.bad2{white-space:nowrap}
+td input.n{width:84px}td input.w{width:100%;min-width:140px}
+.mini{font-size:12px;color:var(--mute)}
+</style>
+<div class="wrap"><div id="gate" style="display:none"></div></div>
+
+<div id="app" class="wrap">
+  <div class="tool">
+    <div class="ob"><input id="nombre" aria-label="Nombre del proyecto" value="Proyecto hidráulico (ejemplo)"></div>
+    <span id="estado" aria-live="polite"></span>
+    <button class="btn" id="b-mis" type="button">Mis proyectos</button>
+    <button class="btn p" id="b-guardar" type="button">Guardar</button>
+    <button class="btn xl" id="b-xls" type="button">Excel</button>
+    <button class="btn" id="b-imp" type="button">Imprimir</button>
+  </div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+
+  <!-- CANALES -->
+  <section class="pane" id="t-can" role="tabpanel"><div class="lock2"><div class="card"><h2 data-lt></h2><p class="sub" data-lp></p><div data-lb></div></div></div>
+    <div class="lay">
+      <form class="card" onsubmit="return false"><h2 data-n="h_manning">Canal o conducto</h2>
+        <label class="f">Sección<select id="k-tipo"><option value="rect">Rectangular</option><option value="trap">Trapezoidal</option><option value="tri">Triangular</option><option value="circ">Circular (conducto)</option></select></label>
+        <div class="two"><label class="f" id="k-b-l">Ancho de fondo b (m)<input id="k-b" type="number" step="any" inputmode="decimal"></label><label class="f" id="k-z-l">Talud z (H:1V)<input id="k-z" type="number" step="any" inputmode="decimal"></label></div>
+        <label class="f" id="k-d-l">Diámetro D (m)<input id="k-d" type="number" step="any" inputmode="decimal"></label>
+        <label class="f" data-n="h_n">Material (n de Manning)<select id="k-mat"><option value="0.011">PVC / HDPE · 0.011</option><option value="0.013">Concreto con encofrado metálico · 0.013</option><option value="0.015" selected>Concreto con encofrado de madera · 0.015</option><option value="0.017">Concreto lanzado · 0.017</option><option value="0.020">Mampostería de piedra · 0.020</option><option value="0.025">Tierra limpia · 0.025</option><option value="0.030">Tierra con vegetación · 0.030</option><option value="0.035">Cauce natural · 0.035</option><option value="otro">Otro valor</option></select></label>
+        <label class="f" id="k-n-l">n de Manning<input id="k-n" type="number" step="any" inputmode="decimal"></label>
+        <div class="two"><label class="f">Pendiente S (m/m)<input id="k-s" type="number" step="any" inputmode="decimal"></label><label class="f">Caudal Q (m³/s)<input id="k-q" type="number" step="any" inputmode="decimal"></label></div>
+      </form>
+      <div><div class="res" id="k-res"></div>
+        <div class="card"><h2 data-n="h_froude">Sección y régimen</h2><svg class="sec" id="k-svg" viewBox="0 0 520 260" role="img" aria-label="Sección del canal con el nivel del agua"></svg><div class="chk" id="k-chk"></div></div>
+        <div class="card"><h2>Cálculo</h2><div class="calc" id="k-calc"></div></div></div>
+    </div></section>
+
+  <!-- TUBERÍAS -->
+  <section class="pane" id="t-tub" role="tabpanel"><div class="lock2"><div class="card"><h2 data-lt></h2><p class="sub" data-lp></p><div data-lb></div></div></div>
+    <div class="lay">
+      <form class="card" onsubmit="return false"><h2 data-n="h_hw">Tubería a presión</h2>
+        <div class="two"><label class="f">Caudal Q (L/s)<input id="p-q" type="number" step="any" inputmode="decimal"></label><label class="f">Diámetro interior (mm)<input id="p-d" type="number" step="any" inputmode="decimal"></label></div>
+        <label class="f">Longitud L (m)<input id="p-l" type="number" step="any" inputmode="decimal"></label>
+        <label class="f">Material<select id="p-mat"><option value="150|0.0015">PVC · C = 150 · ε = 0.0015 mm</option><option value="150|0.007">HDPE · C = 150 · ε = 0.007 mm</option><option value="140|0.0015">Cobre · C = 140 · ε = 0.0015 mm</option><option value="120|0.045">Acero nuevo · C = 120 · ε = 0.045 mm</option><option value="100|0.15">Fierro galvanizado · C = 100 · ε = 0.15 mm</option><option value="120|0.3">Concreto · C = 120 · ε = 0.3 mm</option></select></label>
+        <label class="f" data-n="h_dw">Método de pérdidas<select id="p-met"><option value="hw">Hazen-Williams</option><option value="dw">Darcy-Weisbach (Swamee-Jain)</option></select></label>
+        <label class="f">Suma de coeficientes de accesorios ΣK<input id="p-k" type="number" step="any" inputmode="decimal"></label>
+        <h2 style="margin-top:16px" data-n="h_pres">Cotas y presión</h2>
+        <div class="two"><label class="f">Cota inicial z₁ (m)<input id="p-z1" type="number" step="any" inputmode="decimal"></label><label class="f">Cota final z₂ (m)<input id="p-z2" type="number" step="any" inputmode="decimal"></label></div>
+        <label class="f">Presión inicial P₁ (m.c.a.)<input id="p-p1" type="number" step="any" inputmode="decimal"></label>
+        <label class="f">Presión mínima requerida al final (m)<input id="p-pmin" type="number" step="any" inputmode="decimal"></label>
+      </form>
+      <div><div class="res" id="p-res"></div><div class="card"><h2 data-n="h_vel">Verificaciones</h2><div class="chk" id="p-chk"></div></div>
+        <div class="card"><h2>Línea de energía</h2><svg class="sec" id="p-svg" viewBox="0 0 520 240" role="img" aria-label="Línea piezométrica de la tubería"></svg></div>
+        <div class="card"><h2>Cálculo</h2><div class="calc" id="p-calc"></div></div></div>
+    </div></section>
+
+  <!-- IS.010 -->
+  <section class="pane" id="t-is" role="tabpanel"><div class="lock2"><div class="card"><h2 data-lt></h2><p class="sub" data-lp></p><div data-lb></div></div></div>
+    <div class="lay">
+      <form class="card" onsubmit="return false"><h2 data-n="h_dot">Dotación diaria</h2>
+        <label class="f">Tipo de edificación<select id="s-tipo"><option value="unif">Vivienda unifamiliar (por área del lote)</option><option value="multi">Edificio multifamiliar (por dormitorios)</option><option value="otro">Otro uso (dotación conocida)</option></select></label>
+        <label class="f" id="s-area-l">Área total del lote (m²)<input id="s-area" type="number" step="any" inputmode="decimal"></label>
+        <div id="s-multi-l"><p class="mini" style="margin:10px 0 4px">Departamentos por número de dormitorios</p><div class="two" id="s-deps"></div></div>
+        <label class="f" id="s-otro-l">Dotación diaria (L/d)<input id="s-otro" type="number" step="any" inputmode="decimal"></label>
+        <label class="f">Otras dotaciones a sumar (L/d), p. ej. locales<input id="s-extra" type="number" step="any" inputmode="decimal"></label>
+        <h2 style="margin-top:16px" data-n="h_alm">Almacenamiento</h2>
+        <label class="f">Sistema<select id="s-sis"><option value="ct">Cisterna + bombeo + tanque elevado</option><option value="te">Solo tanque elevado</option><option value="ci">Solo cisterna (con equipo de presión)</option></select></label>
+        <label class="f">Altura útil de agua de la cisterna (m)<input id="s-h" type="number" step="any" inputmode="decimal"></label>
+      </form>
+      <div><div class="res" id="s-res"></div>
+        <div class="card"><h2 data-n="h_hunter">Unidades de gasto (Hunter)</h2><p class="sub">Aparatos de uso privado. Cambia las cantidades; las unidades por aparato se pueden ajustar.</p>
+          <div class="scroll"><table><thead><tr><th>Aparato</th><th class="n">UG c/u</th><th class="n">Cantidad</th><th class="n">UG total</th></tr></thead><tbody id="s-ap"></tbody></table></div>
+          <label class="f" style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="s-val" style="width:20px;height:20px;min-height:0;margin:0"> Inodoros con válvula (columna de válvulas del Anexo N.° 3)</label>
+          <div class="res" id="s-hres" style="margin-top:12px"></div></div>
+        <div class="card"><h2 data-n="h_vel">Diámetro de la alimentación</h2><div class="scroll"><table><thead><tr><th>Diámetro</th><th class="n">v (m/s)</th><th class="n">v máx IS.010</th><th>Verificación</th></tr></thead><tbody id="s-dia"></tbody></table></div></div></div>
+    </div></section>
+
+  <!-- DRENAJE -->
+  <section class="pane" id="t-dre" role="tabpanel"><div class="lock2"><div class="card"><h2 data-lt></h2><p class="sub" data-lp></p><div data-lb></div></div></div>
+    <div class="lay">
+      <form class="card" onsubmit="return false"><h2 data-n="h_rac">Caudal de diseño</h2>
+        <label class="f" data-n="h_tr">Intensidad de lluvia I (mm/h)<input id="d-i" type="number" step="any" inputmode="decimal"></label>
+        <p class="mini">Para la duración igual al tiempo de concentración y el periodo de retorno del proyecto (curvas IDF de la zona).</p>
+        <h2 style="margin-top:12px" data-n="h_tc">Tiempo de concentración (Kirpich)</h2>
+        <div class="two"><label class="f">Longitud del recorrido L (m)<input id="d-lc" type="number" step="any" inputmode="decimal"></label><label class="f">Pendiente media S (m/m)<input id="d-sc" type="number" step="any" inputmode="decimal"></label></div>
+        <h2 style="margin-top:16px" data-n="h_cun">Cuneta triangular</h2>
+        <div class="two"><label class="f">Talud lado calzada z₁<input id="d-z1" type="number" step="any" inputmode="decimal"></label><label class="f">Talud lado exterior z₂<input id="d-z2" type="number" step="any" inputmode="decimal"></label></div>
+        <div class="two"><label class="f">Tirante máximo (m)<input id="d-yc" type="number" step="any" inputmode="decimal"></label><label class="f">Pendiente (m/m)<input id="d-sl" type="number" step="any" inputmode="decimal"></label></div>
+        <label class="f">n de Manning de la cuneta<input id="d-n" type="number" step="any" inputmode="decimal"></label>
+        <h2 style="margin-top:16px" data-n="h_alc">Alcantarilla circular</h2>
+        <div class="two"><label class="f">Diámetro D (m)<input id="d-da" type="number" step="any" inputmode="decimal"></label><label class="f">Pendiente (m/m)<input id="d-sa" type="number" step="any" inputmode="decimal"></label></div>
+        <label class="f">Relación máxima de llenado y/D<input id="d-ya" type="number" step="any" inputmode="decimal"></label>
+      </form>
+      <div><div class="card"><h2 data-n="h_c">Áreas de aporte</h2><p class="sub">Área en m² y coeficiente de escorrentía C de cada superficie.</p>
+          <div class="scroll"><table><thead><tr><th>Superficie</th><th class="n">Área (m²)</th><th class="n">C</th><th></th></tr></thead><tbody id="d-sub"></tbody></table></div>
+          <button class="btn" type="button" id="d-add" style="margin-top:8px">+ Superficie</button>
+          <div class="chips2" id="d-cref"></div></div>
+        <div class="res" id="d-res"></div><div class="card"><h2>Verificaciones</h2><div class="chk" id="d-chk"></div></div></div>
+    </div></section>
+
+  <div class="card" data-base="hidraulica" style="margin-top:8px"></div>
+</div>
+<div id="print"></div>
+<div style="height:24px"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="cuenta.js"></script>
+<script src="normas.js"></script>
+<script src="hidra-calc.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),H=window.Hidra,n0=H.n0,nz=H.nz;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f=(x,d=2)=>x===null||x===undefined||!isFinite(x)?'—':(+x).toLocaleString('es-PE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const KEY='hidra-borrador';
+const AP0=[['Inodoro con tanque',3,2],['Inodoro con tanque de descarga reducida',1.5,0],['Lavatorio',1,2],['Ducha',2,2],['Tina',2,0],['Bidé',1,0],['Lavadero de cocina',3,1],['Lavadero de ropa',3,1]];
+const DEF={'k-tipo':'trap','k-b':0.6,'k-z':1,'k-d':0.6,'k-mat':'0.015','k-n':0.015,'k-s':0.002,'k-q':0.35,
+ 'p-q':1.2,'p-d':40,'p-l':35,'p-mat':'150|0.0015','p-met':'hw','p-k':4.5,'p-z1':12,'p-z2':0,'p-p1':0,'p-pmin':2,
+ 's-tipo':'multi','s-area':250,'s-otro':3000,'s-extra':0,'s-sis':'ct','s-h':1.5,'s-val':false,deps:[0,4,4,0,0],ap:AP0.map(a=>({n:a[0],ug:a[1],q:a[2]})),
+ 'd-i':85,'d-lc':180,'d-sc':0.03,'d-z1':3,'d-z2':1,'d-yc':0.25,'d-sl':0.01,'d-n':0.015,'d-da':0.6,'d-sa':0.01,'d-ya':0.75,
+ subs:[{d:'Techos',A:1200,C:0.85},{d:'Pavimento de concreto',A:2500,C:0.85},{d:'Áreas verdes',A:1800,C:0.25}]};
+let V=JSON.parse(JSON.stringify(DEF)),proyId=null;
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)V={...V,...s}}catch(e){}
+const campos=()=>Object.keys(DEF).filter(k=>k.includes('-'));
+const aplicarV=()=>campos().forEach(k=>{const e=$(k);if(e)e.type==='checkbox'?e.checked=!!V[k]:e.value=V[k]??''});
+const leerV=()=>campos().forEach(k=>{const e=$(k);if(e)V[k]=e.type==='checkbox'?e.checked:e.value});
+const guardarLocal=()=>{try{V.nombre=$('nombre').value;localStorage.setItem(KEY,JSON.stringify(V))}catch(e){}};
+const estado=t=>{$('estado').textContent=t;setTimeout(()=>{if($('estado').textContent===t)$('estado').textContent=''},3000)};
+const chk=(l,ok,txt)=>`<div><span>${l}</span><b class="${ok?'ok2':'bad2'}">${txt||(ok?'Cumple':'No cumple')}</b></div>`;
+const tiles=(id,L)=>$(id).innerHTML=L.map(x=>`<div class="${x[2]||''}"><b>${x[3]===false?x[1]:f(x[1],x[3]??2)}</b><span>${x[0]}</span></div>`).join('');
+
+// ---- pestañas y acceso (todo Premium) ----
+const TABS=[['t-can','Canales'],['t-tub','Tuberías'],['t-is','Instalaciones IS.010'],['t-dre','Drenaje pluvial']];
+$('tabs').innerHTML=TABS.map(t=>`<button type="button" role="tab" id="tab-${t[0]}" aria-controls="${t[0]}">${t[1]}<span class="pr">PREMIUM</span></button>`).join('');
+let tab='t-can';
+function abrir(id){tab=id;TABS.forEach(t=>{$(t[0]).classList.toggle('on',t[0]===id);$('tab-'+t[0]).setAttribute('aria-selected',t[0]===id)});try{localStorage.setItem('hidra-tab',id)}catch(e){}calc()}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b)abrir(b.getAttribute('aria-controls'))});
+const C=window.Cuenta;let ST={user:null,premium:false};
+function acceso(){const lim=C&&C.listo,ok=!lim||ST.premium;TABS.forEach(([id])=>{const p=$(id);p.classList.toggle('lk',!ok);if(ok)return;
+  p.querySelector('[data-lt]').textContent=ST.user?'Activa Premium':'Herramienta Premium';
+  p.querySelector('[data-lp]').textContent=ST.user?`La hidráulica es parte de Premium (${(window.CONFIG||{}).PRECIO_TEXTO||''}).`:'Inicia sesión con tu cuenta Premium o crea tu cuenta gratis y luego activa Premium.';
+  p.querySelector('[data-lb]').innerHTML=ST.user?'<button class="r" type="button" data-g="prem">Hazte Premium</button>':'<button class="r" type="button" data-g="reg">Crear cuenta</button><button type="button" data-g="log">Iniciar sesión</button>'})}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-g]');if(!g||!C)return;const k=g.dataset.g;k==='reg'?C.abrirRegistro():k==='log'?C.abrirLogin():C.abrirPremium()});
+if(C)C.alCambiar(s=>{ST=s;acceso()});
+
+// ---- CANALES ----
+function can(){const t=V['k-tipo'];$('k-b-l').hidden=t==='tri'||t==='circ';$('k-z-l').hidden=t==='rect'||t==='circ';$('k-d-l').hidden=t!=='circ';$('k-n-l').hidden=V['k-mat']!=='otro';
+  const n=V['k-mat']==='otro'?n0(V['k-n']):n0(V['k-mat']),s={tipo:t,b:V['k-b'],z:V['k-z'],D:V['k-d']},Q=n0(V['k-q']),r=H.canal(s,Q,n,V['k-s']);
+  if(r.lleno){tiles('k-res',[['Resultado','El caudal supera la capacidad del conducto','a',false]]);$('k-calc').textContent='Aumenta el diámetro o la pendiente.';$('k-chk').innerHTML='';$('k-svg').innerHTML='';return {r,n}}
+  if(r.yn===null){tiles('k-res',[]);return {r,n}}
+  tiles('k-res',[['Tirante normal yn (m)',r.yn,'a',3],['Tirante crítico yc (m)',r.yc,'y',3],['Velocidad (m/s)',r.v,'',2],['Froude',r.F,'',2],['Área A (m²)',r.A,'',3],['Perímetro P (m)',r.P,'',3],['Radio hidráulico R (m)',r.R,'',3],['Espejo T (m)',r.T,'',3],['Energía específica (m)',r.E,'',3],['Pendiente crítica Sc',r.Sc,'',5]]);
+  const vmin=0.6,ve=n<=0.013?6:n<=0.017?3:n<=0.02?2:0.8;
+  $('k-chk').innerHTML=chk('Régimen de flujo',r.regimen!=='Crítico (inestable)',r.regimen)+chk(`Velocidad ≥ ${vmin} m/s (evita sedimentación)`,r.v>=vmin)+chk(`Velocidad ≤ ${ve} m/s (referencia para el revestimiento)`,r.v<=ve)+(t==='circ'?chk('Llenado y/D ≤ 0.75',r.yn/n0(V['k-d'])<=0.75,`y/D = ${f(r.yn/n0(V['k-d']),2)}`):'');
+  $('k-calc').innerHTML=`Q = (1/n)·A·R<sup>2/3</sup>·S<sup>1/2</sup> → (1/${f(n,3)})·${f(r.A,4)}·${f(r.R,4)}<sup>2/3</sup>·${f(n0(V['k-s']),4)}<sup>1/2</sup> = <b>${f(Q,3)} m³/s</b><br>Tirante normal por iteración: yn = <b>${f(r.yn,3)} m</b><br>Crítico: Q²·T/(g·A³) = 1 → yc = <b>${f(r.yc,3)} m</b><br>F = v/√(g·A/T) = ${f(r.v,3)}/√(9.81×${f(r.Dh,3)}) = <b>${f(r.F,3)}</b> · ${r.regimen}`;
+  // dibujo
+  const W=520,Hh=260,pad=40,yN=r.yn,yC=r.yc,D=n0(V['k-d']),b=n0(V['k-b']),z=n0(V['k-z']);
+  let h,top;if(t==='circ'){h=D}else{h=Math.max(yN,yC)*1.35}
+  const ancho=t==='circ'?D:(t==='tri'?2*z*h:(b+2*(t==='rect'?0:z)*h)),sc=Math.min((W-2*pad)/ancho,(Hh-2*pad)/h),cx=W/2,yb=Hh-pad;
+  const X=x=>cx+x*sc,Y=y=>yb-y*sc;let pared,agua,lc='';
+  if(t==='circ'){const R=D/2*sc;pared=`<circle cx="${cx}" cy="${yb-R}" r="${R}" fill="none" stroke="var(--ink)" stroke-width="4"/>`;
+    const th=2*Math.acos(1-2*yN/D),half=D/2*Math.sin(th/2)*sc;agua=`<path d="M${cx-half} ${Y(yN)} A${R} ${R} 0 ${yN>D/2?1:0} 0 ${cx+half} ${Y(yN)} Z" fill="color-mix(in srgb,var(--y) 45%,transparent)"/>`;
+    const thc=2*Math.acos(1-2*Math.min(yC,D)/D),hc=D/2*Math.sin(thc/2)*sc;lc=`<line x1="${cx-hc}" x2="${cx+hc}" y1="${Y(yC)}" y2="${Y(yC)}" stroke="var(--acc)" stroke-dasharray="6 4" stroke-width="2"/>`}
+  else{const bb=t==='tri'?0:b,zz=t==='rect'?0:z,xi=bb/2+zz*h;pared=`<polyline points="${X(-xi)},${Y(h)} ${X(-bb/2)},${Y(0)} ${X(bb/2)},${Y(0)} ${X(xi)},${Y(h)}" fill="none" stroke="var(--ink)" stroke-width="4"/>`;
+    const xw=bb/2+zz*yN;agua=`<polygon points="${X(-xw)},${Y(yN)} ${X(-bb/2)},${Y(0)} ${X(bb/2)},${Y(0)} ${X(xw)},${Y(yN)}" fill="color-mix(in srgb,var(--y) 45%,transparent)"/>`;
+    const xc=bb/2+zz*yC;lc=`<line x1="${X(-xc)}" x2="${X(xc)}" y1="${Y(yC)}" y2="${Y(yC)}" stroke="var(--acc)" stroke-dasharray="6 4" stroke-width="2"/>`}
+  $('k-svg').innerHTML=agua+pared+lc+`<g font-family="JetBrains Mono,monospace" font-size="13" font-weight="600"><text x="8" y="${Y(yN)-6}" fill="var(--y)">yn = ${f(yN,3)} m</text><text x="8" y="${Y(yC)+16}" fill="var(--acc)">yc = ${f(yC,3)} m</text></g>`;
+  return {r,n}}
+
+// ---- TUBERÍAS ----
+function tub(){const [Cc,e]=V['p-mat'].split('|');const r=H.tuberia({Q:V['p-q'],D:V['p-d'],L:V['p-l'],C:Cc,eps:e,K:V['p-k'],z1:V['p-z1'],z2:V['p-z2'],P1:V['p-p1'],metodo:V['p-met']});
+  tiles('p-res',[['Velocidad (m/s)',r.v,'a',2],['Pérdida por fricción (m)',r.hf,'',3],['Pérdidas locales (m)',r.hm,'',3],['Pérdida total (m)',r.ht,'',3],['Presión final (m.c.a.)',r.Pf,'y',2],['Reynolds',r.Re,'',0],['f de Darcy',r.f,'',4]]);
+  const D=n0(V['p-d']),dm=H.DIAM.find(x=>x[1]>=D-0.5)||H.DIAM[H.DIAM.length-1],vmax=D>=40?3:dm[2];
+  const est=n0(V['p-z1'])-n0(V['p-z2'])+n0(V['p-p1']);
+  $('p-chk').innerHTML=chk('Velocidad ≥ 0.60 m/s (IS.010)',r.v>=0.6)+chk(`Velocidad ≤ ${f(vmax)} m/s para ${f(D,0)} mm (IS.010)`,r.v<=vmax)+chk(`Presión final ≥ ${f(n0(V['p-pmin']))} m`,r.Pf>=n0(V['p-pmin']))+chk('Presión estática ≤ 50 m (IS.010)',est<=50,`${f(est)} m`);
+  $('p-calc').innerHTML=`v = Q/A = ${f(r.Q*1000,2)} L/s / ${f(r.A*1e4,2)} cm² = <b>${f(r.v,3)} m/s</b><br>Hazen-Williams: hf = 10.67·L·Q<sup>1.852</sup>/(C<sup>1.852</sup>·D<sup>4.87</sup>) = <b>${f(r.hfHW,3)} m</b><br>Darcy-Weisbach: Re = ${f(r.Re,0)} (${r.regimen}), f = ${f(r.f,4)} → hf = f·(L/D)·v²/2g = <b>${f(r.hfDW,3)} m</b><br>Locales: ΣK·v²/2g = ${f(n0(V['p-k']),2)} × ${f(r.hv,4)} = <b>${f(r.hm,3)} m</b><br>P₂ = P₁ + z₁ − z₂ − hf − hm = <b>${f(r.Pf,2)} m</b>`;
+  const W=520,Hh=240,L=50,R=20,T=20,B=40,z1=n0(V['p-z1']),z2=n0(V['p-z2']),E1=z1+n0(V['p-p1']),E2=z2+r.Pf,mx=Math.max(E1,z1,z2,E2)+1,mn=Math.min(z1,z2,E2,0)-1,Y=v=>T+(1-(v-mn)/(mx-mn))*(Hh-T-B);
+  $('p-svg').innerHTML=`<line x1="${L}" x2="${W-R}" y1="${Y(z1)}" y2="${Y(z2)}" stroke="var(--ink)" stroke-width="6"/><line x1="${L}" x2="${W-R}" y1="${Y(E1)}" y2="${Y(E2)}" stroke="var(--acc)" stroke-width="2.5" stroke-dasharray="7 4"/>
+  <line x1="${W-R}" x2="${W-R}" y1="${Y(z2)}" y2="${Y(E2)}" stroke="var(--y)" stroke-width="2"/><g font-size="12" font-family="inherit" fill="var(--mute)"><text x="${L}" y="${Y(E1)-8}">Línea piezométrica</text><text x="${L}" y="${Y(z1)+18}">Tubería</text><text x="${W-R-6}" y="${(Y(z2)+Y(E2))/2}" text-anchor="end" fill="var(--y)">P₂ = ${f(r.Pf,1)} m</text></g>`;
+  return r}
+
+// ---- IS.010 ----
+$('s-deps').innerHTML=[1,2,3,4,5].map(d=>`<label class="f">${d} dormitorio${d>1?'s':''} · ${H.MULTI[d]} L/d<input data-dep="${d-1}" type="number" min="0" step="1" inputmode="numeric"></label>`).join('');
+function pintarAp(){$('s-ap').innerHTML=V.ap.map((a,i)=>`<tr data-i="${i}"><td>${esc(a.n)}</td><td class="n"><input class="n" data-a="ug" type="number" step="any" value="${a.ug}"></td><td class="n"><input class="n" data-a="q" type="number" min="0" step="1" value="${a.q}"></td><td class="n" data-c="t"></td></tr>`).join('')}
+function is(){const t=V['s-tipo'];$('s-area-l').hidden=t!=='unif';$('s-multi-l').hidden=t!=='multi';$('s-otro-l').hidden=t!=='otro';
+  let base=0,det='';if(t==='unif'){base=H.dotUnif(V['s-area']);det=`Lote de ${f(n0(V['s-area']),0)} m² → ${f(base,0)} L/d`}
+  else if(t==='multi'){V.deps.forEach((c,i)=>{const d=H.dotDepto(i+1)*n0(c);base+=d});det=V.deps.map((c,i)=>n0(c)?`${n0(c)} × ${H.MULTI[i+1]}`:'').filter(Boolean).join(' + ')+` = ${f(base,0)} L/d`}else base=n0(V['s-otro']);
+  const Qd=base+n0(V['s-extra']),al=H.almacenamiento(Qd,V['s-sis']),h=n0(V['s-h'])||1;
+  tiles('s-res',[['Dotación diaria (L/d)',Qd,'a',0],['Cisterna (L)',al.ci,'',0],['Tanque elevado (L)',al.te,'',0],['Área de cisterna (m²)',al.ci/1000/h,'y',2]]);
+  let UG=0;V.ap.forEach((a,i)=>{const u=n0(a.ug)*n0(a.q);UG+=u;const c=document.querySelector(`#s-ap tr[data-i="${i}"] [data-c=t]`);if(c)c.textContent=f(u,1)});
+  const Qp=H.hunter(UG,V['s-val']),di=Qp!==null?H.diametro(Qp):null;
+  tiles('s-hres',[['Unidades de gasto',UG,'',1],['Gasto probable (L/s)',Qp,'a',3],['Diámetro mínimo',di&&di.elegido?di.elegido.t:'—','y',false]]);
+  $('s-dia').innerHTML=di?di.filas.map(x=>`<tr${di.elegido===x?' class="sel"':''}><td>${x.t} (${x.mm} mm)</td><td class="n">${f(x.v)}</td><td class="n">${f(x.vmax)}</td><td>${x.v>x.vmax?'<b class="bad2">Excede v máx</b>':x.v<0.6?'<span class="mini">v &lt; 0.60 m/s</span>':'<b class="ok2">Cumple</b>'}</td></tr>`).join(''):'<tr><td colspan="4" class="note">Más de 500 UG: consulta el Anexo N.° 3 completo.</td></tr>';
+  return {Qd,al,UG,Qp,di,det}}
+
+// ---- DRENAJE ----
+const CREF=[['Techos',0.85],['Concreto / asfalto',0.85],['Adoquín',0.7],['Grava',0.35],['Áreas verdes',0.25],['Terreno natural',0.4]];
+$('d-cref').innerHTML=CREF.map(c=>`<button type="button" disabled>${c[0]} · C ≈ ${c[1]}</button>`).join('');
+function pintarSub(){$('d-sub').innerHTML=V.subs.map((s,i)=>`<tr data-i="${i}"><td><input class="w" data-s="d" value="${esc(s.d)}"></td><td class="n"><input class="n" data-s="A" type="number" step="any" value="${s.A}"></td><td class="n"><input class="n" data-s="C" type="number" step="any" value="${s.C}" style="width:64px"></td><td><button class="x" type="button" data-del aria-label="Quitar">×</button></td></tr>`).join('')}
+function dre(){const subs=V.subs.map(s=>({C:s.C,A:n0(s.A)/1e6})),r=H.racional(subs,V['d-i']),tc=H.kirpich(V['d-lc'],V['d-sc']);
+  const zc=(n0(V['d-z1'])+n0(V['d-z2']))/2,Qcun=H.manningQ({tipo:'tri',z:zc},n0(V['d-yc']),n0(V['d-n']),n0(V['d-sl']));
+  const Da=n0(V['d-da']),Qalc=H.manningQ({tipo:'circ',D:Da},n0(V['d-ya'])*Da,n0(V['d-n'])||0.015,n0(V['d-sa']));
+  const yr=H.canal({tipo:'tri',z:zc},r.Q,n0(V['d-n']),V['d-sl']);
+  tiles('d-res',[['Área total (m²)',r.A*1e6,'',0],['C ponderado',r.C,'',2],['Caudal de diseño Q (L/s)',r.Q*1000,'a',1],['Tiempo de concentración (min)',tc,'',1],['Capacidad de la cuneta (L/s)',Qcun*1000,'y',1],['Capacidad de la alcantarilla (L/s)',Qalc*1000,'y',1]]);
+  $('d-chk').innerHTML=chk('Área ≤ 13 km² para usar el método racional (OS.060)',r.A<=13,`${f(r.A,4)} km²`)+chk('Cuneta: capacidad ≥ Q',Qcun>=r.Q,`${f(Qcun*1000,1)} ≥ ${f(r.Q*1000,1)} L/s`)+(yr.yn!==null?chk('Cuneta: tirante con Q ≤ tirante máximo',yr.yn<=n0(V['d-yc']),`${f(yr.yn,3)} m`):'')+chk(`Alcantarilla: capacidad a y/D = ${f(n0(V['d-ya']),2)} ≥ Q`,Qalc>=r.Q,`${f(Qalc*1000,1)} L/s`)+(tc!==null&&tc<5?'<div><span>tc menor de 5 min: usa una duración mínima de diseño de 5 a 10 min</span><b>Nota</b></div>':'');
+  return {r,tc,Qcun,Qalc}}
+
+let RES={};
+function calc(){leerV();RES={can:can(),tub:tub(),is:is(),dre:dre()};guardarLocal()}
+$('app').addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.dep!==undefined){V.deps[+t.dataset.dep]=t.value}
+  else if(t.dataset.a){V.ap[+t.closest('tr').dataset.i][t.dataset.a]=t.value}
+  else if(t.dataset.s){V.subs[+t.closest('tr').dataset.i][t.dataset.s]=t.dataset.s==='d'?t.value:t.value}
+  calc()});
+$('app').addEventListener('change',e=>{if(e.target.id&&e.target.id.includes('-'))calc()});
+$('d-sub').addEventListener('click',e=>{if(!e.target.closest('[data-del]'))return;V.subs.splice(+e.target.closest('tr').dataset.i,1);pintarSub();calc()});
+$('d-add').onclick=()=>{V.subs.push({d:'Nueva superficie',A:100,C:0.5});pintarSub();calc()};
+$('nombre').addEventListener('input',guardarLocal);
+
+const prem=()=>!C||!C.listo?true:C.requiere('premium','esta función');
+$('b-guardar').onclick=async()=>{if(!prem())return;if(!C||!C.listo){estado('Guardado en este navegador');return}V.nombre=$('nombre').value;
+  if(proyId)await C.sb.from('proyectos').delete().eq('id',proyId);
+  const {data,error}=await C.sb.from('proyectos').insert({nombre:(V.nombre||'Hidráulica').slice(0,120),herramienta:'hidraulica',datos:V}).select('id');if(error){estado('No se pudo guardar');return}proyId=data&&data[0]?data[0].id:null;estado('Proyecto guardado')};
+$('b-mis').onclick=async()=>{if(!prem()||!C||!C.listo)return;const box=C.modal('<h3>Mis proyectos de hidráulica</h3><p>Cargando…</p>');
+  const {data,error}=await C.sb.from('proyectos').select('id,nombre,creado,datos').eq('herramienta','hidraulica').order('creado',{ascending:false});const p=box.querySelector('p');
+  if(error){p.textContent='No se pudo cargar';return}if(!data.length){p.textContent='Aún no tienes proyectos guardados.';return}
+  p.textContent=data.length+' proyecto(s)';const ul=document.createElement('ul');ul.className='cx-list';
+  data.forEach(r=>{const li=document.createElement('li'),sp=document.createElement('span'),sm=document.createElement('small');sp.textContent=r.nombre;sm.textContent=C.fecha(r.creado);sp.appendChild(sm);
+    const a=document.createElement('button');a.className='o';a.textContent='Abrir';a.onclick=()=>{V={...V,...r.datos};proyId=r.id;C.cerrar();ini();estado('Proyecto abierto')};
+    const d=document.createElement('button');d.textContent='Borrar';d.onclick=async()=>{if(d.dataset.c!=='1'){d.dataset.c='1';d.textContent='¿Seguro?';return}const {error}=await C.sb.from('proyectos').delete().eq('id',r.id);if(!error)li.remove()};
+    li.append(sp,a,d);ul.appendChild(li)});box.appendChild(ul)};
+const loadXLSX=()=>window.XLSX?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
+$('b-xls').onclick=async()=>{if(!prem())return;estado('Generando Excel…');try{await loadXLSX()}catch(e){estado('No se pudo cargar Excel');return}calc();
+  const wb=XLSX.utils.book_new(),add=(a,n)=>{const ws=XLSX.utils.aoa_to_sheet(a);ws['!cols']=[{wch:40},{wch:16},{wch:16},{wch:16}];XLSX.utils.book_append_sheet(wb,ws,n)};
+  const k=RES.can.r,t=RES.tub,s=RES.is,d=RES.dre;
+  add([['CANAL (Manning)'],['Sección',$('k-tipo').selectedOptions[0].text],['b (m)',n0(V['k-b'])],['z',n0(V['k-z'])],['D (m)',n0(V['k-d'])],['n',RES.can.n],['S',n0(V['k-s'])],['Q (m3/s)',n0(V['k-q'])],[],['yn (m)',k.yn],['yc (m)',k.yc],['A (m2)',k.A],['P (m)',k.P],['R (m)',k.R],['T (m)',k.T],['v (m/s)',k.v],['Froude',k.F],['Régimen',k.regimen]],'Canal');
+  add([['TUBERÍA'],['Q (L/s)',n0(V['p-q'])],['D (mm)',n0(V['p-d'])],['L (m)',n0(V['p-l'])],['Material',$('p-mat').selectedOptions[0].text],['ΣK',n0(V['p-k'])],[],['v (m/s)',t.v],['hf Hazen-Williams (m)',t.hfHW],['hf Darcy-Weisbach (m)',t.hfDW],['Re',t.Re],['f',t.f],['Pérdidas locales (m)',t.hm],['Presión final (m)',t.Pf]],'Tuberia');
+  add([['INSTALACIONES IS.010'],['Tipo',$('s-tipo').selectedOptions[0].text],['Dotación diaria (L/d)',s.Qd],['Sistema',$('s-sis').selectedOptions[0].text],['Cisterna (L)',s.al.ci],['Tanque elevado (L)',s.al.te],[],['Aparato','UG c/u','Cantidad','UG total'],...V.ap.map(a=>[a.n,n0(a.ug),n0(a.q),n0(a.ug)*n0(a.q)]),[],['Unidades de gasto',s.UG],['Gasto probable (L/s)',s.Qp],['Diámetro mínimo',s.di&&s.di.elegido?s.di.elegido.t:'—']],'IS010');
+  add([['DRENAJE PLUVIAL (OS.060)'],['Superficie','Área (m2)','C'],...V.subs.map(x=>[x.d,n0(x.A),n0(x.C)]),[],['I (mm/h)',n0(V['d-i'])],['C ponderado',d.r.C],['Q = 0.278·C·I·A (L/s)',d.r.Q*1000],['tc Kirpich (min)',d.tc],['Capacidad cuneta (L/s)',d.Qcun*1000],['Capacidad alcantarilla (L/s)',d.Qalc*1000]],'Drenaje');
+  const nm=('Hidraulica_'+($('nombre').value||'proyecto')).replace(/[^\wáéíóúñÁÉÍÓÚÑ -]/g,'').replace(/\s+/g,'_').slice(0,60)+'.xlsx';
+  try{XLSX.writeFile(wb,nm);estado('Excel descargado')}catch(e){estado('Este visor no permite descargas')}};
+$('b-imp').onclick=()=>{if(!prem())return;calc();const pane=$(tab);
+  $('print').innerHTML=`<h2>${esc(TABS.find(t=>t[0]===tab)[1])}</h2><p><b>${esc($('nombre').value)}</b></p>`+[...pane.querySelectorAll('.res,.calc,.chk,svg.sec,table')].map(el=>{const c=el.cloneNode(true);c.querySelectorAll('input').forEach(i=>i.replaceWith(document.createTextNode(i.value)));return c.outerHTML}).join('<br>');
+  try{window.print()}catch(e){estado('Este visor no permite imprimir')}};
+
+function ini(){aplicarV();$('nombre').value=V.nombre||$('nombre').value;document.querySelectorAll('[data-dep]').forEach(e=>e.value=V.deps[+e.dataset.dep]??0);pintarAp();pintarSub();calc()}
+ini();
+let t0='t-can';try{t0=localStorage.getItem('hidra-tab')||'t-can'}catch(e){}
+abrir(TABS.some(t=>t[0]===t0)?t0:'t-can');acceso();
+}
+</script>
+</body>
+</html>

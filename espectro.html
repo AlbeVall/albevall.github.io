@@ -75,9 +75,9 @@ details{margin-top:6px}summary{cursor:pointer;font-size:14px;padding:8px 0;min-h
 <form class="card" id="f" autocomplete="off">
   <h2>Sitio y uso</h2>
   <div class="row2">
-    <div><label for="zona">Zona</label>
+    <div><label for="zona" data-n="zona">Zona</label>
       <select id="zona"><option value="4">Zona 4 · Z = 0.45</option><option value="3">Zona 3 · Z = 0.35</option><option value="2" selected>Zona 2 · Z = 0.25</option><option value="1">Zona 1 · Z = 0.10</option></select></div>
-    <div><label for="suelo">Perfil de suelo</label>
+    <div><label for="suelo" data-n="suelo">Perfil de suelo</label>
       <select id="suelo"><option>S0</option><option>S1</option><option selected>S2</option><option>S3</option><option>S4</option></select></div>
   </div>
   <div id="vsBox"><label for="vs30">Vs30 (m/s), vacío = desconocido</label>
@@ -88,7 +88,7 @@ details{margin-top:6px}summary{cursor:pointer;font-size:14px;padding:8px 0;min-h
     <div><label for="TPm">TP (s)</label><input type="number" id="TPm" step="0.01" value="1.2"></div></div>
     <label for="TLm">TL (s)</label><input type="number" id="TLm" step="0.01" value="1.6">
   </div>
-  <label for="cat">Categoría</label>
+  <label for="cat" data-n="U">Categoría</label>
   <select id="cat"><option value="A1">A1 · Esencial (salud) · U = 1.5</option><option value="A2">A2 · Esencial · U = 1.5</option><option value="B">B · Importante · U = 1.3</option><option value="C" selected>C · Común · U = 1.0</option></select>
   <label class="chk hide" id="aisBox"><input type="checkbox" id="ais"> Salud con aislamiento sísmico (U = 1.0)</label>
 
@@ -117,8 +117,9 @@ svg{width:100%;height:340px;display:block}
 <section class="res">
   <div class="kp" id="kp"></div>
   <div id="warn"></div>
+  <p class="note" style="margin:0" data-n="restr">Restricciones de irregularidad según categoría y zona</p>
   <div class="card">
-    <h2 id="ttl">Espectro inelástico de pseudo-aceleraciones</h2>
+    <h2 data-n="Sa"><span id="ttl">Espectro inelástico de pseudo-aceleraciones</span></h2>
     <svg id="ch" role="img" aria-label="Gráfico del espectro Sa/g versus periodo"></svg>
     <div class="leg"><span><i style="background:var(--acc)"></i>Dirección X</span><span><i style="background:var(--y)"></i>Dirección Y</span><span><i style="background:var(--mute)"></i>Vertical (2/3)</span></div>
   </div>
@@ -157,6 +158,7 @@ tr.k td{font-weight:700}
     <div class="tbw"><div class="tb scroll"><table><thead><tr><th>T (s)</th><th>C</th><th>Sa/g X</th><th>Sa/g Y</th><th>Sa X (m/s²)</th><th>Sa Y (m/s²)</th></tr></thead><tbody id="tb"></tbody></table></div>
       <div class="lock" id="lock"><b>Crea tu cuenta gratis para ver la tabla completa</b><span>Es gratis y toma 30 segundos.</span><button type="button" id="lockbtn">Crear cuenta gratis</button></div></div>
   </div>
+  <div class="card" data-base="espectro"></div>
   <p class="note">Valores tomados del texto de la NTE E.030-2026. Verifíquelos con la norma oficial antes de usarlos en un proyecto. C/R ≥ 0.11 (Art. 34.2) se revisa con el periodo fundamental en el análisis estático.</p>
 </section>
 </main>
@@ -165,6 +167,7 @@ tr.k td{font-weight:700}
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script src="cuenta.js"></script>
+<script src="normas.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id), g=9.81;
@@ -179,9 +182,9 @@ const IP=[["Irregularidad torsional",.75],["Irregularidad torsional extrema",.6,
 
 const chk=(d,p,arr)=>arr.map((r,i)=>`<label class="chk"><input type="checkbox" id="${d}${p}${i}"> ${r[0]} · ${r[1].toFixed(2)}</label>`).join('');
 $('dirs').innerHTML=['x','y'].map(d=>`<div class="dir"><h2><span class="sw" style="background:var(--${d=='x'?'acc':'y'})"></span>Dirección ${d.toUpperCase()}</h2>
-<label for="r0${d}">Sistema estructural (R0)</label><select id="r0${d}">${R0.map((r,i)=>`<option value="${i}">${r[0]} · ${r[1]}</option>`).join('')}</select>
-<details><summary>Irregularidad en altura (Ia)</summary>${chk(d,'a',IA)}</details>
-<details><summary>Irregularidad en planta (Ip)</summary>${chk(d,'p',IP)}</details></div>`).join('');
+<label for="r0${d}" data-n="R0">Sistema estructural (R0)</label><select id="r0${d}">${R0.map((r,i)=>`<option value="${i}">${r[0]} · ${r[1]}</option>`).join('')}</select>
+<details><summary data-n="Ia">Irregularidad en altura (Ia)</summary>${chk(d,'a',IA)}</details>
+<details><summary data-n="Ip">Irregularidad en planta (Ip)</summary>${chk(d,'p',IP)}</details></div>`).join('');
 $('r0y').value=1;
 
 const ip=(v,s,vs)=>{if(!Array.isArray(v))return v;if(vs==null)return v[1];const[a,b]=VS[s],x=Math.min(Math.max(vs,a),b);return v[0]+(b-x)/(b-a)*(v[1]-v[0])};

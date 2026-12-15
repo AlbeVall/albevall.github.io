@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Predimensionamiento de vigas · Cálculo vivo</title>
+<meta name="claude:search" content="Calculadora web de predimensionamiento de vigas de concreto armado. Se ingresan las cargas por metro cuadrado y cada viga con su luz libre, ancho tributario y condición de apoyo; la página calcula el peralte por regla práctica, por carga y el mínimo por deflexiones, y propone la sección con dibujo, Excel e impresión. Estilo de plano técnico para ingenieros estructurales.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eceae6,#14130f);--panel:light-dark(#fff,#1f1d19);--ink:light-dark(#121212,#eeeae4);--mute:light-dark(#57524c,#a8a198);--line:light-dark(#d3cec6,#38332d);--soft:light-dark(#f5f3ef,#26231f);--acc:#e0412b;--y:light-dark(#1d4e89,#7fb0ea);--ok:#1d6f42}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0;font-weight:800}
+.wrap{max-width:1320px;margin:0 auto;padding:0 16px}
+.scroll{overflow-x:auto}
+button,input,select{font:inherit;color:var(--ink)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+td.n,th.n,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav.top{background:#0d2d4f;color:#fff}
+nav.top .wrap{display:flex;align-items:center;justify-content:space-between;min-height:56px;gap:12px;flex-wrap:wrap}
+nav.top a{color:#fff;text-decoration:none;font-weight:700;display:inline-flex;align-items:center;min-height:44px}
+header.hd{background:linear-gradient(rgba(255,255,255,.09) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(255,255,255,.09) 1px,transparent 1px) 0 0/24px 24px #123a63;color:#fff;padding:28px 0 30px}
+header.hd .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+@media(max-width:760px){header.hd .wrap{grid-template-columns:minmax(0,1fr)}}
+header.hd h1{font-size:clamp(30px,5vw,48px)}
+header.hd p{margin:10px 0 0;color:rgba(255,255,255,.78);max-width:66ch}
+.fx{border:2px solid rgba(255,255,255,.75);padding:12px 16px;font:600 clamp(15px,2vw,19px)/1.4 "JetBrains Mono",monospace;background:rgba(13,45,79,.55)}
+.fx b{color:#ff8a78}.fx small{display:block;font-size:12px;color:rgba(255,255,255,.7);font-weight:500;margin-top:4px}
+</style>
+<nav class="top"><div class="wrap"><a href="index.html">← Cálculo vivo</a><div data-cuenta style="display:flex;gap:8px;flex-wrap:wrap"></div></div></nav>
+<header class="hd"><div class="wrap">
+  <div><h1>Predimensionamiento de vigas</h1>
+  <p>Peralte y ancho de vigas de concreto armado a partir de la luz libre, el ancho tributario y la carga. Compara tres criterios y propone la sección al instante.</p></div>
+  <div class="fx">h = Ln / <b>α</b> · α = 4/√w<sub>u</sub><br>b = B / 20 ≥ b<sub>mín</sub><small>y h ≥ h<sub>mín</sub> por deflexiones</small></div>
+</div></header>
+
+<style>
+#gate{display:none;max-width:600px;margin:20px auto 0;padding:24px;text-align:center;background:var(--panel);border:3px solid var(--acc);border-radius:10px;position:relative;z-index:2}
+#gate h2{font-size:26px;margin-bottom:8px}#gate p{color:var(--mute);margin:0 0 16px}
+#gate button{min-height:50px;padding:0 22px;margin:4px;border-radius:4px;font-weight:800;font-size:16px;cursor:pointer;border:2px solid var(--ink);background:none}
+#gate button.r{background:var(--acc);border-color:var(--acc);color:#fff}
+.bloq #gate{display:block}.bloq #app{filter:blur(3px);pointer-events:none;user-select:none;max-height:640px;overflow:hidden}
+.tool{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:16px 0 4px}
+.tool .ob{flex:1 1 260px}
+.tool .ob input{font-weight:800;font-size:20px;border:0;border-bottom:2px dashed var(--line);background:none;width:100%;min-height:44px;padding:0}
+.btn{min-height:44px;padding:0 14px;border-radius:4px;border:1px solid var(--ink);background:var(--panel);font-weight:700;font-size:15px;cursor:pointer}
+.btn.p{background:var(--ink);color:var(--panel)}.btn.xl{background:#1d6f42;border-color:#1d6f42;color:#fff}
+#estado{font-size:14px;color:var(--acc);font-weight:600;min-width:100px}
+.lay{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:16px;align-items:start;padding:12px 0 40px}
+@media(max-width:960px){.lay{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;margin-bottom:16px}
+.card h2{font-size:19px;margin-bottom:4px}
+.card .sub{color:var(--mute);font-size:14px;margin:0 0 10px}
+form.card{border-top:5px solid #123a63}
+label.f{display:block;font-size:13px;color:var(--mute);margin-top:10px}
+label.f input,label.f select{display:block;width:100%;margin-top:4px;min-height:44px;padding:8px 10px;font-size:16px;border:1px solid var(--line);border-radius:4px;background:var(--panel)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--ink);border-radius:6px;overflow:hidden;margin-top:6px}
+.seg button{min-height:44px;border:0;background:none;font-weight:700;cursor:pointer;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+.met{margin-top:6px}.met .row{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line);font-size:14px}
+.met input{min-height:40px;padding:4px 8px;text-align:right;font-family:"JetBrains Mono",monospace;font-size:15px;border:1px solid var(--line);border-radius:4px;background:var(--panel);width:100%}
+.met .tt{font-weight:800}
+.wbig{margin-top:12px;padding:12px;background:var(--soft);border-radius:6px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.wbig b{font:800 24px/1 "JetBrains Mono",monospace;color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:12px;color:var(--mute);font-weight:600;background:var(--soft)}
+th.n,td.n{text-align:right;white-space:nowrap}
+td input,td select{min-height:38px;padding:4px 6px;font-size:16px;border:1px solid var(--line);border-radius:3px;background:var(--panel)}
+td input.n{text-align:right;font-family:"JetBrains Mono",monospace;font-size:15px;width:84px}
+td input.nm{width:70px}
+td .x{min-width:38px;min-height:38px;border:1px solid var(--line);border-radius:3px;background:none;cursor:pointer;font-size:16px}
+tr.sel td{background:color-mix(in srgb,var(--acc) 8%,transparent)}
+tr[data-i]{cursor:pointer}
+.sec{font-weight:800;font-family:"JetBrains Mono",monospace;font-size:15px;white-space:nowrap}
+.okc{color:var(--ok);font-weight:700}.bad{color:var(--acc);font-weight:700}
+.det{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:center}
+@media(max-width:700px){.det{grid-template-columns:minmax(0,1fr)}}
+svg#sec{width:100%;max-width:360px;height:auto;display:block;margin:0 auto}
+.calc{font-family:"JetBrains Mono",monospace;font-size:14px;line-height:1.9}
+.calc b{color:var(--acc)}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;font-size:13px}
+.legend div{display:flex;gap:8px;align-items:center}.legend i{width:16px;height:16px;flex:none;border:2px solid var(--ink)}
+.crit td input{width:70px}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+#print{display:none}
+@media print{@page{size:A4;margin:12mm}body{background:#fff;color:#000}body>*:not(#print){display:none!important}#print{display:block;font-size:11px}#print table{font-size:10px}#print th{background:#eee}}
+</style>
+<style>
+svg#elev{width:100%;max-width:760px;height:auto;display:block;margin:0 auto}
+.cmp{display:grid;gap:8px;margin-top:6px}
+.cmp div{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 70px;gap:10px;align-items:center;font-size:14px}
+.cmp .bar{height:12px;background:var(--line);border-radius:6px;overflow:hidden}.cmp .bar i{display:block;height:100%;background:var(--y)}
+.cmp .gov .bar i{background:var(--acc)}.cmp .gov span:first-child{font-weight:800}
+.cmp b{font-family:"JetBrains Mono",monospace;text-align:right}
+</style>
+<div class="wrap"><div id="gate" role="region" aria-label="Acceso Premium"><h2 id="g-t">Herramienta Premium</h2><p id="g-p"></p><div id="g-b"></div></div></div>
+
+<div id="app" class="wrap">
+  <div class="tool">
+    <div class="ob"><input id="nombre" aria-label="Nombre del proyecto" value="Vivienda multifamiliar (ejemplo)"></div>
+    <span id="estado" aria-live="polite"></span>
+    <button class="btn" id="b-mis" type="button">Mis proyectos</button>
+    <button class="btn p" id="b-guardar" type="button">Guardar</button>
+    <button class="btn xl" id="b-xls" type="button">Excel</button>
+    <button class="btn" id="b-imp" type="button">Imprimir</button>
+  </div>
+
+  <div class="lay">
+    <form class="card" id="f" autocomplete="off" onsubmit="return false">
+      <h2 data-n="vig_h">Criterio de peralte</h2>
+      <label class="f">Criterio para h<select id="crit"><option value="carga">Por carga: h = Ln/α, α = 4/√wu</option><option value="regla">Regla práctica: h = Ln/n</option></select></label>
+      <label class="f" id="n-l" hidden>Divisor n<select id="ndiv"><option>10</option><option selected>11</option><option>12</option></select></label>
+      <label class="f">Ancho b<select id="bcrit"><option value="trib">b = B/20 (ancho tributario)</option><option value="mitad">b = h/2</option><option value="fijo">Ancho fijo</option></select></label>
+      <label class="f" id="bfix-l" hidden>Ancho fijo (cm)<input id="bfix" type="number" min="15" step="5" value="25" inputmode="numeric"></label>
+      <div class="two">
+        <label class="f" data-n="vig_b">b mínimo (cm)<input id="bmin" type="number" min="15" step="5" value="25" inputmode="numeric"></label>
+        <label class="f">Redondeo (cm)<select id="red"><option>5</option><option>2.5</option><option>10</option></select></label>
+      </div>
+      <label class="f" style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="hmin" checked style="width:20px;height:20px;min-height:0;margin:0"> Respetar peralte mínimo por deflexiones</label>
+
+      <h2 style="margin-top:20px" data-n="w">Cargas por m²</h2>
+      <div class="met" id="met"></div>
+      <div class="two"><label class="f">Factor CM<input id="fcm" type="number" step="0.1" value="1.4" inputmode="decimal"></label><label class="f">Factor CV<input id="fcv" type="number" step="0.1" value="1.7" inputmode="decimal"></label></div>
+      <div class="wbig"><span data-n="wu">w<sub>u</sub> = 1.4 CM + 1.7 CV</span><b id="wv"></b></div>
+      <p class="note">Valores usuales de predimensionamiento: verifica con tu metrado real.</p>
+    </form>
+
+    <div>
+      <div class="card"><h2>Vigas</h2><p class="sub">Ln = luz libre entre caras de apoyos. B = ancho tributario de losa que carga la viga. Toca una fila para ver su detalle.</p>
+        <div class="scroll"><table><thead><tr><th>Viga</th><th>Apoyo</th><th class="n">Ln (m)</th><th class="n">B (m)</th><th class="n">Cant.</th><th class="n">h carga</th><th class="n">h regla</th><th class="n">h mín</th><th>Sección b × h</th><th class="n">b/h</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" id="b-add" type="button">+ Viga</button></div>
+        <p class="note">Datos de ejemplo: reemplázalos con los de tu proyecto. Alturas en cm.</p>
+      </div>
+
+      <div class="card"><h2 id="d-t">Detalle</h2>
+        <svg id="elev" viewBox="0 0 700 200" role="img" aria-label="Elevación de la viga entre apoyos"></svg>
+        <div class="det" style="margin-top:12px"><svg id="sec" viewBox="0 0 360 300" role="img" aria-label="Sección propuesta de la viga"></svg><div><div class="calc" id="calc"></div><div class="cmp" id="cmp"></div></div></div></div>
+
+      <div class="card"><h2 data-n="vig_min">Peralte mínimo sin verificar deflexiones</h2><p class="sub">Para vigas que no soportan tabiques frágiles, con fy = 4200 kg/cm² y concreto de peso normal.</p>
+        <div class="scroll"><table><thead><tr><th>Condición de apoyo</th><th class="n">h mínimo</th></tr></thead><tbody id="tmin"></tbody></table></div>
+        <p class="note">Predimensionamiento para iniciar el modelo: la sección definitiva se verifica con el análisis sísmico y el diseño por flexión, corte y deflexiones (E.060). En vigas sismorresistentes la E.060 (21.5.1.3) exige b ≥ 25 cm y b ≥ 0.25·h (el ACI 318 pide 0.3·h).</p></div>
+      <div class="card" data-base="vigas"></div>
+    </div>
+  </div>
+</div>
+<div id="print"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="cuenta.js"></script>
+<script src="normas.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f2=x=>(+x||0).toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const f0=x=>Math.round(+x||0).toLocaleString('es-PE');
+const APOYO={amb:['Continua en ambos extremos',21,'Ambos continuos'],uno:['Continua en un extremo',18.5,'Un extremo continuo'],sim:['Simplemente apoyada',16,'Simple'],vol:['En voladizo',8,'Voladizo']};
+const CM=[['losa','Losa aligerada (kg/m²)',300],['acab','Acabados / piso terminado',100],['tab','Tabiquería equivalente',150]],CV=[['sc','Sobrecarga (E.020)',200]];
+let S={met:Object.fromEntries([...CM,...CV].map(m=>[m[0],m[2]])),vigas:[
+ {n:'V-101',a:'amb',ln:6.0,B:4.5,q:3},{n:'V-102',a:'uno',ln:5.2,B:4.5,q:2},{n:'V-103',a:'sim',ln:4.0,B:3.0,q:2},{n:'VV-01',a:'vol',ln:1.5,B:3.0,q:2}],sel:0};
+let proyId=null;const KEY='vigas-borrador';
+const ids=['nombre','crit','ndiv','bcrit','bfix','bmin','red','fcm','fcv'];
+function estadoF(){const v={};ids.forEach(k=>v[k]=$(k).value);v.hmin=$('hmin').checked;return {v,met:S.met,vigas:S.vigas}}
+function aplicar(s){if(s.v){ids.forEach(k=>{if(k in s.v)$(k).value=s.v[k]});if('hmin' in s.v)$('hmin').checked=s.v.hmin}if(s.met)S.met={...S.met,...s.met};if(s.vigas)S.vigas=s.vigas;S.sel=0}
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)aplicar(s)}catch(e){}
+const guardarLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(estadoF()))}catch(e){}};
+const estado=t=>{$('estado').textContent=t;setTimeout(()=>{if($('estado').textContent===t)$('estado').textContent=''},3000)};
+const up=(x,r)=>Math.ceil(x/r-1e-9)*r;
+
+const cm=()=>CM.reduce((a,m)=>a+num(S.met[m[0]]),0),cv=()=>CV.reduce((a,m)=>a+num(S.met[m[0]]),0);
+const wu=()=>num($('fcm').value)*cm()+num($('fcv').value)*cv();
+function calcV(v){
+  const r=num($('red').value)||5,bmin=num($('bmin').value)||25,Ln=num(v.ln)*100,W=wu();
+  const alfa=W>0?4/Math.sqrt(W/1e4):0;
+  const hC=alfa?Ln/alfa:0,nd=num($('ndiv').value)||11,hR=Ln/nd,hM=Ln/APOYO[v.a][1];
+  // en voladizo la regla y la carga se aplican al doble de la luz
+  const fac=v.a==='vol'?2:1;
+  const hCx=hC*fac,hRx=hR*fac;
+  const base=$('crit').value==='carga'?hCx:hRx;
+  const gob=$('hmin').checked&&hM>base?'min':$('crit').value;
+  let h=up(Math.max(base,$('hmin').checked?hM:0),r);h=Math.max(h,up(bmin,r));
+  let b,bc=$('bcrit').value;
+  if(bc==='trib')b=up(num(v.B)*100/20,r);else if(bc==='mitad')b=up(h/2,r);else b=num($('bfix').value)||bmin;
+  b=Math.max(b,bmin);
+  return {Ln,W,alfa,hC:hCx,hR:hRx,hM,h,b,gob,nd,fac,rel:h?b/h:0}
+}
+
+function pintarMet(){const row=m=>`<div class="row"><label for="mt-${m[0]}">${m[1]}</label><input id="mt-${m[0]}" data-m="${m[0]}" type="number" step="10" inputmode="decimal" value="${S.met[m[0]]}"></div>`;
+  $('met').innerHTML=CM.map(row).join('')+`<div class="row tt"><span>Carga muerta CM</span><span class="mono" style="text-align:right" id="t-cm"></span></div>`+CV.map(row).join('')}
+$('met').addEventListener('input',e=>{const k=e.target.dataset.m;if(k){S.met[k]=num(e.target.value);todo()}});
+$('f').addEventListener('input',todo);$('f').addEventListener('change',todo);$('nombre').addEventListener('input',guardarLocal);
+$('tmin').innerHTML=Object.values(APOYO).map(a=>`<tr><td>${a[0]}</td><td class="n">L / ${a[1]}</td></tr>`).join('');
+
+function pintarTabla(){
+  $('tb').innerHTML=S.vigas.map((v,i)=>`<tr data-i="${i}" class="${i===S.sel?'sel':''}">
+  <td><input class="nm" data-f="n" value="${esc(v.n)}" aria-label="Nombre"></td>
+  <td><select data-f="a" aria-label="Apoyo">${Object.entries(APOYO).map(([k,a])=>`<option value="${k}"${k===v.a?' selected':''}>${a[2]}</option>`).join('')}</select></td>
+  <td class="n"><input class="n" data-f="ln" type="number" step="any" inputmode="decimal" value="${v.ln}" style="width:72px" aria-label="Luz libre"></td>
+  <td class="n"><input class="n" data-f="B" type="number" step="any" inputmode="decimal" value="${v.B}" style="width:72px" aria-label="Ancho tributario"></td>
+  <td class="n"><input class="n" data-f="q" type="number" step="1" inputmode="numeric" value="${v.q}" style="width:56px" aria-label="Cantidad"></td>
+  <td class="n" data-c="hc"></td><td class="n" data-c="hr"></td><td class="n" data-c="hm"></td><td class="sec" data-c="s"></td><td class="n" data-c="r"></td>
+  <td><button class="x" type="button" data-del aria-label="Quitar viga">×</button></td></tr>`).join('');actFilas()}
+function actFilas(){[...$('tb').rows].forEach((tr,i)=>{const r=calcV(S.vigas[i]);const g=(k,v,on)=>{const c=tr.querySelector(`[data-c=${k}]`);c.textContent=v;c.style.color=on?'var(--acc)':'';c.style.fontWeight=on?'800':''};
+  g('hc',r.hC.toFixed(1),r.gob==='carga');g('hr',r.hR.toFixed(1),r.gob==='regla');g('hm',r.hM.toFixed(1),r.gob==='min');
+  tr.querySelector('[data-c=s]').textContent=`${r.b} × ${r.h}`;tr.querySelector('[data-c=r]').innerHTML=`<span class="${r.rel>=0.25?'okc':'bad'}">${r.rel.toFixed(2)}</span>`})}
+$('tb').addEventListener('input',e=>{const tr=e.target.closest('tr[data-i]'),f=e.target.dataset.f;if(!tr||!f)return;const v=S.vigas[+tr.dataset.i];v[f]=['ln','B','q'].includes(f)?num(e.target.value):e.target.value;actFilas();detalle();guardarLocal()});
+$('tb').addEventListener('change',e=>{if(e.target.dataset.f==='a'){actFilas();detalle()}});
+$('tb').addEventListener('click',e=>{const tr=e.target.closest('tr[data-i]');if(!tr)return;const i=+tr.dataset.i;
+  if(e.target.closest('[data-del]')){S.vigas.splice(i,1);if(S.sel>=S.vigas.length)S.sel=Math.max(0,S.vigas.length-1);pintarTabla();detalle();guardarLocal();return}
+  if(S.sel!==i){S.sel=i;[...$('tb').rows].forEach((r,j)=>r.classList.toggle('sel',j===i));detalle()}});
+$('b-add').onclick=()=>{S.vigas.push({n:'V-'+(100+S.vigas.length+1),a:'amb',ln:5,B:4,q:1});S.sel=S.vigas.length-1;pintarTabla();detalle();guardarLocal()};
+
+function detalle(){const v=S.vigas[S.sel];if(!v){$('calc').textContent='Agrega una viga.';$('sec').innerHTML='';$('elev').innerHTML='';$('cmp').innerHTML='';return}
+  const r=calcV(v),vol=v.a==='vol';$('d-t').textContent=`Detalle · ${v.n} (${APOYO[v.a][0].toLowerCase()})`;
+  $('calc').innerHTML=`w<sub>u</sub> = ${num($('fcm').value)}×${f0(cm())} + ${num($('fcv').value)}×${f0(cv())} = <b>${f0(r.W)} kg/m²</b><br>
+  α = 4/√(${(r.W/1e4).toFixed(4)}) = <b>${r.alfa.toFixed(2)}</b><br>
+  ${vol?'Voladizo: Ln se toma como 2 × luz<br>':''}Sección propuesta: <b>${r.b} × ${r.h} cm</b><br>E.060 21.5.1.3: b/h = <span class="${r.rel>=0.25?'okc':'bad'}">${r.rel.toFixed(2)} ${r.rel>=0.25?'≥':'<'} 0.25</span> · b ${r.b>=25?'≥':'<'} 25 cm${vol?'':`<br>E.060 21.5.1.2: Ln/h = <span class="${r.Ln/r.h>=4?'okc':'bad'}">${(r.Ln/r.h).toFixed(1)} ${r.Ln/r.h>=4?'≥':'<'} 4</span>`}`;
+  const mx=Math.max(r.hC,r.hR,r.hM,1);
+  $('cmp').innerHTML=[['carga',`Por carga Ln/α`,r.hC],['regla',`Regla Ln/${r.nd}`,r.hR],['min',`Mínimo L/${APOYO[v.a][1]}`,r.hM]].map(([k,l,x])=>`<div class="${r.gob===k?'gov':''}"><span>${l}</span><div class="bar"><i style="width:${x/mx*100}%"></i></div><b>${x.toFixed(1)}</b></div>`).join('');
+  // sección con losa
+  const W=360,H=300,b=r.b,h=r.h,t=20,ex=Math.max(b*0.9,30),tot=b+2*ex,s=Math.min(260/tot,200/h),x=(W-b*s)/2,y=50;
+  $('sec').innerHTML=`<defs><pattern id="hv" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line y2="7" stroke="var(--line)" stroke-width="2"/></pattern></defs>
+  <rect x="${x-ex*s}" y="${y}" width="${tot*s}" height="${t*s}" fill="url(#hv)" stroke="var(--mute)" stroke-width="1.5"/>
+  <rect x="${x}" y="${y}" width="${b*s}" height="${h*s}" fill="url(#hv)" stroke="var(--ink)" stroke-width="3"/>
+  <rect x="${x+4*s}" y="${y+4*s}" width="${(b-8)*s}" height="${(h-8)*s}" fill="none" stroke="var(--acc)" stroke-width="2" rx="3"/>
+  ${[0,1,2].map(i=>`<circle cx="${x+4*s+6+i*((b-8)*s-12)/2}" cy="${y+(h-4)*s-6}" r="5" fill="var(--ink)"/><circle cx="${x+4*s+6+i*((b-8)*s-12)/2}" cy="${y+4*s+6}" r="${i===1?0:5}" fill="var(--ink)"/>`).join('')}
+  <g font-family="JetBrains Mono,monospace" font-size="14" font-weight="600" fill="var(--ink)"><text x="${x+b*s/2}" y="${y+h*s+24}" text-anchor="middle">b = ${b} cm</text><text x="${x+b*s+12}" y="${y+h*s/2}">h = ${h}</text>
+  <text x="${W/2}" y="${y-14}" text-anchor="middle" font-size="12" fill="var(--mute)">losa e = ${t} cm (referencial)</text></g>`;
+  // elevación
+  const E=700,lnp=vol?440:480,x0=vol?120:60,yb=60,hp=Math.min(70,Math.max(26,h*0.9));
+  $('elev').innerHTML=`<defs><marker id="ak" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7"><path d="M2 8L8 2" stroke="var(--ink)" stroke-width="1.6"/></marker></defs>
+  <rect x="${x0-40}" y="${yb-20}" width="40" height="140" fill="var(--ink)"/>${vol?'':`<rect x="${x0+lnp}" y="${yb-20}" width="40" height="140" fill="var(--ink)"/>`}
+  <rect x="${x0}" y="${yb}" width="${lnp}" height="${hp}" fill="url(#hv)" stroke="var(--ink)" stroke-width="2.5"/>
+  ${Array.from({length:12},(_,i)=>`<line x1="${x0+20+i*(lnp-40)/11}" x2="${x0+20+i*(lnp-40)/11}" y1="${yb-40}" y2="${yb-4}" stroke="var(--acc)" stroke-width="2" marker-end="url(#ak)"/>`).join('')}
+  <line x1="${x0}" x2="${x0+lnp}" y1="${yb-44}" y2="${yb-44}" stroke="var(--acc)" stroke-width="2"/>
+  <text x="${x0+lnp/2}" y="${yb-50}" text-anchor="middle" font-size="13" fill="var(--acc)" font-family="JetBrains Mono,monospace" font-weight="600">w = wu × B = ${f2(r.W*num(v.B)/1000)} t/m</text>
+  <line x1="${x0}" x2="${x0+lnp}" y1="${yb+hp+34}" y2="${yb+hp+34}" stroke="var(--mute)" marker-start="url(#ak)" marker-end="url(#ak)"/>
+  <text x="${x0+lnp/2}" y="${yb+hp+54}" text-anchor="middle" font-size="14" font-family="JetBrains Mono,monospace" font-weight="600" fill="var(--ink)">Ln = ${f2(v.ln)} m</text>
+  <text x="${x0+lnp+(vol?14:50)}" y="${yb+hp/2+5}" font-size="14" font-family="JetBrains Mono,monospace" font-weight="600" fill="var(--ink)">h = ${h} cm</text>`;
+  $('elev').querySelector('defs').insertAdjacentHTML('beforeend','<pattern id="hv" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line y2="7" stroke="var(--line)" stroke-width="2"/></pattern>');
+}
+
+function todo(){$('n-l').hidden=$('crit').value!=='regla';$('bfix-l').hidden=$('bcrit').value!=='fijo';
+  const t=$('t-cm');if(t)t.textContent=f0(cm());$('wv').textContent=f0(wu())+' kg/m²';actFilas();detalle();guardarLocal()}
+
+const C=window.Cuenta;
+function gate(s){const ok=!C||!C.listo||s.premium;document.body.classList.toggle('bloq',!ok);if(ok)return;
+  if(!s.user){$('g-t').textContent='Herramienta Premium';$('g-p').textContent='Inicia sesión con tu cuenta Premium o crea tu cuenta gratis y luego activa Premium.';$('g-b').innerHTML='<button class="r" type="button" data-g="reg">Crear cuenta</button><button type="button" data-g="log">Iniciar sesión</button>'}
+  else{$('g-t').textContent='Activa Premium';$('g-p').textContent=`Con ${(window.CONFIG||{}).PRECIO_TEXTO||'Premium'} tienes esta herramienta, Excel y proyectos guardados.`;$('g-b').innerHTML='<button class="r" type="button" data-g="prem">Hazte Premium</button>'}}
+$('g-b').addEventListener('click',e=>{const g=e.target.dataset.g;if(!g||!C)return;g==='reg'?C.abrirRegistro():g==='log'?C.abrirLogin():C.abrirPremium()});
+if(C)C.alCambiar(gate);
+const prem=()=>!C||!C.listo?true:C.requiere('premium','esta función');
+
+$('b-guardar').onclick=async()=>{if(!prem())return;if(!C||!C.listo){estado('Guardado en este navegador');return}
+  const fila={nombre:($('nombre').value||'Vigas').slice(0,120),herramienta:'vigas',datos:estadoF()};
+  if(proyId)await C.sb.from('proyectos').delete().eq('id',proyId);
+  const {data,error}=await C.sb.from('proyectos').insert(fila).select('id');if(error){estado('No se pudo guardar');return}proyId=data&&data[0]?data[0].id:null;estado('Proyecto guardado')};
+$('b-mis').onclick=async()=>{if(!prem()||!C||!C.listo)return;const box=C.modal('<h3>Mis proyectos de vigas</h3><p>Cargando…</p>');
+  const {data,error}=await C.sb.from('proyectos').select('id,nombre,creado,datos').eq('herramienta','vigas').order('creado',{ascending:false});const p=box.querySelector('p');
+  if(error){p.textContent='No se pudo cargar';return}if(!data.length){p.textContent='Aún no tienes proyectos guardados.';return}
+  p.textContent=data.length+' proyecto(s)';const ul=document.createElement('ul');ul.className='cx-list';
+  data.forEach(r=>{const li=document.createElement('li'),sp=document.createElement('span'),sm=document.createElement('small');sp.textContent=r.nombre;sm.textContent=C.fecha(r.creado);sp.appendChild(sm);
+    const a=document.createElement('button');a.className='o';a.textContent='Abrir';a.onclick=()=>{aplicar(r.datos);proyId=r.id;C.cerrar();ini();estado('Proyecto abierto')};
+    const d=document.createElement('button');d.textContent='Borrar';d.onclick=async()=>{if(d.dataset.c!=='1'){d.dataset.c='1';d.textContent='¿Seguro?';return}const {error}=await C.sb.from('proyectos').delete().eq('id',r.id);if(!error)li.remove()};
+    li.append(sp,a,d);ul.appendChild(li)});box.appendChild(ul)};
+
+const loadXLSX=()=>window.XLSX?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
+const CAB=['Viga','Apoyo','Ln (m)','B (m)','Cant.','h carga (cm)','h regla (cm)','h mín (cm)','b (cm)','h (cm)','b/h'];
+const filas=()=>S.vigas.map(v=>{const r=calcV(v);return [v.n,APOYO[v.a][0],num(v.ln),num(v.B),num(v.q),+r.hC.toFixed(1),+r.hR.toFixed(1),+r.hM.toFixed(1),r.b,r.h,+r.rel.toFixed(2)]});
+$('b-xls').onclick=async()=>{if(!prem())return;estado('Generando Excel…');try{await loadXLSX()}catch(e){estado('No se pudo cargar Excel');return}
+  const wb=XLSX.utils.book_new();
+  const dat=[['PREDIMENSIONAMIENTO DE VIGAS'],['Proyecto',$('nombre').value],[],...CM.map(m=>[m[1],num(S.met[m[0]])]),['CM total (kg/m2)',cm()],...CV.map(m=>[m[1],num(S.met[m[0]])]),['wu (kg/m2)',wu()],['α = 4/√wu',+(4/Math.sqrt(wu()/1e4)).toFixed(3)],[],['Criterio de h',$('crit').selectedOptions[0].text],['Criterio de b',$('bcrit').selectedOptions[0].text],['b mínimo (cm)',num($('bmin').value)],['h mínimo por deflexiones',$('hmin').checked?'Sí':'No']];
+  const a=XLSX.utils.aoa_to_sheet(dat);a['!cols']=[{wch:34},{wch:36}];XLSX.utils.book_append_sheet(wb,a,'Datos');
+  const b=XLSX.utils.aoa_to_sheet([CAB,...filas()]);b['!cols']=CAB.map((_,i)=>({wch:i===1?28:12}));XLSX.utils.book_append_sheet(wb,b,'Vigas');
+  const nm=('Vigas_'+($('nombre').value||'proyecto')).replace(/[^\wáéíóúñÁÉÍÓÚÑ -]/g,'').replace(/\s+/g,'_').slice(0,60)+'.xlsx';
+  try{XLSX.writeFile(wb,nm);estado('Excel descargado')}catch(e){estado('Este visor no permite descargas')}};
+$('b-imp').onclick=()=>{if(!prem())return;
+  $('print').innerHTML=`<h2>Predimensionamiento de vigas</h2><p><b>${esc($('nombre').value)}</b> · CM = ${f0(cm())} kg/m² · CV = ${f0(cv())} kg/m² · wu = ${f0(wu())} kg/m² · α = ${(4/Math.sqrt(wu()/1e4)).toFixed(2)}</p>
+  <table border="1" cellspacing="0" cellpadding="3" style="border-collapse:collapse;width:100%"><thead><tr>${CAB.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${filas().map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>
+  <p style="margin-top:12px">Predimensionamiento preliminar; verificar con análisis y diseño estructural.</p>`;
+  try{window.print()}catch(e){estado('Este visor no permite imprimir')}};
+
+function ini(){pintarMet();pintarTabla();todo()}
+ini();
+}
+</script>
+</body>
+</html>

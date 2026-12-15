@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mecánica de suelos · Cálculo vivo</title>
+<meta name="claude:search" content="Herramienta web de mecánica de suelos: clasificación SUCS y AASHTO con curva granulométrica y carta de plasticidad, capacidad portante de cimentaciones superficiales con nivel freático, asentamientos elásticos y por consolidación, y ensayo Proctor con densidad de campo por cono de arena. Gráficos al instante, Excel e impresión. Estilo de plano técnico para ingenieros civiles y geotécnicos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eceae6,#14130f);--panel:light-dark(#fff,#1f1d19);--ink:light-dark(#121212,#eeeae4);--mute:light-dark(#57524c,#a8a198);--line:light-dark(#d3cec6,#38332d);--soft:light-dark(#f5f3ef,#26231f);--acc:#e0412b;--y:light-dark(#1d4e89,#7fb0ea);--ok:#1d6f42}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0;font-weight:800}
+.wrap{max-width:1320px;margin:0 auto;padding:0 16px}
+.scroll{overflow-x:auto}
+button,input,select{font:inherit;color:var(--ink)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+td.n,th.n,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav.top{background:#0d2d4f;color:#fff}
+nav.top .wrap{display:flex;align-items:center;justify-content:space-between;min-height:56px;gap:12px;flex-wrap:wrap}
+nav.top a{color:#fff;text-decoration:none;font-weight:700;display:inline-flex;align-items:center;min-height:44px}
+header.hd{background:linear-gradient(rgba(255,255,255,.09) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(255,255,255,.09) 1px,transparent 1px) 0 0/24px 24px #123a63;color:#fff;padding:28px 0 30px}
+header.hd .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+@media(max-width:760px){header.hd .wrap{grid-template-columns:minmax(0,1fr)}}
+header.hd h1{font-size:clamp(30px,5vw,48px)}
+header.hd p{margin:10px 0 0;color:rgba(255,255,255,.78);max-width:66ch}
+.fx{border:2px solid rgba(255,255,255,.75);padding:12px 16px;font:600 clamp(15px,2vw,19px)/1.4 "JetBrains Mono",monospace;background:rgba(13,45,79,.55)}
+.fx b{color:#ff8a78}.fx small{display:block;font-size:12px;color:rgba(255,255,255,.7);font-weight:500;margin-top:4px}
+</style>
+<nav class="top"><div class="wrap"><a href="index.html">← Cálculo vivo</a><div data-cuenta style="display:flex;gap:8px;flex-wrap:wrap"></div></div></nav>
+<header class="hd"><div class="wrap">
+  <div><h1>Mecánica de suelos</h1>
+  <p>Clasificación SUCS y AASHTO, capacidad portante, asentamientos y compactación. Escribe los datos de laboratorio y los gráficos se actualizan al instante.</p></div>
+  <div class="fx">q<sub>u</sub> = cN<sub>c</sub>F<sub>c</sub> + qN<sub>q</sub>F<sub>q</sub> + ½<b>γ</b>BN<sub>γ</sub>F<sub>γ</sub><small>Meyerhof · factores de Vesic, De Beer y Hansen</small></div>
+</div></header>
+
+<style>
+#gate{display:none;max-width:600px;margin:20px auto 0;padding:24px;text-align:center;background:var(--panel);border:3px solid var(--acc);border-radius:10px;position:relative;z-index:2}
+#gate h2{font-size:26px;margin-bottom:8px}#gate p{color:var(--mute);margin:0 0 16px}
+#gate button{min-height:50px;padding:0 22px;margin:4px;border-radius:4px;font-weight:800;font-size:16px;cursor:pointer;border:2px solid var(--ink);background:none}
+#gate button.r{background:var(--acc);border-color:var(--acc);color:#fff}
+.bloq #gate{display:block}.bloq #app{filter:blur(3px);pointer-events:none;user-select:none;max-height:640px;overflow:hidden}
+.tool{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:16px 0 4px}
+.tool .ob{flex:1 1 260px}
+.tool .ob input{font-weight:800;font-size:20px;border:0;border-bottom:2px dashed var(--line);background:none;width:100%;min-height:44px;padding:0}
+.btn{min-height:44px;padding:0 14px;border-radius:4px;border:1px solid var(--ink);background:var(--panel);font-weight:700;font-size:15px;cursor:pointer}
+.btn.p{background:var(--ink);color:var(--panel)}.btn.xl{background:#1d6f42;border-color:#1d6f42;color:#fff}
+#estado{font-size:14px;color:var(--acc);font-weight:600;min-width:100px}
+.lay{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:16px;align-items:start;padding:12px 0 40px}
+@media(max-width:960px){.lay{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;margin-bottom:16px}
+.card h2{font-size:19px;margin-bottom:4px}
+.card .sub{color:var(--mute);font-size:14px;margin:0 0 10px}
+form.card{border-top:5px solid #123a63}
+label.f{display:block;font-size:13px;color:var(--mute);margin-top:10px}
+label.f input,label.f select{display:block;width:100%;margin-top:4px;min-height:44px;padding:8px 10px;font-size:16px;border:1px solid var(--line);border-radius:4px;background:var(--panel)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--ink);border-radius:6px;overflow:hidden;margin-top:6px}
+.seg button{min-height:44px;border:0;background:none;font-weight:700;cursor:pointer;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+.met{margin-top:6px}.met .row{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line);font-size:14px}
+.met input{min-height:40px;padding:4px 8px;text-align:right;font-family:"JetBrains Mono",monospace;font-size:15px;border:1px solid var(--line);border-radius:4px;background:var(--panel);width:100%}
+.met .tt{font-weight:800}
+.wbig{margin-top:12px;padding:12px;background:var(--soft);border-radius:6px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.wbig b{font:800 24px/1 "JetBrains Mono",monospace;color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:12px;color:var(--mute);font-weight:600;background:var(--soft)}
+th.n,td.n{text-align:right;white-space:nowrap}
+td input,td select{min-height:38px;padding:4px 6px;font-size:16px;border:1px solid var(--line);border-radius:3px;background:var(--panel)}
+td input.n{text-align:right;font-family:"JetBrains Mono",monospace;font-size:15px;width:84px}
+td input.nm{width:70px}
+td .x{min-width:38px;min-height:38px;border:1px solid var(--line);border-radius:3px;background:none;cursor:pointer;font-size:16px}
+tr.sel td{background:color-mix(in srgb,var(--acc) 8%,transparent)}
+tr[data-i]{cursor:pointer}
+.sec{font-weight:800;font-family:"JetBrains Mono",monospace;font-size:15px;white-space:nowrap}
+.okc{color:var(--ok);font-weight:700}.bad{color:var(--acc);font-weight:700}
+.det{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:center}
+@media(max-width:700px){.det{grid-template-columns:minmax(0,1fr)}}
+svg#sec{width:100%;max-width:360px;height:auto;display:block;margin:0 auto}
+.calc{font-family:"JetBrains Mono",monospace;font-size:14px;line-height:1.9}
+.calc b{color:var(--acc)}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;font-size:13px}
+.legend div{display:flex;gap:8px;align-items:center}.legend i{width:16px;height:16px;flex:none;border:2px solid var(--ink)}
+.crit td input{width:70px}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+#print{display:none}
+@media print{@page{size:A4;margin:12mm}body{background:#fff;color:#000}body>*:not(#print){display:none!important}#print{display:block;font-size:11px}#print table{font-size:10px}#print th{background:#eee}}
+</style>
+<style>
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:2px solid var(--ink);margin-top:8px}
+.tabs button{flex:none;min-height:46px;padding:0 16px;border:0;background:none;font-weight:700;font-size:15px;cursor:pointer;border-radius:6px 6px 0 0;color:var(--mute)}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--panel)}
+.tabs .fr{font-size:10px;font-weight:800;padding:1px 6px;border-radius:99px;background:#1d6f42;color:#fff;margin-left:6px;vertical-align:middle}
+.tabs .pr{font-size:10px;font-weight:800;padding:1px 6px;border-radius:99px;background:var(--acc);color:#fff;margin-left:6px;vertical-align:middle}
+.pane{display:none;position:relative}.pane.on{display:block}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:16px}
+.res div{background:var(--panel);padding:12px 14px;box-shadow:inset -1px -1px 0 var(--line)}
+.res b{display:block;font:800 22px/1.15 "JetBrains Mono",monospace}
+.res span{font-size:12px;color:var(--mute)}
+.res .a b{color:var(--acc)}.res .y b{color:var(--y)}
+.hero2{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding:16px 18px;background:#123a63;color:#fff;border-radius:8px;margin-bottom:16px}
+.hero2 .sym{font:800 clamp(34px,6vw,52px)/1 "JetBrains Mono",monospace;color:#ff8a78}
+.hero2 p{margin:0;color:rgba(255,255,255,.85)}.hero2 h3{font-size:20px}
+svg.ch{width:100%;height:300px;display:block}
+.tsv{width:100%;min-height:44px}
+td input.n{width:80px}
+.lock2{display:none;position:absolute;inset:0;z-index:3;align-items:flex-start;justify-content:center;padding-top:60px;background:color-mix(in srgb,var(--bg) 55%,transparent)}
+.lock2 .card{max-width:520px;text-align:center;border:3px solid var(--acc)}
+.lock2 button{min-height:48px;padding:0 20px;margin:4px;border-radius:4px;font-weight:800;cursor:pointer;border:2px solid var(--ink);background:none}
+.lock2 button.r{background:var(--acc);border-color:var(--acc);color:#fff}
+.pane.lk .lock2{display:flex}.pane.lk .lay{filter:blur(3px);pointer-events:none;user-select:none;max-height:700px;overflow:hidden}
+.chips2{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.chips2 button{min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:99px;background:var(--panel);font-size:13px;cursor:pointer}
+.ok2{color:var(--ok);font-weight:800}.bad2{color:var(--acc);font-weight:800}
+</style>
+
+<div id="app" class="wrap">
+  <div class="tool">
+    <div class="ob"><input id="nombre" aria-label="Nombre del proyecto" value="Estudio de suelos · calicata C-1 (ejemplo)"></div>
+    <span id="estado" aria-live="polite"></span>
+    <button class="btn" id="b-mis" type="button">Mis estudios</button>
+    <button class="btn p" id="b-guardar" type="button">Guardar</button>
+    <button class="btn xl" id="b-xls" type="button">Excel</button>
+    <button class="btn" id="b-imp" type="button">Imprimir</button>
+  </div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+
+  <!-- CLASIFICACIÓN -->
+  <section class="pane" id="t-cla" role="tabpanel"><div class="lock2"><div class="card"><h2 data-lt></h2><p class="sub" data-lp></p><div data-lb></div></div></div>
+    <div class="lay">
+      <form class="card" onsubmit="return false"><h2 data-n="granul">Granulometría</h2><p class="sub">Peso retenido en cada tamiz, en gramos.</p>
+        <label class="f">Peso total de la muestra seca (g)<input id="c-tot" type="number" step="any" inputmode="decimal"></label>
+        <div class="scroll" style="margin-top:8px"><table><thead><tr><th>Tamiz</th><th class="n">mm</th><th class="n">Retenido (g)</th></tr></thead><tbody id="c-tam"></tbody></table></div>
+        <h2 style="margin-top:18px" data-n="limites">Límites de Atterberg</h2>
+        <div class="two"><label class="f">Límite líquido LL (%)<input id="c-ll" type="number" step="any" inputmode="decimal"></label><label class="f">Límite plástico LP (%)<input id="c-lp" type="number" step="any" inputmode="decimal"></label></div>
+        <label class="f" style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="c-np" style="width:20px;height:20px;min-height:0;margin:0"> No plástico (NP)</label>
+      </form>
+      <div>
+        <div class="hero2"><div class="sym" id="c-sym">—</div><div><h3 id="c-nom">Ingresa los datos</h3><p id="c-aa"></p><p style="font-size:13px;margin-top:6px"><span data-n="sucs">SUCS</span> &nbsp; <span data-n="aashto">AASHTO</span></p></div></div>
+        <div class="res" id="c-res"></div>
+        <div class="card"><h2>Curva granulométrica</h2><svg class="ch" id="c-curva" role="img" aria-label="Curva granulométrica"></svg></div>
+        <div class="card"><h2 data-n="sucs">Carta de plasticidad de Casagrande</h2><svg class="ch" id="c-carta" role="img" aria-label="Carta de plasticidad"></svg></div>
+        <div class="card"><h2>Resultados por tamiz</h2><div class="scroll"><table><thead><tr><th>Tamiz</th><th class="n">mm</th><th class="n">Retenido</th><th class="n">% retenido</th><th class="n">% ret. acum.</th><th class="n">% que pasa</th></tr></thead><tbody id="c-tab"></tbody></table></div></div>
+      </div>
+    </div></section>
+
+  <!-- CAPACIDAD PORTANTE -->
+  <section class="pane" id="t-cap" role="tabpanel"><div class="lock2"><div class="card"><h2 data-lt></h2><p class="sub" data-lp></p><div data-lb></div></div></div>
+    <div class="lay">
+      <form class="card" onsubmit="return false"><h2 data-n="capac">Suelo</h2>
+        <div class="two"><label class="f">Cohesión c (t/m²)<input id="q-c" type="number" step="any" inputmode="decimal"></label><label class="f">Ángulo de fricción φ (°)<input id="q-phi" type="number" step="any" inputmode="decimal"></label></div>
+        <div class="two"><label class="f">γ natural (t/m³)<input id="q-g" type="number" step="any" inputmode="decimal"></label><label class="f">γ saturado (t/m³)<input id="q-gs" type="number" step="any" inputmode="decimal"></label></div>
+        <label class="f">Nivel freático desde la superficie (m), vacío = no hay<input id="q-dw" type="number" step="any" inputmode="decimal"></label>
+        <label class="f" data-n="local" style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="q-loc" style="width:20px;height:20px;min-height:0;margin:0"> Falla local por corte (c' = ⅔c, tan φ' = ⅔ tan φ)</label>
+        <h2 style="margin-top:18px">Cimentación</h2>
+        <label class="f">Forma<select id="q-forma"><option value="rect">Cuadrada / rectangular</option><option value="corrida">Corrida (cimiento continuo)</option><option value="circ">Circular</option></select></label>
+        <div class="two"><label class="f">Ancho B (m)<input id="q-b" type="number" step="any" inputmode="decimal"></label><label class="f" id="q-l-l">Largo L (m)<input id="q-l" type="number" step="any" inputmode="decimal"></label></div>
+        <div class="two"><label class="f">Profundidad Df (m)<input id="q-df" type="number" step="any" inputmode="decimal"></label><label class="f">Inclinación de la carga β (°)<input id="q-beta" type="number" step="any" inputmode="decimal"></label></div>
+        <label class="f" data-n="fs">Factor de seguridad FS (E.050: 3.0 estático, 2.5 sismo)<input id="q-fs" type="number" step="any" inputmode="decimal"></label>
+      </form>
+      <div>
+        <div class="res" id="q-res"></div>
+        <div class="card"><h2>Cálculo</h2><div class="calc" id="q-calc"></div></div>
+        <div class="card"><h2>q admisible según el ancho B</h2><svg class="ch" id="q-graf" role="img" aria-label="Capacidad admisible versus ancho"></svg><p class="note">Misma forma, Df y suelo; varía solo B.</p></div>
+      </div>
+    </div></section>
+
+  <!-- ASENTAMIENTOS -->
+  <section class="pane" id="t-ase" role="tabpanel"><div class="lock2"><div class="card"><h2 data-lt></h2><p class="sub" data-lp></p><div data-lb></div></div></div>
+    <div class="lay">
+      <form class="card" onsubmit="return false"><h2>Carga y cimentación</h2>
+        <label class="f">Presión de contacto q (t/m²)<input id="a-q" type="number" step="any" inputmode="decimal"></label>
+        <div class="two"><label class="f">B (m)<input id="a-b" type="number" step="any" inputmode="decimal"></label><label class="f">L (m)<input id="a-l" type="number" step="any" inputmode="decimal"></label></div>
+        <label class="f">Df (m)<input id="a-df" type="number" step="any" inputmode="decimal"></label>
+        <h2 style="margin-top:18px" data-n="elast">Asentamiento inmediato</h2>
+        <div class="two"><label class="f">Módulo Es (t/m²)<input id="a-es" type="number" step="any" inputmode="decimal"></label><label class="f">Poisson μ<input id="a-mu" type="number" step="any" inputmode="decimal"></label></div>
+        <div class="chips2" id="a-ref"></div>
+        <label class="f">Cimentación<select id="a-tipo"><option value="4">Rígida</option><option value="1">Flexible · centro</option><option value="3">Flexible · promedio</option><option value="2">Flexible · esquina</option></select></label>
+        <h2 style="margin-top:18px" data-n="consol">Consolidación (estrato de arcilla)</h2>
+        <div class="two"><label class="f">Techo de arcilla (m)<input id="a-zt" type="number" step="any" inputmode="decimal"></label><label class="f">Espesor H (m)<input id="a-h" type="number" step="any" inputmode="decimal"></label></div>
+        <div class="two"><label class="f">γ (t/m³)<input id="a-g" type="number" step="any" inputmode="decimal"></label><label class="f">γ sat (t/m³)<input id="a-gs" type="number" step="any" inputmode="decimal"></label></div>
+        <label class="f">Nivel freático (m), vacío = no hay<input id="a-dw" type="number" step="any" inputmode="decimal"></label>
+        <div class="two"><label class="f">e₀<input id="a-e0" type="number" step="any" inputmode="decimal"></label><label class="f">Cc<input id="a-cc" type="number" step="any" inputmode="decimal"></label></div>
+        <div class="two"><label class="f">Cs<input id="a-cs" type="number" step="any" inputmode="decimal"></label><label class="f">σ'c (t/m²), vacío = NC<input id="a-sc" type="number" step="any" inputmode="decimal"></label></div>
+        <h2 style="margin-top:18px" data-n="distor">Distorsión angular (E.050, Tabla N.° 8)</h2>
+        <div class="two"><label class="f">Distancia entre apoyos L (m)<input id="a-L" type="number" step="any" inputmode="decimal"></label><label class="f">Diferencial δ (% del total)<input id="a-dif" type="number" step="any" inputmode="decimal"></label></div>
+        <label class="f">Distorsión permitida<select id="a-alfa"><option value="150">1/150 · daño estructural en edificios convencionales</option><option value="500" selected>1/500 · edificios donde no se permiten grietas</option><option value="650">1/650 · edificios rígidos de concreto sobre solado de ~1.20 m</option><option value="750">1/750 · maquinaria sensible a asentamientos</option></select></label>
+      </form>
+      <div><div class="res" id="a-res"></div><div class="card"><h2>Cálculo</h2><div class="calc" id="a-calc"></div></div>
+        <div class="card"><h2>Factor de influencia I<sub>f</sub></h2><div class="scroll"><table><thead><tr><th class="n">L/B</th><th class="n">Flexible centro</th><th class="n">Flexible esquina</th><th class="n">Flexible promedio</th><th class="n">Rígida</th></tr></thead><tbody id="a-if"></tbody></table></div></div></div>
+    </div></section>
+
+  <!-- PROCTOR -->
+  <section class="pane" id="t-pro" role="tabpanel"><div class="lock2"><div class="card"><h2 data-lt></h2><p class="sub" data-lp></p><div data-lb></div></div></div>
+    <div class="lay">
+      <form class="card" onsubmit="return false"><h2 data-n="proctor">Proctor</h2>
+        <label class="f">Ensayo<select id="p-tipo"><option>Proctor modificado (ASTM D1557)</option><option>Proctor estándar (ASTM D698)</option></select></label>
+        <div class="two"><label class="f">Peso del molde (g)<input id="p-wm" type="number" step="any" inputmode="decimal"></label><label class="f">Volumen del molde (cm³)<input id="p-v" type="number" step="any" inputmode="decimal"></label></div>
+        <label class="f">Gravedad específica Gs<input id="p-gs" type="number" step="any" inputmode="decimal"></label>
+        <div class="scroll" style="margin-top:8px"><table><thead><tr><th>Punto</th><th class="n">Molde + suelo (g)</th><th class="n">Humedad w (%)</th><th class="n">γd (g/cm³)</th><th></th></tr></thead><tbody id="p-pts"></tbody></table></div>
+        <button class="btn" type="button" id="p-add" style="margin-top:8px">+ Punto</button>
+        <h2 style="margin-top:18px" data-n="cono">Densidad de campo · cono de arena</h2>
+        <div class="two"><label class="f">Frasco + arena inicial (g)<input id="d-wi" type="number" step="any" inputmode="decimal"></label><label class="f">Frasco + arena final (g)<input id="d-wf" type="number" step="any" inputmode="decimal"></label></div>
+        <div class="two"><label class="f">Arena en el cono (g)<input id="d-wc" type="number" step="any" inputmode="decimal"></label><label class="f">Densidad de la arena (g/cm³)<input id="d-ra" type="number" step="any" inputmode="decimal"></label></div>
+        <div class="two"><label class="f">Suelo húmedo extraído (g)<input id="d-ws" type="number" step="any" inputmode="decimal"></label><label class="f">Humedad de campo (%)<input id="d-w" type="number" step="any" inputmode="decimal"></label></div>
+        <label class="f">Compactación requerida (%)<input id="d-req" type="number" step="any" inputmode="decimal"></label>
+      </form>
+      <div><div class="res" id="p-res"></div><div class="card"><h2>Curva de compactación</h2><svg class="ch" id="p-graf" role="img" aria-label="Curva de compactación Proctor"></svg><p class="note">Línea punteada: curva de saturación (cero vacíos de aire) con Gs.</p></div>
+        <div class="card"><h2>Densidad de campo</h2><div class="calc" id="d-calc"></div></div></div>
+    </div></section>
+  <div class="card" data-base="suelos" style="margin-top:8px"></div>
+</div>
+<div id="print"></div>
+<div style="height:24px"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="cuenta.js"></script>
+<script src="normas.js"></script>
+<script src="suelos-calc.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),S=window.Suelos,n0=S.n0,nz=S.nz;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f=(x,d=2)=>x===null||x===undefined||!isFinite(x)?'—':(+x).toLocaleString('es-PE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const KEY='suelos-borrador';
+const DEF={
+ 'c-tot':1500,'c-ll':32,'c-lp':21,'c-np':false,ret:[0,0,0,45,60,110,95,140,160,210,180,120,95],
+ 'q-c':0.5,'q-phi':25,'q-g':1.8,'q-gs':2.0,'q-dw':'','q-loc':false,'q-forma':'rect','q-b':1.5,'q-l':1.5,'q-df':1.2,'q-beta':0,'q-fs':3,
+ 'a-q':12,'a-b':1.8,'a-l':1.8,'a-df':1.5,'a-es':1200,'a-mu':0.3,'a-tipo':'4','a-zt':4,'a-h':2.5,'a-g':1.8,'a-gs':1.95,'a-dw':3,'a-e0':0.85,'a-cc':0.28,'a-cs':0.05,'a-sc':'','a-L':5,'a-dif':75,'a-alfa':'500',
+ 'p-tipo':'Proctor modificado (ASTM D1557)','p-wm':4120,'p-v':944,'p-gs':2.65,pts:[{Wms:5860,w:6.2},{Wms:6010,w:8.1},{Wms:6105,w:10.0},{Wms:6120,w:12.1},{Wms:6060,w:14.0}],
+ 'd-wi':6500,'d-wf':3180,'d-wc':1560,'d-ra':1.42,'d-ws':2480,'d-w':9.4,'d-req':95};
+let V={...DEF,ret:[...DEF.ret],pts:DEF.pts.map(p=>({...p}))},proyId=null;
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)V={...V,...s}}catch(e){}
+const campos=()=>Object.keys(DEF).filter(k=>k.includes('-'));
+function aplicarV(){campos().forEach(k=>{const e=$(k);if(!e)return;e.type==='checkbox'?e.checked=!!V[k]:e.value=V[k]??''})}
+function leerV(){campos().forEach(k=>{const e=$(k);if(!e)return;V[k]=e.type==='checkbox'?e.checked:e.value})}
+const guardarLocal=()=>{try{V.nombre=$('nombre').value;localStorage.setItem(KEY,JSON.stringify(V))}catch(e){}};
+const estado=t=>{$('estado').textContent=t;setTimeout(()=>{if($('estado').textContent===t)$('estado').textContent=''},3000)};
+
+// ---- pestañas y acceso ----
+const TABS=[['t-cla','Clasificación SUCS/AASHTO','fr'],['t-cap','Capacidad portante','pr'],['t-ase','Asentamientos','pr'],['t-pro','Proctor y densidad','pr']];
+$('tabs').innerHTML=TABS.map(t=>`<button type="button" role="tab" id="tab-${t[0]}" aria-controls="${t[0]}">${t[1]}<span class="${t[2]}">${t[2]==='fr'?'GRATIS':'PREMIUM'}</span></button>`).join('');
+let tab='t-cla';
+function abrir(id){tab=id;TABS.forEach(t=>{$(t[0]).classList.toggle('on',t[0]===id);$('tab-'+t[0]).setAttribute('aria-selected',t[0]===id)});try{localStorage.setItem('suelos-tab',id)}catch(e){}calc()}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b)abrir(b.getAttribute('aria-controls'))});
+const C=window.Cuenta;let ST={user:null,premium:false,cargado:false};
+function acceso(){const lim=C&&C.listo;
+  TABS.forEach(([id,,t])=>{const p=$(id),need=t==='fr'?'cuenta':'premium';const ok=!lim||(need==='cuenta'?!!ST.user:ST.premium);p.classList.toggle('lk',!ok);
+    if(!ok){const lt=p.querySelector('[data-lt]'),lp=p.querySelector('[data-lp]'),lb=p.querySelector('[data-lb]');
+      if(!ST.user){lt.textContent=need==='cuenta'?'Crea tu cuenta gratis':'Herramienta Premium';lp.textContent=need==='cuenta'?'La clasificación de suelos es gratis con tu cuenta.':'Inicia sesión con tu cuenta Premium o crea tu cuenta gratis y luego activa Premium.';lb.innerHTML='<button class="r" type="button" data-g="reg">Crear cuenta gratis</button><button type="button" data-g="log">Iniciar sesión</button>'}
+      else{lt.textContent='Activa Premium';lp.textContent=`Capacidad portante, asentamientos y Proctor son parte de Premium (${(window.CONFIG||{}).PRECIO_TEXTO||''}). La clasificación sigue gratis.`;lb.innerHTML='<button class="r" type="button" data-g="prem">Hazte Premium</button>'}}})}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-g]');if(!g||!C)return;const k=g.dataset.g;k==='reg'?C.abrirRegistro():k==='log'?C.abrirLogin():C.abrirPremium()});
+if(C)C.alCambiar(s=>{ST=s;acceso()});
+
+// ---- utilidades SVG ----
+function marco(svg,draw){const w=svg.clientWidth||600,h=300;svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.innerHTML=draw(w,h)}
+const T=(x,y,t,a='middle',c='var(--mute)',s=12)=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${s}" fill="${c}" font-family="inherit">${t}</text>`;
+
+// ---- CLASIFICACIÓN ----
+$('c-tam').innerHTML=S.TAMICES.map((t,i)=>`<tr><td>${t[0]}</td><td class="n">${t[1]}</td><td class="n"><input class="n" data-ret="${i}" type="number" step="any" inputmode="decimal"></td></tr>`).join('');
+function cla(){const g=S.granulometria(V.ret,V['c-tot']);const d={D10:S.Dx(g.filas,10),D30:S.Dx(g.filas,30),D60:S.Dx(g.filas,60)};
+  const np=!!V['c-np'],s=S.sucs(g,V['c-ll'],V['c-lp'],np,d),a=S.aashto(g,V['c-ll'],V['c-lp'],np);
+  $('c-sym').textContent=s?s.simbolo:'—';$('c-nom').textContent=s?s.nombre:'Ingresa los datos';$('c-aa').textContent=a?`AASHTO ${a.texto} · ${a.desc} · ${a.sub}`:'';
+  const IP=np?0:Math.max(0,n0(V['c-ll'])-n0(V['c-lp']));
+  $('c-res').innerHTML=[['Grava %',s?100-g.P4:null],['Arena %',s?g.P4-g.P200:null],['Finos %',g.P200,'a'],['LL',n0(V['c-ll'])],['IP',IP,'y'],['D10 (mm)',d.D10,'',3],['D30 (mm)',d.D30,'',3],['D60 (mm)',d.D60,'',3],['Cu',s&&s.Cu],['Cc',s&&s.Cc],['Índice de grupo',a&&a.IG,'',0]].map(x=>`<div class="${x[2]||''}"><b>${np&&x[0]==='IP'?'NP':f(x[1],x[3]??(x[0].includes('%')?1:2))}</b><span>${x[0]}</span></div>`).join('');
+  $('c-tab').innerHTML=g.filas.map(r=>`<tr><td>${r.t}</td><td class="n">${r.mm}</td><td class="n">${f(r.ret,1)}</td><td class="n">${f(r.pRet)}</td><td class="n">${f(r.pAc)}</td><td class="n"><b>${f(r.pasa)}</b></td></tr>`).join('')+`<tr><td colspan="2">Fondo / pasa N.° 200</td><td class="n">${f(g.fondo,1)}</td><td colspan="3"></td></tr>`;
+  marco($('c-curva'),(w,h)=>{const L=46,R=14,Tp=14,B=40,lx=d=>L+(Math.log10(100)-Math.log10(d))/(Math.log10(100)-Math.log10(0.05))*(w-L-R),ly=p=>Tp+(1-p/100)*(h-Tp-B);let o='';
+    for(let p=0;p<=100;p+=20)o+=`<line x1="${L}" x2="${w-R}" y1="${ly(p)}" y2="${ly(p)}" stroke="var(--line)"/>`+T(L-6,ly(p)+4,p,'end');
+    [100,10,1,0.1].forEach(d=>{o+=`<line x1="${lx(d)}" x2="${lx(d)}" y1="${Tp}" y2="${h-B}" stroke="var(--line)"/>`+T(lx(d),h-B+16,d)});
+    [[4.75,'N.° 4'],[0.075,'N.° 200']].forEach(([d,t])=>{o+=`<line x1="${lx(d)}" x2="${lx(d)}" y1="${Tp}" y2="${h-B}" stroke="var(--y)" stroke-dasharray="4 4"/>`+T(lx(d)+4,Tp+12,t,'start','var(--y)',11)});
+    o+=`<polyline fill="none" stroke="var(--acc)" stroke-width="3" points="${g.filas.map(r=>lx(r.mm)+','+ly(r.pasa)).join(' ')}"/>`+g.filas.map(r=>`<circle cx="${lx(r.mm)}" cy="${ly(r.pasa)}" r="3.5" fill="var(--acc)"/>`).join('');
+    [['D10',d.D10,10],['D30',d.D30,30],['D60',d.D60,60]].forEach(([t,v,p])=>{if(v)o+=`<line x1="${lx(v)}" x2="${lx(v)}" y1="${ly(p)}" y2="${h-B}" stroke="var(--ink)" stroke-dasharray="2 3"/>`+T(lx(v)+3,ly(p)-6,t,'start','var(--ink)',11)});
+    return o+T((L+w-R)/2,h-4,'Diámetro de partícula (mm), escala logarítmica')+`<text transform="translate(12 ${(Tp+h-B)/2}) rotate(-90)" text-anchor="middle" font-size="12" fill="var(--mute)">% que pasa</text>`});
+  marco($('c-carta'),(w,h)=>{const L=40,R=14,Tp=14,B=36,X=v=>L+v/100*(w-L-R),Y=v=>Tp+(1-v/60)*(h-Tp-B);let o='';
+    for(let v=0;v<=60;v+=10)o+=`<line x1="${L}" x2="${w-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/>`+T(L-6,Y(v)+4,v,'end');for(let v=0;v<=100;v+=10)o+=T(X(v),h-B+16,v);
+    o+=`<polygon points="${X(12)},${Y(4)} ${X(25.5)},${Y(4)} ${X(29.6)},${Y(7)} ${X(15.8)},${Y(7)}" fill="color-mix(in srgb,var(--y) 25%,transparent)"/>`;
+    o+=`<line x1="${X(25.5)}" y1="${Y(4)}" x2="${X(100)}" y2="${Y(58.4)}" stroke="var(--ink)" stroke-width="2"/>`+T(X(88),Y(44)-6,'Línea A','middle','var(--ink)',11);
+    o+=`<line x1="${X(16)}" y1="${Y(7)}" x2="${X(74.7)}" y2="${Y(60)}" stroke="var(--mute)" stroke-dasharray="5 4"/>`+T(X(64),Y(55),'Línea U','end');
+    o+=`<line x1="${X(50)}" x2="${X(50)}" y1="${Tp}" y2="${h-B}" stroke="var(--ink)" stroke-dasharray="3 3"/>`;
+    o+=T(X(38),Y(17),'CL')+T(X(68),Y(45),'CH')+T(X(40),Y(5),'ML')+T(X(75),Y(14),'MH')+T(X(20),Y(5.3),'CL-ML','middle','var(--y)',10);
+    if(n0(V['c-ll'])&&!np)o+=`<circle cx="${X(n0(V['c-ll']))}" cy="${Y(IP)}" r="7" fill="var(--acc)" stroke="var(--panel)" stroke-width="2"/>`;
+    return o+T((L+w-R)/2,h-2,'Límite líquido LL (%)')+`<text transform="translate(12 ${(Tp+h-B)/2}) rotate(-90)" text-anchor="middle" font-size="12" fill="var(--mute)">Índice de plasticidad IP (%)</text>`});
+  return {g,s,a,d,IP}}
+
+// ---- CAPACIDAD ----
+const capIn=(Bx)=>({c:V['q-c'],phi:V['q-phi'],g:V['q-g'],gsat:V['q-gs'],Dw:V['q-dw'],local:V['q-loc'],forma:V['q-forma'],B:Bx??V['q-b'],L:V['q-forma']==='rect'?V['q-l']:Bx??V['q-b'],Df:V['q-df'],beta:V['q-beta'],FS:V['q-fs']});
+function cap(){$('q-l-l').hidden=V['q-forma']!=='rect';const r=S.capacidad(capIn());
+  $('q-res').innerHTML=[['q última (t/m²)',r.qu],['q admisible (t/m²)',r.qadm,'a'],['q admisible (kg/cm²)',r.qadm/10,'a'],['q admisible (kPa)',r.qadm*9.81,'',0],['q neta adm. (t/m²)',r.qnet,'y']].map(x=>`<div class="${x[2]||''}"><b>${f(x[1],x[3]??2)}</b><span>${x[0]}</span></div>`).join('');
+  $('q-calc').innerHTML=`${V['q-loc']?`Falla local: c' = ${f(r.c)} t/m², φ' = ${f(r.phi,1)}°<br>`:''}Nc = ${f(r.Nc)} · Nq = ${f(r.Nq)} · Nγ = ${f(r.Ng)}<br>
+  Forma: Fcs = ${f(r.Fcs,3)} · Fqs = ${f(r.Fqs,3)} · Fγs = ${f(r.Fgs,3)}<br>Profundidad: Fcd = ${f(r.Fcd,3)} · Fqd = ${f(r.Fqd,3)} · Fγd = 1<br>
+  Inclinación: Fci = Fqi = ${f(r.Fci,3)} · Fγi = ${f(r.Fgi,3)}<br>${r.caso}: q = ${f(r.q)} t/m², γ en el 3.er término = ${f(r.gb)} t/m³<br>
+  qu = ${f(r.t1)} + ${f(r.t2)} + ${f(r.t3)} = <b>${f(r.qu)} t/m²</b><br>q adm = qu / FS = ${f(r.qu)} / ${f(r.FS,1)} = <b>${f(r.qadm)} t/m² = ${f(r.qadm/10)} kg/cm²</b>`;
+  const Bs=[];for(let b=0.6;b<=4.001;b+=0.2)Bs.push([b,S.capacidad(capIn(b)).qadm]);const mx=Math.max(...Bs.map(x=>x[1]))*1.1||1;
+  marco($('q-graf'),(w,h)=>{const L=48,R=14,Tp=14,B=36,X=v=>L+(v-0.6)/3.4*(w-L-R),Y=v=>Tp+(1-v/mx)*(h-Tp-B);let o='';const st=mx/5;
+    for(let i=0;i<=5;i++){const v=i*st;o+=`<line x1="${L}" x2="${w-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/>`+T(L-6,Y(v)+4,f(v,1),'end')}
+    for(let b=1;b<=4;b++)o+=T(X(b),h-B+16,b+' m');
+    o+=`<polyline fill="none" stroke="var(--acc)" stroke-width="3" points="${Bs.map(p=>X(p[0])+','+Y(p[1])).join(' ')}"/>`;
+    const bb=n0(V['q-b']);if(bb>=0.6&&bb<=4)o+=`<circle cx="${X(bb)}" cy="${Y(r.qadm)}" r="6" fill="var(--ink)"/>`+T(X(bb)+8,Y(r.qadm)-8,`B = ${f(bb)} m`,'start','var(--ink)');
+    return o+T((L+w-R)/2,h-2,'Ancho B (m)')+`<text transform="translate(12 ${(Tp+h-B)/2}) rotate(-90)" text-anchor="middle" font-size="12" fill="var(--mute)">q adm (t/m²)</text>`});
+  return r}
+
+// ---- ASENTAMIENTOS ----
+const REF=[['Arcilla blanda',250,0.4],['Arcilla media',800,0.35],['Arcilla dura',2500,0.3],['Arena suelta',1500,0.3],['Arena densa',5000,0.3],['Grava arenosa',10000,0.3]];
+$('a-ref').innerHTML=REF.map((r,i)=>`<button type="button" data-ref="${i}">${r[0]} · Es ≈ ${r[1].toLocaleString('es-PE')}</button>`).join('');
+$('a-ref').addEventListener('click',e=>{const b=e.target.closest('[data-ref]');if(!b)return;const r=REF[+b.dataset.ref];$('a-es').value=r[1];$('a-mu').value=r[2];leerV();calc()});
+$('a-if').innerHTML=S.IF.map(r=>`<tr>${r.map((v,i)=>`<td class="n">${i?v.toFixed(2):v}</td>`).join('')}</tr>`).join('');
+function ase(){const LB=n0(V['a-l'])/(n0(V['a-b'])||1);const e=S.elastico({q:V['a-q'],B:V['a-b'],Es:V['a-es'],mu:V['a-mu'],LB,tipo:V['a-tipo']});
+  const hayC=n0(V['a-h'])>0&&n0(V['a-cc'])>0;const c=hayC?S.consolidacion({q:Math.max(n0(V['a-q'])-n0(V['a-g'])*n0(V['a-df']),0),B:V['a-b'],L:V['a-l'],Df:V['a-df'],ztop:V['a-zt'],H:V['a-h'],g:V['a-g'],gsat:V['a-gs'],Dw:V['a-dw'],e0:V['a-e0'],Cc:V['a-cc'],Cs:V['a-cs'],sc:V['a-sc']}):null;
+  const tot=e.Si+(c?c.Sc:0),del=tot*n0(V['a-dif'])/100,Lc=n0(V['a-L'])*100,al=Lc?del/Lc:0,lim=1/(n0(V['a-alfa'])||500),ok=al<=lim;
+  $('a-res').innerHTML=[['Inmediato Si (cm)',e.Si],['Consolidación Sc (cm)',c?c.Sc:0],['Total (cm)',tot,'a'],['Diferencial δ (cm)',del]].map(x=>`<div class="${x[2]||''}"><b>${f(x[1])}</b><span>${x[0]}</span></div>`).join('')+`<div><b>${al?'1/'+Math.round(1/al).toLocaleString('es-PE'):'—'}</b><span>Distorsión α = δ/L</span></div><div><b class="${ok?'ok2':'bad2'}">${ok?'Cumple':'No cumple'}</b><span>α ≤ 1/${V['a-alfa']} (E.050)</span></div>`;
+  $('a-calc').innerHTML=`Si = q·B·(1−μ²)/Es·If = ${f(n0(V['a-q']))}×${f(n0(V['a-b']))}×(1−${f(n0(V['a-mu']))}²)/${f(n0(V['a-es']),0)}×${f(e.If,3)} = <b>${f(e.Si)} cm</b> (L/B = ${f(LB)})<br>`+
+   (c?`Centro de la arcilla a ${f(c.zm)} m · σ'₀ = ${f(c.s0)} t/m²<br>Δσ (método 2:1, z = ${f(c.z)} m, q neta) = ${f(c.ds)} t/m² · σ'f = ${f(c.sf)} t/m²<br>${c.tipo}${c.OCR>1?` · OCR = ${f(c.OCR)}`:''}<br>Sc = <b>${f(c.Sc)} cm</b>`:'Sin estrato de arcilla (H o Cc vacíos): no se calcula consolidación.');
+  return {e,c,tot}}
+
+// ---- PROCTOR ----
+function pintarPts(){$('p-pts').innerHTML=V.pts.map((p,i)=>`<tr data-i="${i}"><td>${i+1}</td><td class="n"><input class="n" data-p="Wms" type="number" step="any" value="${p.Wms??''}"></td><td class="n"><input class="n" data-p="w" type="number" step="any" value="${p.w??''}"></td><td class="n" data-c="gd"></td><td><button class="x" type="button" data-del aria-label="Quitar punto">×</button></td></tr>`).join('')}
+$('p-pts').addEventListener('input',e=>{const tr=e.target.closest('tr[data-i]');if(!tr)return;V.pts[+tr.dataset.i][e.target.dataset.p]=e.target.value;calc()});
+$('p-pts').addEventListener('click',e=>{if(!e.target.closest('[data-del]'))return;V.pts.splice(+e.target.closest('tr').dataset.i,1);pintarPts();calc()});
+$('p-add').onclick=()=>{V.pts.push({Wms:'',w:''});pintarPts();calc()};
+function pro(){const r=S.proctor(V.pts,V['p-wm'],V['p-v'],V['p-gs']);
+  [...$('p-pts').rows].forEach((tr,i)=>{const p=V.pts[i];const ok=nz(p.w)!==null&&nz(p.Wms)!==null;tr.querySelector('[data-c=gd]').textContent=ok?f((n0(p.Wms)-n0(V['p-wm']))/(n0(V['p-v'])||1)/(1+n0(p.w)/100),3):''});
+  const d=S.cono({Wi:V['d-wi'],Wf:V['d-wf'],Wcono:V['d-wc'],rhoA:V['d-ra'],Wsh:V['d-ws'],w:V['d-w'],MDS:r.MDS,req:V['d-req']});
+  $('p-res').innerHTML=[['Máxima densidad seca (g/cm³)',r.MDS,'a',3],['Óptimo contenido de humedad (%)',r.OCH,'a',1],['γd de campo (g/cm³)',d.gd,'',3],['Compactación (%)',d.pc,'y',1]].map(x=>`<div class="${x[2]||''}"><b>${f(x[1],x[3])}</b><span>${x[0]}</span></div>`).join('')+(d.pc!==null?`<div><b class="${d.cumple?'ok2':'bad2'}">${d.cumple?'Cumple':'No cumple'}</b><span>≥ ${f(n0(V['d-req']),0)} % requerido</span></div>`:'');
+  $('d-calc').innerHTML=`Volumen del hoyo = (${f(n0(V['d-wi']),0)} − ${f(n0(V['d-wf']),0)} − ${f(n0(V['d-wc']),0)}) / ${f(n0(V['d-ra']),3)} = ${f(d.Va,1)} cm³<br>γh = ${f(n0(V['d-ws']),0)} / ${f(d.Va,1)} = ${f(d.gh,3)} g/cm³<br>γd = γh/(1+w) = <b>${f(d.gd,3)} g/cm³</b><br>Compactación = γd / MDS = <b>${f(d.pc,1)} %</b>`;
+  marco($('p-graf'),(w,h)=>{const P=r.P;if(!P.length)return T(w/2,h/2,'Ingresa los puntos del ensayo');const ws=P.map(p=>p.w),gs=P.map(p=>p.gd);
+    const x0=Math.floor(Math.min(...ws))-2,x1=Math.ceil(Math.max(...ws))+2,y0=Math.min(...gs)-0.06,y1=Math.max(...gs,r.MDS||0)+0.06;
+    const L=52,R=14,Tp=14,B=36,X=v=>L+(v-x0)/(x1-x0)*(w-L-R),Y=v=>Tp+(1-(v-y0)/(y1-y0))*(h-Tp-B);let o='';
+    for(let i=0;i<=5;i++){const v=y0+i*(y1-y0)/5;o+=`<line x1="${L}" x2="${w-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/>`+T(L-6,Y(v)+4,f(v,3),'end')}
+    for(let v=Math.ceil(x0);v<=x1;v+=2)o+=T(X(v),h-B+16,v);
+    if(r.zav(10)){const z=[];for(let v=x0;v<=x1;v+=0.25){const g=r.zav(v);if(g>=y0&&g<=y1)z.push(X(v)+','+Y(g))}if(z.length>1)o+=`<polyline fill="none" stroke="var(--y)" stroke-width="2" stroke-dasharray="6 4" points="${z.join(' ')}"/>`}
+    if(r.fit){const c=[];for(let v=Math.min(...ws);v<=Math.max(...ws)+1e-9;v+=0.1){const g=r.fit.a+r.fit.b*v+r.fit.c*v*v;c.push(X(v)+','+Y(g))}o+=`<polyline fill="none" stroke="var(--acc)" stroke-width="3" points="${c.join(' ')}"/>`}
+    o+=P.map(p=>`<circle cx="${X(p.w)}" cy="${Y(p.gd)}" r="5" fill="var(--ink)"/>`).join('');
+    if(r.MDS)o+=`<line x1="${X(r.OCH)}" x2="${X(r.OCH)}" y1="${Y(r.MDS)}" y2="${h-B}" stroke="var(--acc)" stroke-dasharray="3 3"/><line x1="${L}" x2="${X(r.OCH)}" y1="${Y(r.MDS)}" y2="${Y(r.MDS)}" stroke="var(--acc)" stroke-dasharray="3 3"/>`+T(X(r.OCH)+6,Y(r.MDS)-8,`MDS ${f(r.MDS,3)} · OCH ${f(r.OCH,1)} %`,'start','var(--acc)',12);
+    return o+T((L+w-R)/2,h-2,'Contenido de humedad w (%)')+`<text transform="translate(12 ${(Tp+h-B)/2}) rotate(-90)" text-anchor="middle" font-size="12" fill="var(--mute)">γd (g/cm³)</text>`});
+  return {r,d}}
+
+let RES={};
+function calc(){leerV();RES={cla:cla()};RES.cap=cap();RES.ase=ase();RES.pro=pro();guardarLocal()}
+$('app').addEventListener('input',e=>{if(e.target.dataset.ret!==undefined){V.ret[+e.target.dataset.ret]=e.target.value;calc();return}if(e.target.id&&e.target.id.includes('-'))calc()});
+$('app').addEventListener('change',e=>{if(e.target.id&&e.target.id.includes('-'))calc()});
+$('nombre').addEventListener('input',guardarLocal);
+let tR=null;window.addEventListener('resize',()=>{clearTimeout(tR);tR=setTimeout(calc,150)});
+
+// ---- guardar, Excel, imprimir ----
+const prem=()=>!C||!C.listo?true:C.requiere('premium','esta función');
+$('b-guardar').onclick=async()=>{if(!prem())return;if(!C||!C.listo){estado('Guardado en este navegador');return}V.nombre=$('nombre').value;
+  if(proyId)await C.sb.from('proyectos').delete().eq('id',proyId);
+  const {data,error}=await C.sb.from('proyectos').insert({nombre:(V.nombre||'Suelos').slice(0,120),herramienta:'suelos',datos:V}).select('id');if(error){estado('No se pudo guardar');return}proyId=data&&data[0]?data[0].id:null;estado('Estudio guardado')};
+$('b-mis').onclick=async()=>{if(!prem()||!C||!C.listo)return;const box=C.modal('<h3>Mis estudios de suelos</h3><p>Cargando…</p>');
+  const {data,error}=await C.sb.from('proyectos').select('id,nombre,creado,datos').eq('herramienta','suelos').order('creado',{ascending:false});const p=box.querySelector('p');
+  if(error){p.textContent='No se pudo cargar';return}if(!data.length){p.textContent='Aún no tienes estudios guardados.';return}
+  p.textContent=data.length+' estudio(s)';const ul=document.createElement('ul');ul.className='cx-list';
+  data.forEach(r=>{const li=document.createElement('li'),sp=document.createElement('span'),sm=document.createElement('small');sp.textContent=r.nombre;sm.textContent=C.fecha(r.creado);sp.appendChild(sm);
+    const a=document.createElement('button');a.className='o';a.textContent='Abrir';a.onclick=()=>{V={...V,...r.datos};$('nombre').value=V.nombre||'';proyId=r.id;C.cerrar();ini();estado('Estudio abierto')};
+    const d=document.createElement('button');d.textContent='Borrar';d.onclick=async()=>{if(d.dataset.c!=='1'){d.dataset.c='1';d.textContent='¿Seguro?';return}const {error}=await C.sb.from('proyectos').delete().eq('id',r.id);if(!error)li.remove()};
+    li.append(sp,a,d);ul.appendChild(li)});box.appendChild(ul)};
+const loadXLSX=()=>window.XLSX?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
+$('b-xls').onclick=async()=>{if(!prem())return;estado('Generando Excel…');try{await loadXLSX()}catch(e){estado('No se pudo cargar Excel');return}calc();
+  const wb=XLSX.utils.book_new(),add=(a,n,w)=>{const ws=XLSX.utils.aoa_to_sheet(a);ws['!cols']=w.map(x=>({wch:x}));XLSX.utils.book_append_sheet(wb,ws,n)};
+  const {g,s,a,d,IP}=RES.cla,q=RES.cap,A=RES.ase,P=RES.pro;
+  add([['CLASIFICACIÓN DE SUELOS'],['Proyecto',$('nombre').value],[],['Tamiz','mm','Retenido (g)','% retenido','% ret. acum.','% que pasa'],...g.filas.map(r=>[r.t,r.mm,r.ret,+r.pRet.toFixed(2),+r.pAc.toFixed(2),+r.pasa.toFixed(2)]),[],['LL',n0(V['c-ll'])],['LP',V['c-np']?'NP':n0(V['c-lp'])],['IP',V['c-np']?'NP':IP],['D10',d.D10],['D30',d.D30],['D60',d.D60],['Cu',s&&s.Cu],['Cc',s&&s.Cc],[],['SUCS',s&&s.simbolo,s&&s.nombre],['AASHTO',a&&a.texto,a&&a.desc]],'Clasificacion',[14,10,14,12,12,12]);
+  add([['CAPACIDAD PORTANTE (Meyerhof, factores de Vesic, De Beer y Hansen)'],[],['c (t/m2)',n0(V['q-c'])],['φ (°)',n0(V['q-phi'])],['γ (t/m3)',n0(V['q-g'])],['γsat (t/m3)',n0(V['q-gs'])],['Nivel freático (m)',V['q-dw']||'No'],['Falla local',V['q-loc']?'Sí':'No'],['Forma',$('q-forma').selectedOptions[0].text],['B (m)',n0(V['q-b'])],['L (m)',n0(V['q-l'])],['Df (m)',n0(V['q-df'])],['β (°)',n0(V['q-beta'])],['FS',n0(V['q-fs'])],[],['Nc',q.Nc],['Nq',q.Nq],['Nγ',q.Ng],['Fcs',q.Fcs],['Fqs',q.Fqs],['Fγs',q.Fgs],['Fcd',q.Fcd],['Fqd',q.Fqd],['Fci = Fqi',q.Fci],['Fγi',q.Fgi],['q (t/m2)',q.q],[],['qu (t/m2)',q.qu],['q adm (t/m2)',q.qadm],['q adm (kg/cm2)',q.qadm/10]],'Capacidad',[34,16]);
+  add([['ASENTAMIENTOS'],[],['q (t/m2)',n0(V['a-q'])],['B (m)',n0(V['a-b'])],['L (m)',n0(V['a-l'])],['Es (t/m2)',n0(V['a-es'])],['μ',n0(V['a-mu'])],['If',A.e.If],['Si (cm)',A.e.Si],[],...(A.c?[['σ0 (t/m2)',A.c.s0],['Δσ (t/m2)',A.c.ds],['σf (t/m2)',A.c.sf],['Condición',A.c.tipo],['Sc (cm)',A.c.Sc]]:[['Consolidación','No calculada']]),[],['Total (cm)',A.tot],['Diferencial δ (% del total)',n0(V['a-dif'])],['L entre apoyos (m)',n0(V['a-L'])],['Distorsión permitida','1/'+V['a-alfa']]],'Asentamientos',[24,18]);
+  add([['PROCTOR',V['p-tipo']],['Peso molde (g)',n0(V['p-wm'])],['Volumen (cm3)',n0(V['p-v'])],[],['Punto','Molde+suelo (g)','w (%)','γh','γd'],...P.r.P.map((p,i)=>[i+1,n0(V.pts[i]&&V.pts[i].Wms),p.w,+p.gh.toFixed(3),+p.gd.toFixed(3)]),[],['MDS (g/cm3)',P.r.MDS],['OCH (%)',P.r.OCH],[],['DENSIDAD DE CAMPO'],['Volumen hoyo (cm3)',P.d.Va],['γh (g/cm3)',P.d.gh],['γd (g/cm3)',P.d.gd],['Compactación (%)',P.d.pc],['Requerido (%)',n0(V['d-req'])]],'Proctor',[22,16,10,10,10]);
+  const nm=('Suelos_'+($('nombre').value||'estudio')).replace(/[^\wáéíóúñÁÉÍÓÚÑ -]/g,'').replace(/\s+/g,'_').slice(0,60)+'.xlsx';
+  try{XLSX.writeFile(wb,nm);estado('Excel descargado')}catch(e){estado('Este visor no permite descargas')}};
+$('b-imp').onclick=()=>{if(tab!=='t-cla'&&!prem())return;calc();const pane=$(tab);
+  $('print').innerHTML=`<h2>${esc(TABS.find(t=>t[0]===tab)[1])}</h2><p><b>${esc($('nombre').value)}</b></p>`+[...pane.querySelectorAll('.res,.hero2,.calc,svg.ch,table')].map(el=>{const c=el.cloneNode(true);c.querySelectorAll('input').forEach(i=>i.replaceWith(document.createTextNode(i.value)));return c.outerHTML}).join('<br>');
+  try{window.print()}catch(e){estado('Este visor no permite imprimir')}};
+
+function ini(){aplicarV();$('nombre').value=V.nombre||$('nombre').value;V.ret.forEach((v,i)=>{const e=document.querySelector(`[data-ret="${i}"]`);if(e)e.value=v});pintarPts();calc()}
+ini();
+let t0='t-cla';try{t0=localStorage.getItem('suelos-tab')||'t-cla'}catch(e){}
+abrir(TABS.some(t=>t[0]===t0)?t0:'t-cla');acceso();
+}
+</script>
+</body>
+</html>

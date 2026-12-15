@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Predimensionamiento de columnas · Cálculo vivo</title>
+<meta name="claude:search" content="Calculadora web de predimensionamiento de columnas de concreto armado con el método de áreas tributarias. Se ingresan f'c, número de pisos, carga por metro cuadrado o metrado por piso y cada columna con su tipo y área tributaria; la página calcula la carga de servicio, el área requerida y propone la sección, con dibujo de la sección, Excel e impresión. Estilo de plano técnico para ingenieros estructurales.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eceae6,#14130f);--panel:light-dark(#fff,#1f1d19);--ink:light-dark(#121212,#eeeae4);--mute:light-dark(#57524c,#a8a198);--line:light-dark(#d3cec6,#38332d);--soft:light-dark(#f5f3ef,#26231f);--acc:#e0412b;--y:light-dark(#1d4e89,#7fb0ea);--ok:#1d6f42}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0;font-weight:800}
+.wrap{max-width:1320px;margin:0 auto;padding:0 16px}
+.scroll{overflow-x:auto}
+button,input,select{font:inherit;color:var(--ink)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+td.n,th.n,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav.top{background:#0d2d4f;color:#fff}
+nav.top .wrap{display:flex;align-items:center;justify-content:space-between;min-height:56px;gap:12px;flex-wrap:wrap}
+nav.top a{color:#fff;text-decoration:none;font-weight:700;display:inline-flex;align-items:center;min-height:44px}
+header.hd{background:linear-gradient(rgba(255,255,255,.09) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(255,255,255,.09) 1px,transparent 1px) 0 0/24px 24px #123a63;color:#fff;padding:28px 0 30px}
+header.hd .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+@media(max-width:760px){header.hd .wrap{grid-template-columns:minmax(0,1fr)}}
+header.hd h1{font-size:clamp(30px,5vw,48px)}
+header.hd p{margin:10px 0 0;color:rgba(255,255,255,.78);max-width:66ch}
+.fx{border:2px solid rgba(255,255,255,.75);padding:12px 16px;font:600 clamp(15px,2vw,19px)/1.4 "JetBrains Mono",monospace;background:rgba(13,45,79,.55)}
+.fx b{color:#ff8a78}.fx small{display:block;font-size:12px;color:rgba(255,255,255,.7);font-weight:500;margin-top:4px}
+</style>
+<nav class="top"><div class="wrap"><a href="index.html">← Cálculo vivo</a><div data-cuenta style="display:flex;gap:8px;flex-wrap:wrap"></div></div></nav>
+<header class="hd"><div class="wrap">
+  <div><h1>Predimensionamiento de columnas</h1>
+  <p>Método de áreas tributarias para columnas de concreto armado. Escribe la carga, el número de pisos y cada columna con su área tributaria: la sección se propone al instante.</p></div>
+  <div class="fx">Ps = w · A<sub>t</sub> · N<br>b·h ≥ <b>α</b>·Ps / (<b>k</b>·f'c)<small>α y k según la posición de la columna</small></div>
+</div></header>
+
+<style>
+#gate{display:none;max-width:600px;margin:20px auto 0;padding:24px;text-align:center;background:var(--panel);border:3px solid var(--acc);border-radius:10px;position:relative;z-index:2}
+#gate h2{font-size:26px;margin-bottom:8px}#gate p{color:var(--mute);margin:0 0 16px}
+#gate button{min-height:50px;padding:0 22px;margin:4px;border-radius:4px;font-weight:800;font-size:16px;cursor:pointer;border:2px solid var(--ink);background:none}
+#gate button.r{background:var(--acc);border-color:var(--acc);color:#fff}
+.bloq #gate{display:block}.bloq #app{filter:blur(3px);pointer-events:none;user-select:none;max-height:640px;overflow:hidden}
+.tool{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:16px 0 4px}
+.tool .ob{flex:1 1 260px}
+.tool .ob input{font-weight:800;font-size:20px;border:0;border-bottom:2px dashed var(--line);background:none;width:100%;min-height:44px;padding:0}
+.btn{min-height:44px;padding:0 14px;border-radius:4px;border:1px solid var(--ink);background:var(--panel);font-weight:700;font-size:15px;cursor:pointer}
+.btn.p{background:var(--ink);color:var(--panel)}.btn.xl{background:#1d6f42;border-color:#1d6f42;color:#fff}
+#estado{font-size:14px;color:var(--acc);font-weight:600;min-width:100px}
+.lay{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:16px;align-items:start;padding:12px 0 40px}
+@media(max-width:960px){.lay{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;margin-bottom:16px}
+.card h2{font-size:19px;margin-bottom:4px}
+.card .sub{color:var(--mute);font-size:14px;margin:0 0 10px}
+form.card{border-top:5px solid #123a63}
+label.f{display:block;font-size:13px;color:var(--mute);margin-top:10px}
+label.f input,label.f select{display:block;width:100%;margin-top:4px;min-height:44px;padding:8px 10px;font-size:16px;border:1px solid var(--line);border-radius:4px;background:var(--panel)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--ink);border-radius:6px;overflow:hidden;margin-top:6px}
+.seg button{min-height:44px;border:0;background:none;font-weight:700;cursor:pointer;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+.met{margin-top:6px}.met .row{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line);font-size:14px}
+.met input{min-height:40px;padding:4px 8px;text-align:right;font-family:"JetBrains Mono",monospace;font-size:15px;border:1px solid var(--line);border-radius:4px;background:var(--panel);width:100%}
+.met .tt{font-weight:800}
+.wbig{margin-top:12px;padding:12px;background:var(--soft);border-radius:6px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.wbig b{font:800 24px/1 "JetBrains Mono",monospace;color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:12px;color:var(--mute);font-weight:600;background:var(--soft)}
+th.n,td.n{text-align:right;white-space:nowrap}
+td input,td select{min-height:38px;padding:4px 6px;font-size:16px;border:1px solid var(--line);border-radius:3px;background:var(--panel)}
+td input.n{text-align:right;font-family:"JetBrains Mono",monospace;font-size:15px;width:84px}
+td input.nm{width:70px}
+td .x{min-width:38px;min-height:38px;border:1px solid var(--line);border-radius:3px;background:none;cursor:pointer;font-size:16px}
+tr.sel td{background:color-mix(in srgb,var(--acc) 8%,transparent)}
+tr[data-i]{cursor:pointer}
+.sec{font-weight:800;font-family:"JetBrains Mono",monospace;font-size:15px;white-space:nowrap}
+.okc{color:var(--ok);font-weight:700}.bad{color:var(--acc);font-weight:700}
+.det{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:center}
+@media(max-width:700px){.det{grid-template-columns:minmax(0,1fr)}}
+svg#sec{width:100%;max-width:360px;height:auto;display:block;margin:0 auto}
+.calc{font-family:"JetBrains Mono",monospace;font-size:14px;line-height:1.9}
+.calc b{color:var(--acc)}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;font-size:13px}
+.legend div{display:flex;gap:8px;align-items:center}.legend i{width:16px;height:16px;flex:none;border:2px solid var(--ink)}
+.crit td input{width:70px}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+#print{display:none}
+@media print{@page{size:A4;margin:12mm}body{background:#fff;color:#000}body>*:not(#print){display:none!important}#print{display:block;font-size:11px}#print table{font-size:10px}#print th{background:#eee}}
+</style>
+<div class="wrap"><div id="gate" role="region" aria-label="Acceso Premium"><h2 id="g-t">Herramienta Premium</h2><p id="g-p"></p><div id="g-b"></div></div></div>
+
+<div id="app" class="wrap">
+  <div class="tool">
+    <div class="ob"><input id="nombre" aria-label="Nombre del proyecto" value="Edificio de 5 pisos (ejemplo)"></div>
+    <span id="estado" aria-live="polite"></span>
+    <button class="btn" id="b-mis" type="button">Mis proyectos</button>
+    <button class="btn p" id="b-guardar" type="button">Guardar</button>
+    <button class="btn xl" id="b-xls" type="button">Excel</button>
+    <button class="btn" id="b-imp" type="button">Imprimir</button>
+  </div>
+
+  <div class="lay">
+    <form class="card" id="f" autocomplete="off" onsubmit="return false">
+      <h2>Datos generales</h2>
+      <div class="two">
+        <label class="f" data-n="fc">f'c (kg/cm²)<select id="fc"><option>175</option><option selected>210</option><option>245</option><option>280</option><option>350</option></select></label>
+        <label class="f">N.° de pisos<input id="pisos" type="number" min="1" step="1" value="5" inputmode="numeric"></label>
+      </div>
+      <div class="two">
+        <label class="f" data-n="col_min">Lado mínimo (cm)<input id="bmin" type="number" min="15" step="5" value="25" inputmode="numeric"></label>
+        <label class="f">Redondeo (cm)<select id="red"><option>5</option><option>2.5</option><option>10</option></select></label>
+      </div>
+      <label class="f">Forma propuesta<select id="forma"><option value="cuad">Cuadrada</option><option value="rect">Rectangular con ancho fijo</option></select></label>
+      <label class="f" id="bfix-l" hidden>Ancho fijo b (cm)<input id="bfix" type="number" min="15" step="5" value="30" inputmode="numeric"></label>
+
+      <h2 style="margin-top:20px" data-n="w">Carga por m² (w)</h2>
+      <div class="seg" role="group" aria-label="Forma de estimar la carga"><button type="button" id="m-rap" aria-pressed="true">Por categoría</button><button type="button" id="m-met" aria-pressed="false">Metrado por piso</button></div>
+      <div id="rap"><label class="f">Categoría de la edificación<select id="cat"><option value="1500">A · Esenciales · 1500 kg/m²</option><option value="1250">B · Importantes · 1250 kg/m²</option><option value="1000" selected>C · Comunes · 1000 kg/m²</option><option value="otro">Otro valor</option></select></label>
+        <label class="f" id="wo-l" hidden>w de servicio (kg/m²)<input id="wo" type="number" step="10" value="1100" inputmode="decimal"></label></div>
+      <div id="metr" hidden><div class="met" id="met"></div></div>
+      <div class="wbig"><span>w de servicio por piso</span><b id="wv">1000</b></div>
+      <p class="note">Valores usuales de predimensionamiento: verifica con tu metrado real.</p>
+    </form>
+
+    <div>
+      <div class="card"><h2 data-n="col_met">Columnas</h2><p class="sub">Toca una fila para ver su detalle. El área tributaria es el área de losa que carga la columna en cada piso.</p>
+        <div class="scroll"><table><thead><tr><th>Columna</th><th>Tipo</th><th class="n">A<sub>t</sub> (m²)</th><th class="n">Cant.</th><th class="n">Ps (t)</th><th class="n">P = α·Ps (t)</th><th class="n">Área req. (cm²)</th><th>Sección</th><th class="n">Uso</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" id="b-add" type="button">+ Columna</button></div>
+        <p class="note">Datos de ejemplo: reemplázalos con los de tu proyecto.</p>
+      </div>
+
+      <div class="card"><h2 id="d-t">Detalle</h2>
+        <div class="det"><svg id="sec" viewBox="0 0 360 300" role="img" aria-label="Sección propuesta de la columna"></svg><div class="calc" id="calc"></div></div></div>
+
+      <div class="card"><h2>Criterios por tipo de columna</h2><p class="sub">Coeficientes del método usual. Puedes ajustarlos según tu criterio.</p>
+        <div class="legend" id="leg"></div>
+        <div class="scroll" style="margin-top:10px"><table class="crit"><thead><tr><th>Tipo</th><th>Posición</th><th class="n">α</th><th class="n">k</th></tr></thead><tbody id="tcrit"></tbody></table></div>
+        <p class="note">Predimensionamiento para iniciar el modelo: la sección definitiva se verifica con el análisis sísmico (derivas E.030) y el diseño en flexocompresión (E.060).</p></div>
+      <div class="card" data-base="columnas"></div>
+    </div>
+  </div>
+</div>
+<div id="print"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="cuenta.js"></script>
+<script src="normas.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f2=x=>(+x||0).toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const f0=x=>Math.round(+x||0).toLocaleString('es-PE');
+let TIPOS={C1:{d:'Interior',a:1.10,k:0.30,c:'#123a63'},C2:{d:'Extrema de pórtico interior',a:1.25,k:0.25,c:'#7fb0ea'},C3:{d:'Extrema de pórtico principal',a:1.25,k:0.25,c:'#e8a33d'},C4:{d:'Esquina',a:1.50,k:0.20,c:'#e0412b'}};
+const METR=[['losa','Losa aligerada (kg/m²)',300],['acab','Acabados / piso terminado',100],['tab','Tabiquería equivalente',150],['vig','Vigas (estimado por m²)',100],['col','Columnas (estimado por m²)',50],['sc','Sobrecarga (E.020)',200]];
+let S={modo:'rap',met:Object.fromEntries(METR.map(m=>[m[0],m[2]])),cols:[
+ {n:'C-1',t:'C1',at:24,q:4},{n:'C-2',t:'C2',at:14,q:4},{n:'C-3',t:'C3',at:12,q:4},{n:'C-4',t:'C4',at:7,q:4}],sel:0};
+let proyId=null;
+const KEY='columnas-borrador';
+const ids=['nombre','fc','pisos','bmin','red','forma','bfix','cat','wo'];
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){aplicar(s)}}catch(e){}
+
+function estadoF(){const v={};ids.forEach(k=>v[k]=$(k).value);return {v,modo:S.modo,met:S.met,cols:S.cols,tipos:TIPOS}}
+function aplicar(s){if(s.v)ids.forEach(k=>{if(k in s.v)$(k).value=s.v[k]});if(s.modo)S.modo=s.modo;if(s.met)S.met={...S.met,...s.met};if(s.cols)S.cols=s.cols;if(s.tipos)TIPOS={...TIPOS,...s.tipos};S.sel=0}
+const guardarLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(estadoF()))}catch(e){}};
+const estado=t=>{$('estado').textContent=t;setTimeout(()=>{if($('estado').textContent===t)$('estado').textContent=''},3000)};
+
+function w(){if(S.modo==='met')return Object.values(S.met).reduce((a,b)=>a+num(b),0);const c=$('cat').value;return c==='otro'?num($('wo').value):num(c)}
+const up=(x,r)=>Math.ceil(x/r-1e-9)*r;
+function calcCol(c){
+  const T=TIPOS[c.t]||TIPOS.C1,N=Math.max(1,Math.round(num($('pisos').value))),fc=num($('fc').value),r=num($('red').value)||5,bmin=num($('bmin').value)||25;
+  const Ps=w()*num(c.at)*N,P=T.a*Ps,Areq=fc?P/(T.k*fc):0;
+  let b,h;
+  if($('forma').value==='rect'){b=Math.max(num($('bfix').value)||bmin,bmin);h=Math.max(up(Areq/b,r),b)}
+  else{b=h=Math.max(up(Math.sqrt(Areq),r),bmin)}
+  const Ag=b*h,uso=Ag?Areq/Ag:0;
+  return {T,N,fc,Ps,P,Areq,b,h,Ag,uso,sig:Ag?P/Ag:0}
+}
+
+// ---- form ----
+function pintarMet(){$('met').innerHTML=METR.map(m=>`<div class="row"><label for="mt-${m[0]}">${m[1]}</label><input id="mt-${m[0]}" data-m="${m[0]}" type="number" step="10" inputmode="decimal" value="${S.met[m[0]]}"></div>`).join('')+`<div class="row tt"><span>Total CM + CV</span><span class="mono" style="text-align:right" id="mt-tot"></span></div>`}
+function modo(m){S.modo=m;$('m-rap').setAttribute('aria-pressed',m==='rap');$('m-met').setAttribute('aria-pressed',m==='met');$('rap').hidden=m!=='rap';$('metr').hidden=m!=='met';todo()}
+$('m-rap').onclick=()=>modo('rap');$('m-met').onclick=()=>modo('met');
+$('met').addEventListener('input',e=>{const k=e.target.dataset.m;if(k){S.met[k]=num(e.target.value);todo()}});
+$('f').addEventListener('input',todo);$('f').addEventListener('change',todo);$('nombre').addEventListener('input',guardarLocal);
+
+// ---- tabla ----
+function pintarTabla(){
+  $('tb').innerHTML=S.cols.map((c,i)=>{const r=calcCol(c);return `<tr data-i="${i}" class="${i===S.sel?'sel':''}">
+  <td><input class="nm" data-f="n" value="${esc(c.n)}" aria-label="Nombre"></td>
+  <td><select data-f="t" aria-label="Tipo">${Object.keys(TIPOS).map(t=>`<option${t===c.t?' selected':''}>${t}</option>`).join('')}</select></td>
+  <td class="n"><input class="n" data-f="at" type="number" step="any" inputmode="decimal" value="${c.at}" aria-label="Área tributaria"></td>
+  <td class="n"><input class="n" data-f="q" type="number" step="1" inputmode="numeric" value="${c.q}" style="width:60px" aria-label="Cantidad"></td>
+  <td class="n" data-c="ps">${f2(r.Ps/1000)}</td><td class="n" data-c="p">${f2(r.P/1000)}</td><td class="n" data-c="a">${f0(r.Areq)}</td>
+  <td class="sec" data-c="s">${r.b} × ${r.h}</td><td class="n" data-c="u"><span class="${r.uso<=1?'okc':'bad'}">${(r.uso*100).toFixed(0)} %</span></td>
+  <td><button class="x" type="button" data-del aria-label="Quitar columna">×</button></td></tr>`}).join('')}
+function actFilas(){[...$('tb').rows].forEach((tr,i)=>{const r=calcCol(S.cols[i]);tr.querySelector('[data-c=ps]').textContent=f2(r.Ps/1000);tr.querySelector('[data-c=p]').textContent=f2(r.P/1000);tr.querySelector('[data-c=a]').textContent=f0(r.Areq);tr.querySelector('[data-c=s]').textContent=`${r.b} × ${r.h}`;tr.querySelector('[data-c=u]').innerHTML=`<span class="${r.uso<=1?'okc':'bad'}">${(r.uso*100).toFixed(0)} %</span>`})}
+$('tb').addEventListener('input',e=>{const tr=e.target.closest('tr[data-i]'),f=e.target.dataset.f;if(!tr||!f)return;const c=S.cols[+tr.dataset.i];c[f]=['at','q'].includes(f)?num(e.target.value):e.target.value;actFilas();detalle();guardarLocal()});
+$('tb').addEventListener('click',e=>{const tr=e.target.closest('tr[data-i]');if(!tr)return;const i=+tr.dataset.i;
+  if(e.target.closest('[data-del]')){S.cols.splice(i,1);if(S.sel>=S.cols.length)S.sel=Math.max(0,S.cols.length-1);pintarTabla();detalle();guardarLocal();return}
+  if(S.sel!==i){S.sel=i;[...$('tb').rows].forEach((r,j)=>r.classList.toggle('sel',j===i));detalle()}});
+$('b-add').onclick=()=>{S.cols.push({n:'C-'+(S.cols.length+1),t:'C1',at:16,q:1});S.sel=S.cols.length-1;pintarTabla();detalle();guardarLocal()};
+
+// ---- criterios ----
+function pintarCrit(){$('leg').innerHTML=Object.entries(TIPOS).map(([k,t])=>`<div><i style="background:${t.c}"></i><b>${k}</b> ${esc(t.d)}</div>`).join('');
+  $('tcrit').innerHTML=Object.entries(TIPOS).map(([k,t])=>`<tr><td><b>${k}</b></td><td>${esc(t.d)}</td><td class="n"><input class="n" data-t="${k}" data-f="a" type="number" step="0.05" value="${t.a}"></td><td class="n"><input class="n" data-t="${k}" data-f="k" type="number" step="0.05" value="${t.k}"></td></tr>`).join('')}
+$('tcrit').addEventListener('input',e=>{const t=e.target.dataset.t;if(!t)return;TIPOS[t][e.target.dataset.f]=num(e.target.value);actFilas();detalle();guardarLocal()});
+
+// ---- detalle ----
+function detalle(){const c=S.cols[S.sel];if(!c){$('calc').textContent='Agrega una columna.';$('sec').innerHTML='';$('d-t').textContent='Detalle';return}
+  const r=calcCol(c);$('d-t').textContent=`Detalle · ${c.n} (${c.t}, ${r.T.d.toLowerCase()})`;
+  $('calc').innerHTML=`Ps = w·A<sub>t</sub>·N = ${f0(w())} × ${c.at} × ${r.N} = <b>${f2(r.Ps/1000)} t</b><br>
+  P = α·Ps = ${r.T.a.toFixed(2)} × ${f2(r.Ps/1000)} = <b>${f2(r.P/1000)} t</b><br>
+  A req = P/(k·f'c) = ${f0(r.P)} / (${r.T.k.toFixed(2)} × ${r.fc}) = <b>${f0(r.Areq)} cm²</b><br>
+  Sección propuesta: <b>${r.b} × ${r.h} cm</b> → A = ${f0(r.Ag)} cm²<br>
+  Esfuerzo de servicio P/A = ${f2(r.sig)} kg/cm² (${(r.sig/r.fc*100).toFixed(0)} % de f'c)<br>
+  Uso del área: <span class="${r.uso<=1?'okc':'bad'}">${(r.uso*100).toFixed(0)} %</span><br>
+  E.060 21.6.1: lado menor ${Math.min(r.b,r.h)} cm <span class="${Math.min(r.b,r.h)>=25?'okc':'bad'}">${Math.min(r.b,r.h)>=25?'≥':'<'} 25</span> · relación ${(Math.min(r.b,r.h)/Math.max(r.b,r.h)).toFixed(2)} <span class="${Math.min(r.b,r.h)/Math.max(r.b,r.h)>=0.25?'okc':'bad'}">${Math.min(r.b,r.h)/Math.max(r.b,r.h)>=0.25?'≥':'<'} 0.25</span>${num(c.q)>1?`<br>Cantidad: ${c.q} · área de columnas por piso = ${f2(r.Ag/1e4*num(c.q))} m²`:''}`;
+  // dibujo
+  const W=360,H=300,pad=60,s=Math.min((W-2*pad)/r.b,(H-2*pad)/r.h),bw=r.b*s,hh=r.h*s,x=(W-bw)/2,y=(H-hh)/2+5,rec=4*s;
+  const n=Math.max(2,Math.round(r.b/15)),m=Math.max(2,Math.round(r.h/15));let bars='';
+  for(let i=0;i<n;i++)for(const yy of [y+rec+6,y+hh-rec-6])bars+=`<circle cx="${x+rec+6+i*(bw-2*rec-12)/(n-1)}" cy="${yy}" r="5" fill="var(--ink)"/>`;
+  for(let j=1;j<m-1;j++)for(const xx of [x+rec+6,x+bw-rec-6])bars+=`<circle cx="${xx}" cy="${y+rec+6+j*(hh-2*rec-12)/(m-1)}" r="5" fill="var(--ink)"/>`;
+  $('sec').innerHTML=`<defs><pattern id="hc" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line y2="7" stroke="var(--line)" stroke-width="2"/></pattern></defs>
+  <rect x="${x}" y="${y}" width="${bw}" height="${hh}" fill="url(#hc)" stroke="var(--ink)" stroke-width="3"/>
+  <rect x="${x+rec}" y="${y+rec}" width="${bw-2*rec}" height="${hh-2*rec}" fill="none" stroke="${r.T.c}" stroke-width="2.5" rx="3"/>${bars}
+  <g stroke="var(--mute)" stroke-width="1"><line x1="${x}" x2="${x+bw}" y1="${y-22}" y2="${y-22}"/><line x1="${x}" x2="${x}" y1="${y-30}" y2="${y-14}"/><line x1="${x+bw}" x2="${x+bw}" y1="${y-30}" y2="${y-14}"/>
+  <line x1="${x+bw+22}" x2="${x+bw+22}" y1="${y}" y2="${y+hh}"/><line x1="${x+bw+14}" x2="${x+bw+30}" y1="${y}" y2="${y}"/><line x1="${x+bw+14}" x2="${x+bw+30}" y1="${y+hh}" y2="${y+hh}"/></g>
+  <g font-family="JetBrains Mono,monospace" font-size="14" fill="var(--ink)" font-weight="600"><text x="${x+bw/2}" y="${y-28}" text-anchor="middle">${r.b} cm</text><text x="${x+bw+30}" y="${y+hh/2}" dominant-baseline="middle" transform="rotate(90 ${x+bw+30} ${y+hh/2})" text-anchor="middle" dy="-4">${r.h} cm</text>
+  <text x="${W/2}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--mute)">${esc(c.n)} · ${c.t} · armado ilustrativo</text></g>`;
+}
+
+function todo(){const fx=$('forma').value==='rect';$('bfix-l').hidden=!fx;$('wo-l').hidden=$('cat').value!=='otro';
+  if(S.modo==='met'){const t=$('mt-tot');if(t)t.textContent=f0(w())}
+  $('wv').textContent=f0(w())+' kg/m²';actFilas();detalle();guardarLocal()}
+
+// ---- cuenta / premium ----
+const C=window.Cuenta;
+function gate(s){const ok=!C||!C.listo||s.premium;document.body.classList.toggle('bloq',!ok);if(ok)return;
+  if(!s.user){$('g-t').textContent='Herramienta Premium';$('g-p').textContent='Inicia sesión con tu cuenta Premium o crea tu cuenta gratis y luego activa Premium.';$('g-b').innerHTML='<button class="r" type="button" data-g="reg">Crear cuenta</button><button type="button" data-g="log">Iniciar sesión</button>'}
+  else{$('g-t').textContent='Activa Premium';$('g-p').textContent=`Con ${(window.CONFIG||{}).PRECIO_TEXTO||'Premium'} tienes esta herramienta, Excel y proyectos guardados.`;$('g-b').innerHTML='<button class="r" type="button" data-g="prem">Hazte Premium</button>'}}
+$('g-b').addEventListener('click',e=>{const g=e.target.dataset.g;if(!g||!C)return;g==='reg'?C.abrirRegistro():g==='log'?C.abrirLogin():C.abrirPremium()});
+if(C)C.alCambiar(gate);
+const prem=()=>!C||!C.listo?true:C.requiere('premium','esta función');
+
+$('b-guardar').onclick=async()=>{if(!prem())return;if(!C||!C.listo){estado('Guardado en este navegador');return}
+  const fila={nombre:($('nombre').value||'Columnas').slice(0,120),herramienta:'columnas',datos:estadoF()};
+  const q=proyId?C.sb.from('proyectos').delete().eq('id',proyId).then(()=>C.sb.from('proyectos').insert(fila).select('id')):C.sb.from('proyectos').insert(fila).select('id');
+  const {data,error}=await q;if(error){estado('No se pudo guardar');return}proyId=data&&data[0]?data[0].id:proyId;estado('Proyecto guardado')};
+$('b-mis').onclick=async()=>{if(!prem()||!C||!C.listo)return;const box=C.modal('<h3>Mis proyectos de columnas</h3><p>Cargando…</p>');
+  const {data,error}=await C.sb.from('proyectos').select('id,nombre,creado,datos').eq('herramienta','columnas').order('creado',{ascending:false});const p=box.querySelector('p');
+  if(error){p.textContent='No se pudo cargar';return}if(!data.length){p.textContent='Aún no tienes proyectos guardados.';return}
+  p.textContent=data.length+' proyecto(s)';const ul=document.createElement('ul');ul.className='cx-list';
+  data.forEach(r=>{const li=document.createElement('li'),sp=document.createElement('span'),sm=document.createElement('small');sp.textContent=r.nombre;sm.textContent=C.fecha(r.creado);sp.appendChild(sm);
+    const a=document.createElement('button');a.className='o';a.textContent='Abrir';a.onclick=()=>{aplicar(r.datos);proyId=r.id;C.cerrar();ini();estado('Proyecto abierto')};
+    const d=document.createElement('button');d.textContent='Borrar';d.onclick=async()=>{if(d.dataset.c!=='1'){d.dataset.c='1';d.textContent='¿Seguro?';return}const {error}=await C.sb.from('proyectos').delete().eq('id',r.id);if(!error)li.remove()};
+    li.append(sp,a,d);ul.appendChild(li)});box.appendChild(ul)};
+
+const loadXLSX=()=>window.XLSX?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
+function filas(){return S.cols.map(c=>{const r=calcCol(c);return [c.n,c.t,r.T.d,num(c.at),num(c.q),+(r.Ps/1000).toFixed(2),r.T.a,+(r.P/1000).toFixed(2),r.T.k,Math.round(r.Areq),r.b,r.h,Math.round(r.Ag),+(r.uso*100).toFixed(0)]})}
+const CAB=['Columna','Tipo','Posición','At (m2)','Cant.','Ps (t)','α','P (t)','k','A req (cm2)','b (cm)','h (cm)','A (cm2)','Uso %'];
+$('b-xls').onclick=async()=>{if(!prem())return;estado('Generando Excel…');try{await loadXLSX()}catch(e){estado('No se pudo cargar Excel');return}
+  const wb=XLSX.utils.book_new();
+  const dat=[['PREDIMENSIONAMIENTO DE COLUMNAS'],['Proyecto',$('nombre').value],[],["f'c (kg/cm2)",num($('fc').value)],['N.° de pisos',num($('pisos').value)],['w de servicio (kg/m2)',w()],['Forma',$('forma').selectedOptions[0].text],['Lado mínimo (cm)',num($('bmin').value)],[],['Ps = w·At·N ; P = α·Ps ; b·h ≥ P/(k·f\'c)']];
+  if(S.modo==='met')dat.push([],['Metrado por m²'],...METR.map(m=>[m[1],num(S.met[m[0]])]));
+  const a=XLSX.utils.aoa_to_sheet(dat);a['!cols']=[{wch:34},{wch:30}];XLSX.utils.book_append_sheet(wb,a,'Datos');
+  const b=XLSX.utils.aoa_to_sheet([CAB,...filas()]);b['!cols']=CAB.map(()=>({wch:12}));XLSX.utils.book_append_sheet(wb,b,'Columnas');
+  const nm=('Columnas_'+($('nombre').value||'proyecto')).replace(/[^\wáéíóúñÁÉÍÓÚÑ -]/g,'').replace(/\s+/g,'_').slice(0,60)+'.xlsx';
+  try{XLSX.writeFile(wb,nm);estado('Excel descargado')}catch(e){estado('Este visor no permite descargas')}};
+$('b-imp').onclick=()=>{if(!prem())return;
+  $('print').innerHTML=`<h2>Predimensionamiento de columnas</h2><p><b>${esc($('nombre').value)}</b> · f'c = ${$('fc').value} kg/cm² · ${$('pisos').value} pisos · w = ${f0(w())} kg/m²</p><p>Ps = w·At·N · P = α·Ps · b·h ≥ P/(k·f'c)</p>
+  <table border="1" cellspacing="0" cellpadding="3" style="border-collapse:collapse;width:100%"><thead><tr>${CAB.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${filas().map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>
+  <p style="margin-top:12px">Predimensionamiento preliminar; verificar con análisis sísmico y diseño estructural.</p>`;
+  try{window.print()}catch(e){estado('Este visor no permite imprimir')}};
+
+function ini(){pintarMet();modo(S.modo);pintarCrit();pintarTabla();todo()}
+ini();
+}
+</script>
+</body>
+</html>

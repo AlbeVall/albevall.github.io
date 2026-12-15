@@ -146,7 +146,7 @@ svg#curva{width:100%;height:320px;display:block}
       <div class="row"><button class="btn p" id="b-imp-r" type="button">Reemplazar presupuesto</button><button class="btn" id="b-imp-a" type="button">Agregar al final</button>
       <label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">Subir Excel (.xlsx)<input type="file" id="f-xls" accept=".xlsx,.xls,.csv" hidden></label></div>
     </div>
-    <div class="card"><h2>Partidas</h2><p class="sub">Tipo <b>Adicional</b> para partidas de adicionales de obra. En <b>Deducido</b> escribe el metrado que se reduce por deductivo.</p>
+    <div class="card"><h2 data-n="adic">Partidas</h2><p class="sub">Tipo <b>Adicional</b> para partidas de adicionales de obra. En <b>Deducido</b> escribe el metrado que se reduce por deductivo.</p>
       <div class="tb"><table><thead><tr><th>Ítem</th><th>Descripción</th><th>Und</th><th class="n">Metrado</th><th class="n">P.U. (S/)</th><th class="n">Parcial (S/)</th><th>Tipo</th><th class="n">Deducido</th><th></th></tr></thead><tbody id="tb-pres"></tbody></table></div>
       <div class="row"><button class="btn" id="b-addp" type="button">+ Partida</button><button class="btn" id="b-addt" type="button">+ Título</button></div>
       <div class="tot" id="tot-pres"></div>
@@ -155,13 +155,13 @@ svg#curva{width:100%;height:320px;display:block}
 
   <!-- 3 FORMULA Y ADELANTOS -->
   <section class="pane" id="t-form" role="tabpanel">
-    <div class="card"><h2>Fórmula polinómica</h2><p class="sub">Monomios con su código de índice unificado (INEI), coeficiente de incidencia e índice base (Io, al mes del presupuesto). Un monomio compuesto se ingresa en filas separadas con su coeficiente parcial.</p>
+    <div class="card"><h2 data-n="reaj">Fórmula polinómica</h2><p class="sub">Monomios con su código de índice unificado (INEI), coeficiente de incidencia e índice base (Io, al mes del presupuesto). Un monomio compuesto se ingresa en filas separadas con su coeficiente parcial.</p>
       <div class="scroll"><table><thead><tr><th>Código</th><th>Descripción</th><th class="n">Coeficiente</th><th class="n">Índice base Io</th><th></th></tr></thead><tbody id="tb-form"></tbody></table></div>
       <div class="row"><button class="btn" id="b-addm" type="button">+ Monomio</button><span id="sumcoef" style="align-self:center"></span></div>
     </div>
-    <div class="card"><h2>Adelanto directo</h2><p class="sub">Monto sin IGV. Ka es el coeficiente de reajuste a la fecha de entrega del adelanto.</p>
+    <div class="card"><h2 data-n="adel">Adelanto directo</h2><p class="sub">Monto sin IGV. Ka es el coeficiente de reajuste a la fecha de entrega del adelanto.</p>
       <div class="g" id="f-ad"></div></div>
-    <div class="card"><h2>Adelantos para materiales</h2><p class="sub">Deducción por cada adelanto: D = A × (Imr − Ima) / Imo, con A = monto amortizado en la valorización.</p>
+    <div class="card"><h2 data-n="adelmat">Adelantos para materiales</h2><p class="sub">Deducción por cada adelanto: D = A × (Imr − Ima) / Imo, con A = monto amortizado en la valorización.</p>
       <div class="scroll"><table><thead><tr><th>Material</th><th class="n">Monto (S/)</th><th>Código índice</th><th class="n">Ima (fecha adelanto)</th><th class="n">Imo (base)</th><th></th></tr></thead><tbody id="tb-mat"></tbody></table></div>
       <div class="row"><button class="btn" id="b-addmat" type="button">+ Adelanto de materiales</button></div>
     </div>
@@ -169,7 +169,7 @@ svg#curva{width:100%;height:320px;display:block}
 
   <!-- 4 CRONOGRAMA -->
   <section class="pane" id="t-cron" role="tabpanel">
-    <div class="card"><h2>Calendario de avance programado</h2><p class="sub">Porcentaje del monto contractual programado para cada mes. Cada mes es una valorización.</p>
+    <div class="card"><h2 data-n="curva">Calendario de avance programado</h2><p class="sub">Porcentaje del monto contractual programado para cada mes. Cada mes es una valorización.</p>
       <div class="scroll"><table><thead><tr><th>Valorización</th><th>Periodo</th><th class="n">% programado</th><th class="n">% acumulado</th><th style="width:30%">Avance programado</th></tr></thead><tbody id="tb-cron"></tbody></table></div>
       <div class="row"><button class="btn" id="b-addmes" type="button">+ Mes</button><button class="btn" id="b-delmes" type="button">Quitar último mes</button><span id="sumprog" style="align-self:center"></span></div>
     </div>
@@ -184,7 +184,7 @@ svg#curva{width:100%;height:320px;display:block}
           <div class="g" id="f-ind"></div><p class="note" id="k-det"></p></div>
         <div class="card" style="padding:12px"><div class="tb"><table><thead><tr><th>Ítem</th><th>Descripción</th><th>Und</th><th class="n">Vigente</th><th class="n">P.U.</th><th class="n">Anterior</th><th class="n">Actual</th><th class="n">Acumulado</th><th class="n">%</th><th class="n">Saldo</th><th class="n">Valor. actual (S/)</th></tr></thead><tbody id="tb-val"></tbody></table></div></div>
       </div>
-      <div class="card" style="position:sticky;top:12px"><h2>Resumen de la valorización</h2><p class="sub" id="v-av"></p><table class="res"><tbody id="tb-res"></tbody></table></div>
+      <div class="card" style="position:sticky;top:12px"><h2 data-n="valor">Resumen de la valorización</h2><p class="sub" id="v-av"></p><table class="res"><tbody id="tb-res"></tbody></table></div>
     </div>
   </section>
 
@@ -193,6 +193,7 @@ svg#curva{width:100%;height:320px;display:block}
     <div class="tot" id="kp" style="margin:0 0 16px"></div>
     <div class="card"><h2>Curva S · avance acumulado</h2><svg id="curva" role="img" aria-label="Curva S de avance programado y real acumulado"></svg>
       <div class="lg"><span><i style="background:var(--mute)"></i>Programado</span><span><i style="background:var(--acc)"></i>Real valorizado</span></div></div>
+    <div class="card" data-base="valor"></div>
     <div class="card"><h2>Valorizaciones</h2><div class="scroll"><table><thead><tr><th>N.°</th><th>Periodo</th><th class="n">Valorizado (S/)</th><th class="n">K</th><th class="n">Reintegro</th><th class="n">Amortiz.</th><th class="n">Deducc.</th><th class="n">Adicionales</th><th class="n">Subtotal</th><th class="n">IGV</th><th class="n">Total</th><th class="n">% prog. acum</th><th class="n">% real acum</th></tr></thead><tbody id="tb-resu"></tbody></table></div></div>
   </section>
 </div>
@@ -202,6 +203,7 @@ svg#curva{width:100%;height:320px;display:block}
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script src="cuenta.js"></script>
+<script src="normas.js"></script>
 <script src="valor-calc.js"></script>
 <script>
 {
@@ -296,7 +298,7 @@ function pintarForm(){
   $('tb-form').innerHTML=O.formula.map((m,i)=>`<tr data-i="${i}"><td><input data-f="cod" value="${esc(m.cod)}" style="width:80px"></td><td><input class="desc" data-f="desc" value="${esc(m.desc)}"></td><td><input class="n" data-f="coef" type="number" step="any" inputmode="decimal" value="${m.coef}"></td><td><input class="n" data-f="io" type="number" step="any" inputmode="decimal" value="${m.io}"></td><td><button class="x" data-del type="button" aria-label="Quitar monomio">×</button></td></tr>`).join('');
   sumCoef();
   const ad=O.adelantos.ad;
-  $('f-ad').innerHTML=`<label class="f">Monto del adelanto directo sin IGV (S/)<input data-ad="monto" type="number" step="any" inputmode="decimal" value="${ad.monto||''}"></label><label class="f">Ka: coeficiente K a la fecha del adelanto<input data-ad="ka" type="number" step="0.001" inputmode="decimal" value="${ad.ka||''}"></label><p class="note" id="ad-pct"></p>`;
+  $('f-ad').innerHTML=`<label class="f">Monto del adelanto directo sin IGV (S/)<input data-ad="monto" type="number" step="any" inputmode="decimal" value="${ad.monto||''}"></label><label class="f" data-n="drqnc">Ka: coeficiente K a la fecha del adelanto<input data-ad="ka" type="number" step="0.001" inputmode="decimal" value="${ad.ka||''}"></label><p class="note" id="ad-pct"></p>`;
   adPct();
   $('tb-mat').innerHTML=O.adelantos.mat.map((m,i)=>`<tr data-i="${i}"><td><input class="desc" data-f="desc" value="${esc(m.desc)}"></td><td><input class="n" data-f="monto" type="number" step="any" value="${m.monto}"></td><td><input data-f="cod" value="${esc(m.cod)}" style="width:80px"></td><td><input class="n" data-f="ima" type="number" step="any" value="${m.ima}"></td><td><input class="n" data-f="imo" type="number" step="any" value="${m.imo}"></td><td><button class="x" data-del type="button" aria-label="Quitar adelanto">×</button></td></tr>`).join('')||'<tr><td colspan="6" class="note">Sin adelantos para materiales.</td></tr>';
 }
