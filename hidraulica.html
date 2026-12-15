@@ -369,7 +369,7 @@ $('b-imp').onclick=()=>{if(!prem())return;calc();const pane=$(tab);
 
 function ini(){aplicarV();$('nombre').value=V.nombre||$('nombre').value;document.querySelectorAll('[data-dep]').forEach(e=>e.value=V.deps[+e.dataset.dep]??0);pintarAp();pintarSub();calc()}
 ini();
-let t0='t-can';try{t0=localStorage.getItem('hidra-tab')||'t-can'}catch(e){}
+let t0='t-can';try{t0=localStorage.getItem('hidra-tab')||'t-can'}catch(e){}if(/^#t-[a-z]+$/.test(location.hash))t0=location.hash.slice(1);
 abrir(TABS.some(t=>t[0]===t0)?t0:'t-can');acceso();
 }
 </script>

@@ -370,7 +370,7 @@ $('b-imp').onclick=()=>{if(!prem())return;calc();const pane=$(tab);
 
 function ini(){campos().forEach(k=>{const e=$(k);if(e&&k!=='v-niv')e.value=V[k]??''});$('nombre').value=V.nombre||$('nombre').value;pintarNiv();calc()}
 ini();
-let t0='t-niv';try{t0=localStorage.getItem('metrado-tab')||'t-niv'}catch(e){}
+let t0='t-niv';try{t0=localStorage.getItem('metrado-tab')||'t-niv'}catch(e){}if(/^#t-[a-z]+$/.test(location.hash))t0=location.hash.slice(1);
 abrir(TABS.some(t=>t[0]===t0)?t0:'t-niv');acceso();
 }
 </script>

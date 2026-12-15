@@ -380,7 +380,7 @@ $('b-imp').onclick=()=>{if(tab!=='t-cla'&&!prem())return;calc();const pane=$(tab
 
 function ini(){aplicarV();$('nombre').value=V.nombre||$('nombre').value;V.ret.forEach((v,i)=>{const e=document.querySelector(`[data-ret="${i}"]`);if(e)e.value=v});pintarPts();calc()}
 ini();
-let t0='t-cla';try{t0=localStorage.getItem('suelos-tab')||'t-cla'}catch(e){}
+let t0='t-cla';try{t0=localStorage.getItem('suelos-tab')||'t-cla'}catch(e){}if(/^#t-[a-z]+$/.test(location.hash))t0=location.hash.slice(1);
 abrir(TABS.some(t=>t[0]===t0)?t0:'t-cla');acceso();
 }
 </script>

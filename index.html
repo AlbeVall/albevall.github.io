@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cálculo vivo · Guilber Alberca Vallejos</title>
-<meta name="claude:search" content="Sitio personal de un ingeniero civil con herramientas de cálculo estructural en línea. La portada es un plano azul con la elevación animada de un edificio aporticado que oscila ante un sismo y un acelerograma en movimiento, y enlaza a una calculadora del espectro de diseño E.030-2026 y a una herramienta de valorizaciones de obra, con exportación a Excel. Estilo de lámina técnica o blueprint, como un portafolio profesional de ingeniería estructural.">
+<meta name="claude:search" content="Cálculo vivo: sitio de herramientas de ingeniería civil en línea organizadas en cuatro áreas: Estructuras (espectro E.030-2026, metrado de cargas, predimensionamiento de columnas y vigas), Suelos y cimentaciones (clasificación SUCS y AASHTO, capacidad portante, asentamientos, Proctor), Hidráulica (canales, tuberías, IS.010, drenaje pluvial OS.060) y Gestión de proyectos (presupuesto con APU y valorizaciones de obra). Incluye un buscador de cálculos, la ruta del proyecto, manual de uso y planes gratis y Premium.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -36,212 +36,356 @@ nav .cta{display:flex;gap:8px;flex-wrap:wrap}
 </style>
 <nav><div class="wrap">
   <a class="logo" href="#inicio"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 27V5h22v22M4 16h22M15 5v22" fill="none" stroke="#fff" stroke-width="3"/><path d="M1 27h28" stroke="#e0412b" stroke-width="3"/></svg>Cálculo vivo</a>
-  <ul><li><a href="#herramientas">Herramientas</a></li><li><a href="manual.html">Manual</a></li><li><a href="#planes">Planes</a></li><li><a href="#perfil">Perfil</a></li><li><a href="#contacto">Contacto</a></li></ul>
+  <ul><li><a href="#areas">Áreas</a></li><li><a href="manual.html">Manual</a></li><li><a href="#planes">Planes</a></li><li><a href="#perfil">Perfil</a></li><li><a href="#contacto">Contacto</a></li></ul>
   <div data-cuenta class="cta"></div>
 </div></nav>
 
 <style>
-.hero{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.15fr);gap:36px;align-items:center;padding:52px 16px 40px}
-@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr);padding-top:32px}}
+:root{--c1:#e0412b;--c2:#c58a3d;--c3:#3a9ad9;--c4:#2fa36b}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:40px;align-items:center;padding:54px 16px 46px}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr);padding-top:32px}}
 .hero .k{color:#ffb3a6;font-weight:600;font-size:15px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
 .hero .k i{width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 0 rgba(224,65,43,.7);animation:pulse 1.8s infinite}
 @keyframes pulse{70%{box-shadow:0 0 0 12px rgba(224,65,43,0)}100%{box-shadow:0 0 0 0 rgba(224,65,43,0)}}
-.hero h1{font-size:clamp(38px,6vw,60px)}
-.hero h1 em{font-style:normal;color:var(--acc);background:linear-gradient(transparent 62%,rgba(224,65,43,.25) 62%)}
-.hero p{max-width:54ch;color:rgba(255,255,255,.78);margin:18px 0 26px}
+.hero h1{font-size:clamp(36px,5.4vw,58px);letter-spacing:-.01em}
+.hero h1 em{font-style:normal;color:#ff8a78}
+.hero p{max-width:58ch;color:rgba(255,255,255,.82);margin:16px 0 0}
+.hero p.lead{font-size:19px;color:#fff}
+.hero p mark{background:linear-gradient(transparent 60%,rgba(224,65,43,.45) 60%);color:#fff}
+.cta2{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 22px;background:var(--acc);color:#fff;text-decoration:none;font-weight:700;border-radius:4px;transition:transform .15s,box-shadow .15s}
 .btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.3)}
-.btn.o{background:none;border:2px solid rgba(255,255,255,.7);margin:8px 0 0 8px}
-.lam{border:2px solid rgba(255,255,255,.75);background:rgba(13,45,79,.55);position:relative}
+.btn.o{background:none;border:2px solid rgba(255,255,255,.7)}
+.lam{border:2px solid rgba(255,255,255,.75);background:rgba(13,45,79,.55);margin:0}
 .lam svg{display:block;width:100%;height:auto}
-.caj{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid rgba(255,255,255,.75)}
-.caj div{padding:6px 10px;border-left:1px solid rgba(255,255,255,.4);font-size:11px;line-height:1.3;color:rgba(255,255,255,.65)}
-.caj div:first-child{border-left:0}.caj b{display:block;color:#fff;font-size:13px}
-@media(max-width:520px){.caj{grid-template-columns:repeat(2,minmax(0,1fr))}.caj div:nth-child(3){border-left:0}}
-.sway{transform-origin:330px 330px;animation:sway 3.2s ease-in-out infinite}
-@keyframes sway{0%,100%{transform:skewX(0)}25%{transform:skewX(-3.2deg)}75%{transform:skewX(3.2deg)}}
-.f{animation:fl 3.2s ease-in-out infinite}
-@keyframes fl{0%,100%{opacity:.35}25%,75%{opacity:1}}
-.wave{animation:run 6s linear infinite}
-@keyframes run{to{transform:translateX(-600px)}}
+.lam figcaption{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid rgba(255,255,255,.75)}
+.lam figcaption a{padding:8px 10px;border-left:1px solid rgba(255,255,255,.35);font-size:12px;line-height:1.25;color:rgba(255,255,255,.7);text-decoration:none}
+.lam figcaption a:first-child{border-left:0}.lam figcaption a:hover{background:rgba(255,255,255,.08)}
+.lam figcaption b{display:block;color:#fff;font-size:13px}
+.lam figcaption i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+@media(max-width:520px){.lam figcaption{grid-template-columns:repeat(2,minmax(0,1fr))}.lam figcaption a:nth-child(3){border-left:0}}
+.sway{transform-origin:240px 300px;animation:sway 3.4s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:skewX(0)}25%{transform:skewX(-2.6deg)}75%{transform:skewX(2.6deg)}}
+.drop{animation:drop 1.6s linear infinite}
+@keyframes drop{from{transform:translateY(-30px);opacity:0}20%{opacity:1}to{transform:translateY(120px);opacity:0}}
+.flow-w{stroke-dasharray:6 8;animation:fw 1.2s linear infinite}
+@keyframes fw{to{stroke-dashoffset:-28}}
+.bulb{animation:bulb 3.4s ease-in-out infinite;transform-origin:center}
+@keyframes bulb{0%,100%{opacity:.35}50%{opacity:.9}}
+.gbar{transform-origin:left;animation:gb 4s ease-out infinite}
+@keyframes gb{0%{transform:scaleX(.1)}60%,100%{transform:scaleX(1)}}
+.hs circle.r{animation:ring 2s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes ring{from{transform:scale(1);opacity:.8}to{transform:scale(2.4);opacity:0}}
+.hs:hover circle.d,.hs:focus circle.d{r:13}
+
+.stats{background:var(--bp2);color:#fff}
+.stats .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:700px){.stats .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stats div{padding:18px 10px;border-left:1px solid rgba(255,255,255,.12)}.stats div:first-child{border-left:0}
+.stats b{display:block;font:800 30px/1 "JetBrains Mono",monospace;color:#ffb3a6}
+.stats span{font-size:14px;color:rgba(255,255,255,.75)}
+
+.sec{padding-block:64px}
+.sec h2{font-size:clamp(30px,4.5vw,44px)}
+.sec .sub{color:var(--mute);margin:10px 0 28px;max-width:66ch}
+.kick{font:700 12px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);margin-bottom:10px}
+
+/* Áreas */
+.agrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:1000px){.agrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.agrid{grid-template-columns:minmax(0,1fr)}}
+.at{position:relative;background:var(--panel);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:10px;padding:20px;text-decoration:none;display:flex;flex-direction:column;gap:10px;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.at:hover{transform:translateY(-5px);box-shadow:0 16px 34px rgba(0,0,0,.14)}
+.at .n{position:absolute;right:14px;top:6px;font:800 56px/1 "JetBrains Mono",monospace;color:var(--c);opacity:.16}
+.at svg{width:54px;height:54px}
+.at h3{font-size:22px}
+.at p{margin:0;color:var(--mute);font-size:15px}
+.at ul{list-style:none;margin:0;padding:0;font-size:14px;display:grid;gap:3px}
+.at li::before{content:"▸ ";color:var(--c)}
+.at .nr{margin-top:auto;font:600 12px "JetBrains Mono",monospace;color:var(--mute);border-top:1px dashed var(--line);padding-top:10px;display:flex;flex-direction:column;gap:4px}
+.at .nr b{color:var(--c)}
+
+/* Buscador */
+.finder{background:var(--panel);border:2px solid var(--ink);border-radius:12px;padding:20px;margin-top:28px;box-shadow:8px 8px 0 var(--ink)}
+.finder label{font-weight:800;font-size:20px;display:block;margin-bottom:10px}
+.fbox{position:relative}
+.fbox input{width:100%;min-height:54px;font:inherit;font-size:18px;padding:0 16px 0 48px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.fbox svg{position:absolute;left:14px;top:15px;width:24px;height:24px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button{min-height:38px;padding:0 12px;border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.chips button:hover{border-color:var(--ink)}
+.fres{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:6px}
+.fres a{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:8px;text-decoration:none;background:var(--panel)}
+.fres a:hover{background:var(--bg)}
+.fres .ab{font:700 11px "JetBrains Mono",monospace;text-transform:uppercase;color:var(--c);letter-spacing:.06em;white-space:nowrap}
+.fres b{font-size:16px}.fres small{display:block;color:var(--mute);font-size:13px}
+.fres .ar{font-weight:800;color:var(--c)}
+@media(max-width:560px){.fres a{grid-template-columns:minmax(0,1fr) auto}.fres .ab{grid-column:1/-1}}
+
+/* Secciones de área */
+.area{border-top:1px solid var(--line)}
+.area:nth-of-type(even){background:var(--panel)}
+.ahd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end;margin-bottom:26px}
+@media(max-width:760px){.ahd{grid-template-columns:minmax(0,1fr)}}
+.ahd .kick{color:var(--c)}
+.ahd h2{display:flex;align-items:center;gap:14px}
+.ahd h2 svg{width:46px;height:46px;flex:none}
+.ahd p{color:var(--mute);margin:10px 0 0;max-width:64ch}
+.norms{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.norms span{font:600 12px "JetBrains Mono",monospace;padding:6px 10px;border:1.5px solid var(--c);border-radius:4px;color:var(--ink)}
+.tg{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.tc{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:10px;transition:transform .2s,box-shadow .2s,border-color .2s}
+.area:nth-of-type(even) .tc{background:var(--bg)}
+.tc:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(0,0,0,.12);border-color:var(--c)}
+.tg.est{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:900px){.tg.est{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:620px){.tg.est{grid-template-columns:minmax(0,1fr)}}
+.tc.big{grid-column:span 2}
+.tc.tip{background:var(--bp)!important;color:#fff;border-color:var(--bp)}.tc.tip h3{font-size:19px}.tc.tip ol{margin:0;padding-left:20px;display:grid;gap:6px;font-size:15px}.tc.tip ol a{color:#fff;font-weight:700;text-decoration:none;border-bottom:2px solid var(--c)}.tc.tip p{color:rgba(255,255,255,.75)}
+@media(max-width:620px){.tc.big{grid-column:auto}}
+.tc .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tc .ic{width:44px;height:44px}
+.tag{font-size:12px;font-weight:800;padding:4px 10px;border-radius:99px;background:var(--acc);color:#fff;text-transform:uppercase;letter-spacing:.03em}
+.tag.free{background:var(--ok,#1d6f42)}
+.tc h3{font-size:21px}
+.tc a.main{text-decoration:none}
+.tc a.main::after{content:"";position:absolute;inset:0;border-radius:10px}
+.tc p{margin:0;color:var(--mute);font-size:15px}
+.feat{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.feat li{font-size:12px;padding:3px 8px;border:1px solid var(--line);border-radius:4px;font-family:"JetBrains Mono",monospace}
+.tc .bot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:6px}
+.tc .go{font-weight:800;color:var(--c)}
+.tc a.man{position:relative;z-index:1;font-size:13px;font-weight:700;color:var(--mute);text-decoration:none;border-bottom:1px dashed var(--mute);min-height:32px;display:inline-flex;align-items:center}
+.tc a.man:hover{color:var(--ink)}
+.spec{background:var(--bp);border-radius:6px;padding:10px}
+.spec svg{width:100%;height:150px;display:block}
+.link2{display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px 14px;border:1.5px dashed var(--c);border-radius:8px;font-size:15px;color:var(--mute)}
+.link2 b{color:var(--ink)}
+
+/* Ruta del proyecto */
+.ruta{background:var(--bp);color:#fff;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.ruta .sub{color:rgba(255,255,255,.75)}.ruta .kick{color:#ffb3a6}
+.rt{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;position:relative}
+@media(max-width:980px){.rt{grid-template-columns:minmax(0,1fr)}}
+.rt li{position:relative;padding:34px 14px 0 0}
+@media(max-width:980px){.rt li{padding:0 0 22px 42px}}
+.rt li::before{content:"";position:absolute;left:0;right:0;top:13px;height:3px;background:rgba(255,255,255,.3)}
+@media(max-width:980px){.rt li::before{left:13px;right:auto;top:0;bottom:0;width:3px;height:auto}}
+.rt .dot{position:absolute;left:0;top:0;width:29px;height:29px;border-radius:50%;background:var(--c);display:grid;place-items:center;font:800 13px "JetBrains Mono",monospace;color:#fff;box-shadow:0 0 0 4px var(--bp)}
+.rt b{display:block;font-size:17px;margin-bottom:4px}
+.rt p{margin:0 0 8px;font-size:14px;color:rgba(255,255,255,.75)}
+.rt a{font-size:13px;font-weight:700;color:#fff;text-decoration:none;border-bottom:2px solid var(--c)}
+.rt .ab{font:700 11px "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--c);filter:brightness(1.35)}
 </style>
+
 <header class="bp" id="inicio">
 <div class="wrap hero">
   <div>
-    <div class="k"><i></i>Análisis sísmico según E.030-2026</div>
-    <h1>Estructuras que se <em>calculan</em>, no se suponen.</h1>
-    <p>Herramientas de análisis estructural y sísmico basadas en el Reglamento Nacional de Edificaciones. Rápidas en obra, rigurosas en gabinete y listas para llevar a ETABS o a Excel.</p>
-    <a class="btn" href="espectro.html">Calcular espectro E.030 →</a><a class="btn o" href="#herramientas">Ver herramientas</a>
+    <div class="k"><i></i>Ingeniería civil · Reglamento Nacional de Edificaciones</div>
+    <h1>¡Te damos la bienvenida a <em>Cálculo vivo</em>!</h1>
+    <p class="lead">Este es un espacio creado para transformar los conceptos complejos de la ingeniería en herramientas prácticas, dinámicas y fáciles de comprender.</p>
+    <p>Aquí encontrarás recursos diseñados para estudiantes y profesionales que buscan dominar el análisis técnico, resolver problemas reales y ver cómo <mark>las matemáticas cobran vida</mark> en cada proyecto.</p>
+    <p>Explora nuestro contenido, pon a prueba tus conocimientos y lleva tu aprendizaje al siguiente nivel.</p>
+    <div class="cta2"><a class="btn" href="#areas">Explorar las áreas →</a><a class="btn o" href="#buscar">¿Qué quieres calcular?</a></div>
   </div>
-  <figure class="lam" style="margin:0">
-    <svg viewBox="0 0 600 400" role="img" aria-label="Elevación animada de un edificio aporticado de cinco pisos oscilando ante un sismo, con acelerograma en la base">
+  <figure class="lam">
+    <svg viewBox="0 0 600 430" role="img" aria-label="Corte de un proyecto: edificio aporticado que oscila por sismo sobre zapatas y estratos de suelo, tanque elevado y cisterna con tubería, lluvia hacia un canal y un cronograma de obra con curva S. Cuatro puntos numerados llevan a las áreas de Estructuras, Suelos, Hidráulica y Gestión.">
       <defs>
-        <pattern id="ht" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line y2="8" stroke="rgba(255,255,255,.5)" stroke-width="1.2"/></pattern>
-        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e0412b"/></marker>
-        <marker id="tk" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8"><path d="M2 8L8 2" stroke="#fff" stroke-width="1.5"/></marker>
-        <clipPath id="cw"><rect x="20" y="352" width="560" height="40"/></clipPath>
+        <pattern id="h1" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line y2="7" stroke="rgba(255,255,255,.18)" stroke-width="2"/></pattern>
+        <pattern id="h2" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.6" fill="rgba(255,255,255,.22)"/></pattern>
       </defs>
-      <rect x="150" y="330" width="380" height="16" fill="url(#ht)"/>
-      <line x1="140" y1="330" x2="540" y2="330" stroke="#fff" stroke-width="2"/>
-      <g fill="#fff"><rect x="196" y="330" width="28" height="12"/><rect x="316" y="330" width="28" height="12"/><rect x="436" y="330" width="28" height="12"/></g>
+      <!-- Suelo -->
+      <rect x="0" y="300" width="600" height="40" fill="rgba(197,138,61,.28)"/><rect x="0" y="300" width="600" height="40" fill="url(#h1)"/>
+      <rect x="0" y="340" width="600" height="44" fill="rgba(197,138,61,.18)"/>
+      <rect x="0" y="384" width="600" height="46" fill="rgba(197,138,61,.1)"/><rect x="0" y="384" width="600" height="46" fill="url(#h2)"/>
+      <line x1="0" x2="600" y1="300" y2="300" stroke="#fff" stroke-width="2"/>
+      <g font-family="JetBrains Mono,monospace" font-size="10" fill="rgba(255,255,255,.6)"><text x="8" y="324">SM · relleno</text><text x="8" y="366">CL · arcilla</text><text x="8" y="412">GP · grava</text></g>
+      <!-- bulbos de presión -->
+      <g class="bulb" fill="none" stroke="#e7b06a" stroke-dasharray="4 4" stroke-width="1.4"><ellipse cx="150" cy="342" rx="34" ry="26"/><ellipse cx="240" cy="342" rx="34" ry="26"/><ellipse cx="330" cy="342" rx="34" ry="26"/></g>
+      <!-- Edificio -->
       <g class="sway">
-        <g stroke="#fff" stroke-width="7" stroke-linecap="square" fill="none">
-          <path d="M210 330V50M330 330V50M450 330V50"/>
-          <path d="M210 274H450M210 218H450M210 162H450M210 106H450M210 50H450"/>
-        </g>
-        <g fill="rgba(255,255,255,.12)"><rect x="214" y="278" width="112" height="48"/><rect x="334" y="166" width="112" height="48"/><rect x="214" y="110" width="112" height="48"/></g>
-        <g fill="#e0412b"><circle cx="210" cy="50" r="5"/><circle cx="450" cy="50" r="5"/></g>
+        <g stroke="#fff" stroke-width="5" stroke-linecap="square"><path d="M150 300V60M240 300V60M330 300V60"/></g>
+        <g stroke="#fff" stroke-width="4"><path d="M146 240H334M146 180H334M146 120H334M146 60H334"/></g>
+        <g fill="rgba(255,255,255,.09)"><rect x="155" y="65" width="80" height="52"/><rect x="245" y="125" width="80" height="52"/><rect x="155" y="185" width="80" height="52"/><rect x="245" y="245" width="80" height="52"/></g>
+        <!-- tanque elevado -->
+        <rect x="282" y="28" width="40" height="32" fill="rgba(58,154,217,.35)" stroke="#8fd0ff" stroke-width="2"/>
+        <path d="M322 44H352V318" fill="none" stroke="#8fd0ff" stroke-width="3"/>
+        <path class="flow-w" d="M322 44H352V318" fill="none" stroke="#e6f6ff" stroke-width="1.6"/>
       </g>
-      <g stroke="#e0412b" stroke-width="3" marker-end="url(#ar)" class="f">
-        <line x1="166" y1="274" x2="198" y2="274"/><line x1="146" y1="218" x2="198" y2="218"/>
-        <line x1="126" y1="162" x2="198" y2="162"/><line x1="106" y1="106" x2="198" y2="106"/><line x1="86" y1="50" x2="198" y2="50"/>
+      <!-- zapatas -->
+      <g fill="#fff"><rect x="126" y="300" width="48" height="16"/><rect x="216" y="300" width="48" height="16"/><rect x="306" y="300" width="48" height="16"/></g>
+      <!-- cisterna -->
+      <rect x="342" y="306" width="60" height="28" fill="rgba(58,154,217,.35)" stroke="#8fd0ff" stroke-width="2"/>
+      <!-- lluvia y canal -->
+      <g stroke="#8fd0ff" stroke-width="2" stroke-linecap="round"><line class="drop" x1="470" y1="170" x2="466" y2="182"/><line class="drop" x1="505" y1="160" x2="501" y2="172" style="animation-delay:.5s"/><line class="drop" x1="540" y1="175" x2="536" y2="187" style="animation-delay:1s"/><line class="drop" x1="575" y1="165" x2="571" y2="177" style="animation-delay:.25s"/><line class="drop" x1="488" y1="180" x2="484" y2="192" style="animation-delay:1.3s"/></g>
+      <path d="M460 300L482 326H558L580 300" fill="rgba(13,45,79,.6)" stroke="#fff" stroke-width="2.5"/>
+      <path d="M470 312L482 326H558L570 312Z" fill="rgba(58,154,217,.55)"/>
+      <line x1="470" x2="570" y1="312" y2="312" stroke="#8fd0ff" stroke-width="2" class="flow-w"/>
+      <!-- Cronograma y curva S -->
+      <g transform="translate(400 22)">
+        <rect width="184" height="120" fill="rgba(13,45,79,.85)" stroke="rgba(255,255,255,.7)"/>
+        <text x="10" y="17" font-family="JetBrains Mono,monospace" font-size="10" fill="rgba(255,255,255,.75)">CRONOGRAMA · CURVA S</text>
+        <g fill="#7fe0ad"><rect class="gbar" x="10" y="28" width="58" height="9"/><rect class="gbar" x="38" y="44" width="70" height="9" style="animation-delay:.3s"/><rect class="gbar" x="80" y="60" width="60" height="9" style="animation-delay:.6s"/><rect class="gbar" x="112" y="76" width="62" height="9" style="animation-delay:.9s"/></g>
+        <path d="M10 110C60 108 80 98 100 86S150 56 174 30" fill="none" stroke="#ffb3a6" stroke-width="2.5"/>
       </g>
-      <g font-size="13" font-family="JetBrains Mono,monospace" fill="#fff">
-        <text x="160" y="270" text-anchor="end">F1</text><text x="140" y="214" text-anchor="end">F2</text><text x="120" y="158" text-anchor="end">F3</text><text x="100" y="102" text-anchor="end">F4</text><text x="80" y="46" text-anchor="end">F5</text>
-      </g>
-      <g stroke="#fff" stroke-width="1" fill="none" opacity=".75">
-        <path d="M500 50V330" marker-start="url(#tk)" marker-end="url(#tk)"/><path d="M490 50h20M490 106h20M490 330h20"/>
-        <path d="M210 30H450" marker-start="url(#tk)" marker-end="url(#tk)"/><path d="M210 22v16M330 22v16M450 22v16"/>
-      </g>
-      <g font-size="11" font-family="JetBrains Mono,monospace" fill="rgba(255,255,255,.8)">
-        <text x="506" y="82">h=3.00</text><text x="506" y="200">H=15.00 m</text><text x="270" y="24" text-anchor="middle">6.00</text><text x="390" y="24" text-anchor="middle">6.00</text>
-        <text x="30" y="368">ü g(t)</text>
-      </g>
-      <g clip-path="url(#cw)"><path class="wave" id="wv" fill="none" stroke="#ffb3a6" stroke-width="1.6"/></g>
+      <!-- Puntos de área -->
+      <a class="hs" href="#estructuras" aria-label="Área 1: Estructuras"><circle class="r" cx="240" cy="150" r="12" fill="none" stroke="#e0412b" stroke-width="2"/><circle class="d" cx="240" cy="150" r="11" fill="#e0412b"/><text x="240" y="155" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="13" font-weight="800" fill="#fff">1</text></a>
+      <a class="hs" href="#suelos-area" aria-label="Área 2: Suelos y cimentaciones"><circle class="r" cx="240" cy="364" r="12" fill="none" stroke="#c58a3d" stroke-width="2"/><circle class="d" cx="240" cy="364" r="11" fill="#c58a3d"/><text x="240" y="369" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="13" font-weight="800" fill="#fff">2</text></a>
+      <a class="hs" href="#hidraulica-area" aria-label="Área 3: Hidráulica"><circle class="r" cx="520" cy="278" r="12" fill="none" stroke="#3a9ad9" stroke-width="2"/><circle class="d" cx="520" cy="278" r="11" fill="#3a9ad9"/><text x="520" y="283" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="13" font-weight="800" fill="#fff">3</text></a>
+      <a class="hs" href="#gestion" aria-label="Área 4: Gestión de proyectos"><circle class="r" cx="560" cy="150" r="12" fill="none" stroke="#2fa36b" stroke-width="2"/><circle class="d" cx="560" cy="150" r="11" fill="#2fa36b"/><text x="560" y="155" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="13" font-weight="800" fill="#fff">4</text></a>
     </svg>
-    <div class="caj"><div>Lámina<b>E-01</b></div><div>Elevación<b>Eje A</b></div><div>Norma<b>E.030-2026</b></div><div>Sistema<b>Pórticos C°A°</b></div></div>
+    <figcaption><a href="#estructuras"><b><i style="background:#e0412b"></i>Estructuras</b>E.020 · E.030 · E.060</a><a href="#suelos-area"><b><i style="background:#c58a3d"></i>Suelos</b>E.050</a><a href="#hidraulica-area"><b><i style="background:#3a9ad9"></i>Hidráulica</b>IS.010 · OS.060</a><a href="#gestion"><b><i style="background:#2fa36b"></i>Gestión</b>APU · valorizaciones</a></figcaption>
   </figure>
 </div>
 </header>
 
-<style>
-.norm{background:var(--bp2);color:#fff}
-.norm .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px}
-@media(max-width:700px){.norm .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.norm div div{padding:18px 8px}
-.norm b{display:block;font-size:30px;font-weight:800;color:#ffb3a6}
-.norm span{font-size:14px;color:rgba(255,255,255,.75)}
-</style>
-<section class="norm"><div class="wrap">
-  <div><div><b>E.020</b><span>Cargas muertas y vivas</span></div></div>
-  <div><div><b>E.030</b><span>Diseño sismorresistente 2026</span></div></div>
-  <div><div><b>E.060</b><span>Concreto armado</span></div></div>
-  <div><div><b>E.070</b><span>Albañilería confinada</span></div></div>
+<section class="stats"><div class="wrap">
+  <div><b>4</b><span>áreas de la ingeniería civil</span></div>
+  <div><b>8</b><span>herramientas en línea</span></div>
+  <div><b>20+</b><span>cálculos con su verificación</span></div>
+  <div><b>RNE</b><span>cada dato con su norma peruana e internacional</span></div>
 </div></section>
 
-<style>
-.sec{padding-block:64px}
-.sec h2{font-size:clamp(30px,4.5vw,44px)}
-.sec .sub{color:var(--mute);margin:10px 0 28px;max-width:62ch}
-.tools{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px}
-@media(max-width:860px){.tools{grid-template-columns:minmax(0,1fr)}}
-.tools .side{display:grid;gap:16px}
-.tool{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:22px;display:flex;flex-direction:column;gap:12px;text-decoration:none;position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s,border-color .2s}
-a.tool:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(0,0,0,.12);border-color:var(--acc)}
-.tool h3{font-size:24px}
-.tool p{margin:0;color:var(--mute);font-size:16px}
-.tag{align-self:flex-start;font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--acc);color:#fff}
-.tag.dev{background:var(--line);color:var(--ink)}
-.go{margin-top:auto;font-weight:800;color:var(--acc)}
-.spec{background:var(--bp);border-radius:6px;padding:10px}
-.spec svg{width:100%;height:160px;display:block}
-.feat{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
-.feat li{font-size:13px;padding:4px 10px;border:1px solid var(--line);border-radius:4px}
-.tool .ic{width:48px;height:48px}
-</style>
-<section class="sec wrap" id="herramientas">
-  <h2>Herramientas de cálculo</h2>
-  <p class="sub">Calculadoras gratuitas que corren en el navegador, sin instalar nada. Cada resultado indica de qué artículo de la norma sale.</p>
-  <div class="tools">
-    <a class="tool" href="espectro.html">
-      <span class="tag">Disponible</span>
-      <div class="spec"><svg viewBox="0 0 400 160" preserveAspectRatio="none" aria-hidden="true">
-        <g stroke="rgba(255,255,255,.12)"><path d="M0 40H400M0 80H400M0 120H400M80 0V160M160 0V160M240 0V160M320 0V160"/></g>
-        <path d="M10 104L34 26H120C170 66 230 104 390 140" fill="none" stroke="#e0412b" stroke-width="3.5"/>
-        <path d="M10 118L34 54H120C170 86 230 116 390 146" fill="none" stroke="#7fb0ea" stroke-width="3.5"/>
-        <text x="122" y="20" fill="#fff" font-size="12" font-family="JetBrains Mono,monospace">TP</text>
-        <text x="300" y="20" fill="rgba(255,255,255,.7)" font-size="12" font-family="JetBrains Mono,monospace">Sa/g vs T</text>
-      </svg></div>
-      <h3>Espectro de diseño E.030-2026</h3>
-      <p>Pseudo-aceleraciones en X e Y con Z, U, C, S y R. Interpola S, TP y TL por Vs30, revisa las restricciones de irregularidad y exporta el resultado.</p>
-      <ul class="feat"><li>Interpolación Vs30</li><li>R = R0·Ia·Ip</li><li>Excel .xlsx</li><li>Tabla ETABS / SAP2000</li><li>Espectro vertical</li></ul>
-      <span class="go">Abrir calculadora →</span>
-    </a>
-    <div class="side">
-      <a class="tool" href="hidraulica.html">
-        <svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 12l8 26h20l8-26" fill="none" stroke="var(--ink)" stroke-width="3"/><path d="M11 26h26" stroke="var(--y)" stroke-width="3"/><path d="M14 32c3-2 5 2 8 0s5 2 8 0" fill="none" stroke="var(--y)" stroke-width="2.5"/></svg>
-        <span class="tag">Premium</span>
-        <h3>Hidráulica</h3>
-        <p>Canales con Manning, tuberías a presión, instalaciones sanitarias IS.010 (dotación, cisterna, Hunter) y drenaje pluvial OS.060.</p>
-        <span class="go">Abrir herramienta →</span>
-      </a>
-      <a class="tool" href="suelos.html">
-        <svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M4 14h40" stroke="var(--ink)" stroke-width="3"/><path d="M4 24h40M4 34h40" stroke="var(--mute)" stroke-width="2" stroke-dasharray="4 3"/><rect x="17" y="6" width="14" height="12" fill="var(--acc)"/><path d="M24 18v8" stroke="var(--acc)" stroke-width="3"/></svg>
-        <span class="tag" style="background:#1d6f42">Gratis + Premium</span>
-        <h3>Mecánica de suelos</h3>
-        <p>Clasificación SUCS y AASHTO gratis. Con Premium: capacidad portante, asentamientos y Proctor con densidad de campo.</p>
-        <span class="go">Abrir herramienta →</span>
-      </a>
-      <a class="tool" href="presupuesto.html">
-        <svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="5" width="34" height="38" rx="2" fill="none" stroke="var(--ink)" stroke-width="3"/><path d="M14 15h20M14 23h20M14 31h12" stroke="var(--ink)" stroke-width="3"/><path d="M30 31h6" stroke="var(--acc)" stroke-width="3"/></svg>
-        <span class="tag">Premium</span>
-        <h3>Presupuesto: metrados y APU</h3>
-        <p>Planillas de metrados con acero, análisis de precios unitarios con cuadrilla y rendimiento, presupuesto con GG, utilidad, IGV e insumos. Envíalo directo a Valorizaciones.</p>
-        <span class="go">Abrir herramienta →</span>
-      </a>
-      <a class="tool" href="valorizaciones.html">
-        <svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="5" width="34" height="38" rx="2" fill="none" stroke="var(--ink)" stroke-width="3"/><path d="M14 33l7-8 6 5 8-11" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 13h20" stroke="var(--ink)" stroke-width="3"/></svg>
-        <span class="tag">Premium</span>
-        <h3>Valorizaciones de obra</h3>
-        <p>Metrados del mes, reajuste con fórmula polinómica, adelantos, adicionales, deductivos y curva S. Exporta a Excel e imprime para firmar.</p>
-        <span class="go">Abrir herramienta →</span>
-      </a>
-      <a class="tool" href="columnas.html">
-        <svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><rect x="14" y="6" width="20" height="36" fill="none" stroke="var(--ink)" stroke-width="3"/><path d="M8 42h32" stroke="var(--acc)" stroke-width="3"/><circle cx="19" cy="11" r="2" fill="var(--acc)"/><circle cx="29" cy="11" r="2" fill="var(--acc)"/><circle cx="19" cy="37" r="2" fill="var(--acc)"/><circle cx="29" cy="37" r="2" fill="var(--acc)"/></svg>
-        <span class="tag">Premium</span>
-        <h3>Predimensionamiento de columnas</h3>
-        <p>Método de áreas tributarias: carga de servicio, área requerida y sección propuesta por tipo de columna, con Excel.</p>
-        <span class="go">Abrir herramienta →</span>
-      </a>
-      <a class="tool" href="vigas.html">
-        <svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="18" width="40" height="12" fill="none" stroke="var(--ink)" stroke-width="3"/><path d="M4 36v6M44 36v6M4 39h40" stroke="var(--acc)" stroke-width="3"/><path d="M12 8v7M24 8v7M36 8v7" stroke="var(--acc)" stroke-width="3"/></svg>
-        <span class="tag">Premium</span>
-        <h3>Predimensionamiento de vigas</h3>
-        <p>Peralte por carga, regla práctica y mínimo por deflexiones; ancho por ancho tributario. Con dibujo de la sección y Excel.</p>
-        <span class="go">Abrir herramienta →</span>
-      </a>
-      <a class="tool" href="metrado.html">
-        <svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 40h32M14 40V20M24 40V10M34 40V26" stroke="var(--ink)" stroke-width="3"/><path d="M10 14l4 4 4-4M20 6l4 4 4-4" fill="none" stroke="var(--acc)" stroke-width="3"/></svg>
-        <span class="tag">Premium</span>
-        <h3>Metrado de cargas</h3>
-        <p>Cargas por nivel según la E.020 con tabiquería equivalente, cargas en vigas y columnas (1.4CM + 1.7CV) y peso sísmico E.030.</p>
-        <span class="go">Abrir herramienta →</span>
-      </a>
-    </div>
+<section class="sec wrap" id="areas">
+  <div class="kick">Un proyecto, cuatro áreas</div>
+  <h2>Elige tu área de trabajo</h2>
+  <p class="sub">Cada obra pasa por el suelo, la estructura, el agua y la gestión. Organizamos las herramientas igual que se organiza un proyecto real.</p>
+  <div class="agrid">
+    <a class="at" href="#estructuras" style="--c:var(--c1)"><span class="n">01</span>
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 42V10M24 42V10M38 42V10M8 18h32M8 30h32" stroke="var(--ink)" stroke-width="3"/><path d="M4 42h40" stroke="var(--c1)" stroke-width="3"/></svg>
+      <h3>Estructuras</h3><p>Del metrado de cargas al espectro sísmico, pasando por el predimensionamiento.</p>
+      <ul><li>Espectro E.030-2026</li><li>Metrado de cargas</li><li>Columnas y vigas</li></ul>
+      <div class="nr"><span>E.020 · E.030 · E.060</span><b>4 herramientas →</b></div></a>
+    <a class="at" href="#suelos-area" style="--c:var(--c2)"><span class="n">02</span>
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 16h40" stroke="var(--ink)" stroke-width="3"/><path d="M4 26h40M4 36h40" stroke="var(--c2)" stroke-width="3" stroke-dasharray="5 4"/><rect x="16" y="8" width="16" height="8" fill="var(--ink)"/></svg>
+      <h3>Suelos y cimentaciones</h3><p>Clasificación, capacidad portante, asentamientos y control de compactación.</p>
+      <ul><li>SUCS y AASHTO</li><li>Capacidad portante</li><li>Asentamientos · Proctor</li></ul>
+      <div class="nr"><span>E.050 · NTP · ASTM</span><b>4 cálculos →</b></div></a>
+    <a class="at" href="#hidraulica-area" style="--c:var(--c3)"><span class="n">03</span>
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 12l8 26h20l8-26" fill="none" stroke="var(--ink)" stroke-width="3"/><path d="M14 30c3-2 5 2 8 0s5 2 8 0s4 2 6 0" fill="none" stroke="var(--c3)" stroke-width="3"/></svg>
+      <h3>Hidráulica</h3><p>Canales, tuberías, instalaciones sanitarias y drenaje pluvial urbano.</p>
+      <ul><li>Manning y Froude</li><li>Hazen-Williams · Darcy</li><li>IS.010 · método racional</li></ul>
+      <div class="nr"><span>IS.010 · OS.060</span><b>4 cálculos →</b></div></a>
+    <a class="at" href="#gestion" style="--c:var(--c4)"><span class="n">04</span>
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 42h36M6 42V6" stroke="var(--ink)" stroke-width="3"/><path d="M10 38C22 37 26 30 30 22S36 10 42 8" fill="none" stroke="var(--c4)" stroke-width="3"/></svg>
+      <h3>Gestión de proyectos</h3><p>Presupuesto con APU y valorizaciones mensuales con reajuste.</p>
+      <ul><li>Metrados y APU</li><li>Presupuesto de obra</li><li>Valorizaciones y curva S</li></ul>
+      <div class="nr"><span>D.S. 011-79-VC</span><b>2 herramientas →</b></div></a>
+  </div>
+
+  <div class="finder" id="buscar">
+    <label for="q">¿Qué quieres calcular hoy?</label>
+    <div class="fbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="2.4"/></svg>
+      <input id="q" type="search" autocomplete="off" placeholder="Ej.: zapata, cisterna, peralte, valorización, espectro…"></div>
+    <div class="chips" id="chips"></div>
+    <ul class="fres" id="fres" aria-live="polite"></ul>
   </div>
 </section>
 
-<style>
-.met{background:var(--panel);border-block:1px solid var(--line)}
-.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;counter-reset:s}
-@media(max-width:860px){.steps{grid-template-columns:minmax(0,1fr)}}
-.st{padding:22px 20px 22px 0;border-top:4px solid var(--ink);position:relative}
-.st:last-child{border-top-color:var(--acc)}
-.st::before{counter-increment:s;content:counter(s);position:absolute;top:-22px;left:0;width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--panel);display:grid;place-items:center;font-weight:800}
-.st:last-child::before{background:var(--acc);color:#fff}
-.st h3{font-size:20px;margin:16px 0 6px}
-.st p{margin:0;color:var(--mute);font-size:15px;max-width:30ch}
-.st code{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--acc)}
-</style>
-<section class="met" id="metodo"><div class="sec wrap">
-  <h2>De los datos de sitio al modelo</h2>
-  <p class="sub">El flujo que sigue la calculadora, el mismo que harías a mano con la norma abierta.</p>
-  <div class="steps">
-    <div class="st"><h3>Sitio</h3><p>Zona sísmica y perfil de suelo con su Vs30. Salen <code>Z</code>, <code>S</code>, <code>TP</code> y <code>TL</code>.</p></div>
-    <div class="st"><h3>Uso y sistema</h3><p>Categoría de la edificación y sistema por dirección: <code>U</code>, <code>R0</code>, <code>Ia</code>, <code>Ip</code>.</p></div>
-    <div class="st"><h3>Espectro</h3><p><code>Sa = Z·U·C·S/R · g</code> para cada periodo, en X y en Y.</p></div>
-    <div class="st"><h3>Modelo</h3><p>Tabla T vs Sa/g a ETABS o SAP2000, o el libro de Excel para la memoria de cálculo.</p></div>
+<section class="area" id="estructuras" style="--c:var(--c1)"><div class="sec wrap">
+  <div class="ahd"><div><div class="kick">Área 01</div><h2><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 42V10M24 42V10M38 42V10M8 18h32M8 30h32" stroke="var(--ink)" stroke-width="3"/><path d="M4 42h40" stroke="var(--c)" stroke-width="3"/></svg>Estructuras</h2>
+    <p>Cargas, predimensionamiento y análisis sísmico de edificaciones de concreto armado. Sigue el orden natural: metra, predimensiona y lleva el espectro a tu modelo.</p></div>
+    <div class="norms"><span>E.020 Cargas</span><span>E.030 Sismorresistente</span><span>E.060 Concreto armado</span><span>ETABS · SAP2000</span></div></div>
+  <div class="tg est">
+    <article class="tc big"><div class="top"><span class="tag free">Gratis con cuenta</span><span class="mono" style="color:var(--mute)">Sa = Z·U·C·S/R</span></div>
+      <div class="spec"><svg viewBox="0 0 400 150" preserveAspectRatio="none" aria-hidden="true"><g stroke="rgba(255,255,255,.12)"><path d="M0 37H400M0 75H400M0 112H400M80 0V150M160 0V150M240 0V150M320 0V150"/></g><path d="M10 98L34 24H120C170 62 230 98 390 132" fill="none" stroke="#e0412b" stroke-width="3.5"/><path d="M10 110L34 50H120C170 80 230 108 390 138" fill="none" stroke="#7fb0ea" stroke-width="2.5" stroke-dasharray="6 5"/></svg></div>
+      <h3><a class="main" href="espectro.html">Espectro de diseño E.030-2026</a></h3>
+      <p>Espectro inelástico en X, Y y vertical con interpolación por Vs30, irregularidades y la tabla lista para ETABS.</p>
+      <ul class="feat"><li>Z · U · S · TP · TL</li><li>R = R0·Ia·Ip</li><li>Excel</li><li>ETABS / SAP2000</li></ul>
+      <div class="bot"><span class="go">Abrir →</span><a class="man" href="manual.html#espectro">Manual</a></div></article>
+    <article class="tc"><div class="top"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 40h32M14 40V20M24 40V10M34 40V26" stroke="var(--ink)" stroke-width="3"/><path d="M10 14l4 4 4-4M20 6l4 4 4-4" fill="none" stroke="var(--c)" stroke-width="3"/></svg><span class="tag">Premium</span></div>
+      <h3><a class="main" href="metrado.html">Metrado de cargas</a></h3><p>Cargas por nivel, tabiquería equivalente, cargas en vigas y columnas y peso sísmico.</p>
+      <ul class="feat"><li>1.4CM + 1.7CV</li><li>Peso sísmico</li></ul>
+      <div class="bot"><span class="go">Abrir →</span><a class="man" href="manual.html#metrado">Manual</a></div></article>
+    <article class="tc"><div class="top"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><rect x="14" y="6" width="20" height="36" fill="none" stroke="var(--ink)" stroke-width="3"/><path d="M10 42h28" stroke="var(--c)" stroke-width="3"/></svg><span class="tag">Premium</span></div>
+      <h3><a class="main" href="columnas.html">Predimensionamiento de columnas</a></h3><p>Área tributaria y tipo de columna (C1 a C4) con los mínimos de la E.060.</p>
+      <ul class="feat"><li>Ag = αPs/(k·f'c)</li><li>Sección</li></ul>
+      <div class="bot"><span class="go">Abrir →</span><a class="man" href="manual.html#columnas">Manual</a></div></article>
+    <article class="tc"><div class="top"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="18" width="40" height="12" fill="none" stroke="var(--ink)" stroke-width="3"/><path d="M4 36v6M44 36v6M4 39h40" stroke="var(--c)" stroke-width="3"/></svg><span class="tag">Premium</span></div>
+      <h3><a class="main" href="vigas.html">Predimensionamiento de vigas</a></h3><p>Tres criterios de peralte y el mínimo por deflexiones de la Tabla 9.1.</p>
+      <ul class="feat"><li>h = Ln/α</li><li>b/h ≥ 0.25</li></ul>
+      <div class="bot"><span class="go">Abrir →</span><a class="man" href="manual.html#vigas">Manual</a></div></article>
+    <article class="tc tip"><div class="kick" style="color:#ffb3a6;margin:0">Flujo sugerido</div><h3>De las cargas al espectro</h3>
+      <ol><li><a href="metrado.html">Metra</a> las cargas por nivel</li><li>Predimensiona <a href="columnas.html">columnas</a> y <a href="vigas.html">vigas</a></li><li>Modela y aplica el <a href="espectro.html">espectro</a></li></ol>
+      <p style="margin-top:auto;font-size:14px">Usa el Pu del metrado para comparar con el predimensionamiento.</p></article>
   </div>
+</div></section>
+
+<section class="area" id="suelos-area" style="--c:var(--c2)"><div class="sec wrap">
+  <div class="ahd"><div><div class="kick">Área 02</div><h2><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 16h40" stroke="var(--ink)" stroke-width="3"/><path d="M4 26h40M4 36h40" stroke="var(--c)" stroke-width="3" stroke-dasharray="5 4"/><rect x="16" y="8" width="16" height="8" fill="var(--ink)"/></svg>Suelos y cimentaciones</h2>
+    <p>Todo parte del terreno. Clasifica el suelo con tus ensayos de laboratorio, obtén la capacidad portante, revisa los asentamientos y controla la compactación en obra.</p></div>
+    <div class="norms"><span>E.050 Suelos y cimentaciones</span><span>NTP 339</span><span>ASTM D2487 · D1557</span></div></div>
+  <div class="tg">
+    <article class="tc"><div class="top"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 40C14 40 16 10 24 10s10 30 18 30" fill="none" stroke="var(--ink)" stroke-width="3"/><path d="M6 40h36" stroke="var(--c)" stroke-width="3"/></svg><span class="tag free">Gratis con cuenta</span></div>
+      <h3><a class="main" href="suelos.html#t-cla">Clasificación SUCS y AASHTO</a></h3><p>Granulometría, límites de Atterberg, curva y carta de plasticidad de Casagrande.</p>
+      <ul class="feat"><li>Cu · Cc</li><li>Índice de grupo</li></ul>
+      <div class="bot"><span class="go">Abrir →</span><a class="man" href="manual.html#suelos">Manual</a></div></article>
+    <article class="tc"><div class="top"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><rect x="12" y="14" width="24" height="8" fill="var(--ink)"/><path d="M8 34c6-10 26-10 32 0" fill="none" stroke="var(--c)" stroke-width="3" stroke-dasharray="4 3"/><path d="M24 4v10" stroke="var(--ink)" stroke-width="3"/></svg><span class="tag">Premium</span></div>
+      <h3><a class="main" href="suelos.html#t-cap">Capacidad portante</a></h3><p>Meyerhof con factores de Vesic, De Beer y Hansen, nivel freático y falla local.</p>
+      <ul class="feat"><li>q admisible</li><li>q vs B</li></ul>
+      <div class="bot"><span class="go">Abrir →</span><a class="man" href="manual.html#suelos">Manual</a></div></article>
+    <article class="tc"><div class="top"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 14h12l12 6h12" fill="none" stroke="var(--ink)" stroke-width="3"/><path d="M18 14v10M30 20v10" stroke="var(--c)" stroke-width="3"/></svg><span class="tag">Premium</span></div>
+      <h3><a class="main" href="suelos.html#t-ase">Asentamientos</a></h3><p>Inmediato, por consolidación y distorsión angular según la Tabla N.° 8 de la E.050.</p>
+      <ul class="feat"><li>Si + Sc</li><li>δ/L ≤ 1/500</li></ul>
+      <div class="bot"><span class="go">Abrir →</span><a class="man" href="manual.html#suelos">Manual</a></div></article>
+    <article class="tc"><div class="top"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 40C14 14 30 10 42 34" fill="none" stroke="var(--ink)" stroke-width="3"/><circle cx="24" cy="17" r="4" fill="var(--c)"/></svg><span class="tag">Premium</span></div>
+      <h3><a class="main" href="suelos.html#t-pro">Proctor y densidad de campo</a></h3><p>Curva de compactación, máxima densidad seca y control con cono de arena.</p>
+      <ul class="feat"><li>MDS · OCH</li><li>% compactación</li></ul>
+      <div class="bot"><span class="go">Abrir →</span><a class="man" href="manual.html#suelos">Manual</a></div></article>
+  </div>
+</div></section>
+
+<section class="area" id="hidraulica-area" style="--c:var(--c3)"><div class="sec wrap">
+  <div class="ahd"><div><div class="kick">Área 03</div><h2><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 12l8 26h20l8-26" fill="none" stroke="var(--ink)" stroke-width="3"/><path d="M14 30c3-2 5 2 8 0s5 2 8 0s4 2 6 0" fill="none" stroke="var(--c)" stroke-width="3"/></svg>Hidráulica</h2>
+    <p>Del canal a la cisterna. Diseña conducciones a superficie libre y a presión, dimensiona las instalaciones de agua de una edificación y el drenaje pluvial.</p></div>
+    <div class="norms"><span>IS.010 Instalaciones sanitarias</span><span>OS.060 Drenaje pluvial</span><span>Manual MTC</span></div></div>
+  <div class="tg">
+    <article class="tc"><div class="top"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 12l8 26h20l8-26" fill="none" stroke="var(--ink)" stroke-width="3"/><path d="M11 26h26" stroke="var(--c)" stroke-width="3"/></svg><span class="tag">Premium</span></div>
+      <h3><a class="main" href="hidraulica.html#t-can">Canales</a></h3><p>Tirante normal y crítico, Froude y régimen en secciones rectangular, trapezoidal, triangular y circular.</p>
+      <ul class="feat"><li>Manning</li><li>yn · yc</li></ul>
+      <div class="bot"><span class="go">Abrir →</span><a class="man" href="manual.html#hidraulica">Manual</a></div></article>
+    <article class="tc"><div class="top"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="18" width="40" height="12" rx="6" fill="none" stroke="var(--ink)" stroke-width="3"/><path d="M10 24h28" stroke="var(--c)" stroke-width="3" stroke-dasharray="5 4"/></svg><span class="tag">Premium</span></div>
+      <h3><a class="main" href="hidraulica.html#t-tub">Tuberías a presión</a></h3><p>Pérdidas por fricción y locales, presión final y línea piezométrica.</p>
+      <ul class="feat"><li>Hazen-Williams</li><li>Darcy-Weisbach</li></ul>
+      <div class="bot"><span class="go">Abrir →</span><a class="man" href="manual.html#hidraulica">Manual</a></div></article>
+    <article class="tc"><div class="top"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="6" width="16" height="12" fill="none" stroke="var(--ink)" stroke-width="3"/><path d="M26 12h10v30" fill="none" stroke="var(--c)" stroke-width="3"/><rect x="28" y="34" width="16" height="10" fill="none" stroke="var(--ink)" stroke-width="3"/></svg><span class="tag">Premium</span></div>
+      <h3><a class="main" href="hidraulica.html#t-is">Instalaciones sanitarias</a></h3><p>Dotación, cisterna, tanque elevado y diámetro de alimentación por el método de Hunter.</p>
+      <ul class="feat"><li>IS.010</li><li>Hunter</li></ul>
+      <div class="bot"><span class="go">Abrir →</span><a class="man" href="manual.html#hidraulica">Manual</a></div></article>
+    <article class="tc"><div class="top"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M14 6l-3 8M26 6l-3 8M38 6l-3 8" stroke="var(--c)" stroke-width="3" stroke-linecap="round"/><path d="M4 28l10 12h20l10-12" fill="none" stroke="var(--ink)" stroke-width="3"/></svg><span class="tag">Premium</span></div>
+      <h3><a class="main" href="hidraulica.html#t-dre">Drenaje pluvial</a></h3><p>Método racional, tiempo de concentración y capacidad de cunetas y alcantarillas.</p>
+      <ul class="feat"><li>Q = 0.278·C·I·A</li><li>Kirpich</li></ul>
+      <div class="bot"><span class="go">Abrir →</span><a class="man" href="manual.html#hidraulica">Manual</a></div></article>
+  </div>
+</div></section>
+
+<section class="area" id="gestion" style="--c:var(--c4)"><div class="sec wrap">
+  <div class="ahd"><div><div class="kick">Área 04</div><h2><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 42h36M6 42V6" stroke="var(--ink)" stroke-width="3"/><path d="M10 38C22 37 26 30 30 22S36 10 42 8" fill="none" stroke="var(--c)" stroke-width="3"/></svg>Gestión de proyectos</h2>
+    <p>El costo y el control de la obra. Arma el presupuesto con sus análisis de precios unitarios y valoriza cada mes con reajuste por fórmula polinómica.</p></div>
+    <div class="norms"><span>Metrados y APU</span><span>D.S. 011-79-VC</span><span>Índices INEI</span></div></div>
+  <div class="tg">
+    <article class="tc"><div class="top"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="4" width="32" height="40" fill="none" stroke="var(--ink)" stroke-width="3"/><path d="M14 14h20M14 22h20M14 30h12" stroke="var(--c)" stroke-width="3"/></svg><span class="tag">Premium</span></div>
+      <h3><a class="main" href="presupuesto.html">Presupuesto de obra</a></h3><p>Recursos, planilla de metrados, análisis de precios unitarios, presupuesto y relación de insumos.</p>
+      <ul class="feat"><li>Metrados</li><li>APU</li><li>GG · utilidad · IGV</li></ul>
+      <div class="bot"><span class="go">Abrir →</span><a class="man" href="manual.html#presupuesto">Manual</a></div></article>
+    <article class="tc"><div class="top"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 42h36M6 42V6" stroke="var(--ink)" stroke-width="3"/><path d="M10 38C22 37 26 30 30 22S36 10 42 8" fill="none" stroke="var(--c)" stroke-width="3"/></svg><span class="tag">Premium</span></div>
+      <h3><a class="main" href="valorizaciones.html">Valorizaciones de obra</a></h3><p>Reajuste por fórmula polinómica, adelantos, adicionales y deductivos, con curva S.</p>
+      <ul class="feat"><li>K · reintegro</li><li>Amortización</li><li>Curva S</li></ul>
+      <div class="bot"><span class="go">Abrir →</span><a class="man" href="manual.html#valorizaciones">Manual</a></div></article>
+  </div>
+  <div class="link2"><span style="font-size:22px">⇄</span><span><b>Conectadas:</b> desde el presupuesto, el botón «Enviar a Valorizaciones» carga tus partidas como presupuesto contractual.</span></div>
+</div></section>
+
+<section class="ruta" id="ruta"><div class="sec wrap">
+  <div class="kick">Ruta del proyecto</div>
+  <h2>Del terreno a la valorización</h2>
+  <p class="sub">El mismo orden en que avanza un proyecto real. Cada etapa te lleva a la herramienta que necesitas.</p>
+  <ol class="rt">
+    <li style="--c:var(--c2)"><span class="dot">1</span><span class="ab">Suelos</span><b>Estudio de suelos</b><p>Clasifica el terreno y obtén la capacidad portante.</p><a href="suelos.html">Mecánica de suelos</a></li>
+    <li style="--c:var(--c1)"><span class="dot">2</span><span class="ab">Estructuras</span><b>Cargas</b><p>Metra losas, tabiques y sobrecargas por nivel.</p><a href="metrado.html">Metrado de cargas</a></li>
+    <li style="--c:var(--c1)"><span class="dot">3</span><span class="ab">Estructuras</span><b>Predimensionamiento</b><p>Secciones de columnas y vigas para el modelo.</p><a href="columnas.html">Columnas</a> · <a href="vigas.html">Vigas</a></li>
+    <li style="--c:var(--c1)"><span class="dot">4</span><span class="ab">Estructuras</span><b>Análisis sísmico</b><p>Espectro de diseño listo para ETABS.</p><a href="espectro.html">Espectro E.030</a></li>
+    <li style="--c:var(--c3)"><span class="dot">5</span><span class="ab">Hidráulica</span><b>Instalaciones</b><p>Agua, almacenamiento y drenaje pluvial.</p><a href="hidraulica.html">Hidráulica</a></li>
+    <li style="--c:var(--c4)"><span class="dot">6</span><span class="ab">Gestión</span><b>Costo y control</b><p>Presupuesto y valorizaciones mensuales.</p><a href="presupuesto.html">Presupuesto</a> · <a href="valorizaciones.html">Valorizaciones</a></li>
+  </ol>
 </div></section>
 
 <style>
@@ -265,13 +409,13 @@ a.tool:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(0,0,0,.12);b
 </style>
 <section class="met" id="planes"><div class="sec wrap">
   <h2>Planes</h2>
-  <p class="sub">Crea tu cuenta gratis para usar la calculadora. Con Premium llevas los resultados directo a tu modelo y a tu memoria de cálculo.</p>
+  <p class="sub">Crea tu cuenta gratis para empezar. Con Premium desbloqueas las herramientas de las cuatro áreas y llevas los resultados a tu modelo, a tu memoria de cálculo y a tu obra.</p>
   <div class="plans">
     <div class="pl"><h3>Cuenta gratis</h3><div class="pz">S/ 0 <small>para siempre</small></div>
-      <ul><li>Calculadora del espectro E.030-2026</li><li>Gráfico X, Y y vertical</li><li>Parámetros Z, U, S, TP, TL y R</li><li>Tabla completa T vs Sa/g en pantalla</li><li>Clasificación de suelos SUCS y AASHTO</li><li class="no">Excel y copiar a ETABS</li><li class="no">Proyectos guardados</li><li class="no">Valorizaciones de obra</li></ul>
+      <ul><li>Espectro E.030-2026 completo en pantalla</li><li>Gráfico X, Y y vertical con su tabla</li><li>Clasificación de suelos SUCS y AASHTO</li><li>Manual de uso de todas las herramientas</li><li class="no">Excel, copiar a ETABS y proyectos guardados</li><li class="no">Herramientas Premium de las 4 áreas</li></ul>
       <button type="button" data-plan="free">Crear cuenta gratis</button></div>
     <div class="pl pr"><h3>Premium anual</h3><div class="pz" id="precio">S/ 20 <small>al año</small></div>
-      <ul><li>Todo lo de la cuenta gratis</li><li>Exportar a Excel (.xlsx, 4 hojas)</li><li>Copiar espectros X, Y y vertical para ETABS</li><li>Metrados, APU y presupuesto de obra</li><li>Capacidad portante, asentamientos y Proctor</li><li>Hidráulica: canales, tuberías, IS.010 y drenaje</li><li>Valorizaciones de obra con reajustes y adelantos</li><li>Guardar y abrir tus proyectos y obras</li><li>Predimensionamiento de columnas y vigas</li><li>Metrado de cargas y peso sísmico</li><li>Todas las herramientas nuevas</li></ul>
+      <ul><li>Todo lo de la cuenta gratis</li><li><span><b>Estructuras:</b> metrado de cargas, columnas, vigas, Excel y ETABS</span></li><li><span><b>Suelos:</b> capacidad portante, asentamientos y Proctor</span></li><li><span><b>Hidráulica:</b> canales, tuberías, IS.010 y drenaje pluvial</span></li><li><span><b>Gestión:</b> presupuesto con APU y valorizaciones</span></li><li>Guardar y abrir tus proyectos desde cualquier equipo</li><li>Todas las herramientas nuevas</li></ul>
       <button type="button" data-plan="prem">Hazte Premium</button>
       <p class="pay">Pago único anual por Yape o Plin. Se activa al verificar tu pago.</p></div>
   </div>
@@ -293,10 +437,10 @@ a.tool:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(0,0,0,.12);b
 <section class="sec wrap perfil" id="perfil">
   <div>
     <h2 style="margin-bottom:16px">Perfil</h2>
-    <p>Soy <b>Guilber Alberca Vallejos</b>, ingeniero civil. Trabajo el análisis y diseño de estructuras y me gusta convertir los procedimientos de las normas técnicas en herramientas simples, trazables y fáciles de verificar.</p>
+    <p>Soy <b>Guilber Alberca Vallejos</b>, ingeniero civil. Trabajo en estructuras, geotecnia, hidráulica y gestión de obras, y me gusta convertir los procedimientos de las normas técnicas en herramientas simples, trazables y fáciles de verificar.</p>
     <p class="warn">Las herramientas de este sitio son de apoyo. Los resultados deben verificarse con la norma oficial y el criterio del ingeniero responsable.</p>
   </div>
-  <ul class="areas" id="areas"></ul>
+  <ul class="areas" id="espec"></ul>
 </section>
 
 <style>
@@ -322,10 +466,41 @@ footer small{color:rgba(255,255,255,.6);width:100%}
 <script src="cuenta.js"></script>
 <script>
 {
-const A=[["Análisis sísmico","E.030-2026"],["Concreto armado","E.060"],["Cargas","E.020"],["Albañilería","E.070"],["Modelamiento","ETABS · SAP2000"]];
-document.getElementById('areas').innerHTML=A.map(a=>`<li><b>${a[0]}</b><span>${a[1]}</span></li>`).join('');
-let d='M20 372';for(let x=0;x<=1200;x+=3){const t=x/40,env=Math.min(1,x/120)*(.55+.45*Math.sin(x/190)**2);const y=372+env*(9*Math.sin(t*2.1)+6*Math.sin(t*5.3+1)+3*Math.sin(t*11.7));d+=`L${20+x} ${y.toFixed(1)}`}
-document.getElementById('wv').setAttribute('d',d);
+const A=[["Estructuras","E.020 · E.030 · E.060"],["Suelos y cimentaciones","E.050"],["Hidráulica e instalaciones","IS.010 · OS.060"],["Gestión de obras","APU · valorizaciones"],["Modelamiento","ETABS · SAP2000"]];
+document.getElementById('espec').innerHTML=A.map(a=>`<li><b>${a[0]}</b><span>${a[1]}</span></li>`).join('');
+
+const TK=[
+ ['Espectro de diseño sísmico','E.030-2026 · X, Y y vertical','espectro.html','c1','Estructuras','espectro sismo sismico e030 zuc s r etabs sap pseudoaceleracion aceleracion'],
+ ['Peso sísmico del edificio','P = CM + % CV','metrado.html#t-sis','c1','Estructuras','peso sismico p edificio e030 masa'],
+ ['Cargas sobre una viga','wD, wL y wu','metrado.html#t-vig','c1','Estructuras','metrado viga carga muerta viva wu tributario'],
+ ['Carga axial en una columna','PD, PL y Pu por piso','metrado.html#t-col','c1','Estructuras','metrado columna axial pu tributaria'],
+ ['Tabiquería equivalente','Tabla de la E.020','metrado.html#t-niv','c1','Estructuras','tabiqueria tabique muro e020 losa aligerado carga'],
+ ['Sección de columnas','Área tributaria · C1 a C4','columnas.html','c1','Estructuras','columna predimensionamiento seccion area tributaria'],
+ ['Peralte de vigas','h = Ln/α · Tabla 9.1','vigas.html','c1','Estructuras','viga peralte predimensionamiento ancho deflexion'],
+ ['Clasificar un suelo','SUCS y AASHTO','suelos.html#t-cla','c2','Suelos','clasificacion sucs aashto granulometria limites atterberg casagrande suelo'],
+ ['Capacidad portante de una zapata','q última y admisible','suelos.html#t-cap','c2','Suelos','capacidad portante zapata cimentacion meyerhof terzaghi qadm'],
+ ['Asentamientos y distorsión angular','E.050 Tabla N.° 8','suelos.html#t-ase','c2','Suelos','asentamiento consolidacion distorsion angular zapata'],
+ ['Proctor y compactación de campo','MDS, OCH y cono de arena','suelos.html#t-pro','c2','Suelos','proctor compactacion densidad cono arena humedad'],
+ ['Tirante de un canal','Manning · Froude','hidraulica.html#t-can','c3','Hidráulica','canal manning tirante froude caudal alcantarilla'],
+ ['Pérdidas en una tubería','Hazen-Williams · Darcy','hidraulica.html#t-tub','c3','Hidráulica','tuberia perdida presion hazen williams darcy agua'],
+ ['Dotación, cisterna y tanque elevado','IS.010','hidraulica.html#t-is','c3','Hidráulica','dotacion cisterna tanque elevado agua edificio is010'],
+ ['Diámetro de alimentación','Unidades de gasto · Hunter','hidraulica.html#t-is','c3','Hidráulica','hunter unidades gasto diametro alimentacion aparatos'],
+ ['Caudal pluvial y cunetas','Método racional · OS.060','hidraulica.html#t-dre','c3','Hidráulica','lluvia pluvial drenaje cuneta racional escorrentia alcantarilla'],
+ ['Planilla de metrados','Veces × largo × ancho × alto','presupuesto.html#t-met','c4','Gestión','metrado planilla partida acero obra'],
+ ['Análisis de precios unitarios','Cuadrilla, rendimiento y recursos','presupuesto.html#t-apu','c4','Gestión','apu precio unitario rendimiento cuadrilla costo'],
+ ['Presupuesto de obra','GG, utilidad e IGV','presupuesto.html#t-pre','c4','Gestión','presupuesto costo obra igv gastos generales'],
+ ['Valorización mensual','Reajuste y reintegro','valorizaciones.html#t-val','c4','Gestión','valorizacion mensual reajuste reintegro obra'],
+ ['Fórmula polinómica y adelantos','K, amortización y deducción','valorizaciones.html#t-form','c4','Gestión','formula polinomica indices inei adelanto amortizacion'],
+ ['Curva S de la obra','Programado vs ejecutado','valorizaciones.html#t-resu','c4','Gestión','curva s avance cronograma programado']];
+const nm=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const qi=document.getElementById('q'),fr=document.getElementById('fres');
+const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function busca(){const q=nm(qi.value.trim());const ws=q.split(/\s+/).filter(Boolean);
+  const L=!ws.length?[]:TK.filter(t=>{const h=nm(t[0]+' '+t[1]+' '+t[5]);return ws.every(w=>h.includes(w))}).slice(0,6);
+  fr.innerHTML=ws.length&&!L.length?'<li style="color:var(--mute)">No encontramos ese cálculo. Prueba con otra palabra o escríbenos por WhatsApp.</li>':L.map(t=>`<li><a href="${t[2]}" style="--c:var(--${t[3]})"><span class="ab">${t[4]}</span><span><b>${esc(t[0])}</b><small>${esc(t[1])}</small></span><span class="ar">→</span></a></li>`).join('')}
+qi.addEventListener('input',busca);
+document.getElementById('chips').innerHTML=['zapata','espectro','cisterna','peralte','valorización','canal','Proctor'].map(c=>`<button type="button">${c}</button>`).join('');
+document.getElementById('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;qi.value=b.textContent;busca();qi.focus()});
 document.getElementById('yr').textContent=new Date().getFullYear();
 const C=window.CONFIG||{},pz=document.getElementById('precio');
 if(C.PRECIO_TEXTO&&pz){const m=C.PRECIO_TEXTO.match(/^(S\/\s*[\d.,]+)\s*(.*)$/);if(m)pz.innerHTML='';if(m){pz.append(m[1]+' ');const sm=document.createElement('small');sm.textContent=m[2];pz.append(sm)}}

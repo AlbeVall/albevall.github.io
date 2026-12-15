@@ -456,7 +456,7 @@ $('b-imp').onclick=()=>{if(!prem())return;recalc();const v=R.vals[sel],mes=O.mes
   try{window.print()}catch(e){estado('Este visor no permite imprimir; ábrelo desde tu página web')}};
 
 recalc();
-let ini='t-val';try{ini=localStorage.getItem('valor-tab')||'t-val'}catch(e){}
+let ini='t-val';try{ini=localStorage.getItem('valor-tab')||'t-val'}catch(e){}if(/^#t-[a-z]+$/.test(location.hash))ini=location.hash.slice(1);
 abrir(TABS.some(t=>t[0]===ini)?ini:'t-val');
 }
 </script>
