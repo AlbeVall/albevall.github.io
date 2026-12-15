@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Metrado de cargas · Cálculo vivo</title>
+<meta name="claude:search" content="Herramienta web de metrado de cargas para ingenieros civiles según la Norma E.020: peso de losas aligeradas y macizas, acabados, tabiquería equivalente, cargas vivas por uso; cargas repartidas sobre vigas, carga axial acumulada en columnas con la combinación 1.4CM + 1.7CV de la E.060 y peso sísmico según la E.030. Base normativa en cada dato y Excel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eceae6,#14130f);--panel:light-dark(#fff,#1f1d19);--ink:light-dark(#121212,#eeeae4);--mute:light-dark(#57524c,#a8a198);--line:light-dark(#d3cec6,#38332d);--soft:light-dark(#f5f3ef,#26231f);--acc:#e0412b;--y:light-dark(#1d4e89,#7fb0ea);--ok:#1d6f42}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0;font-weight:800}
+.wrap{max-width:1320px;margin:0 auto;padding:0 16px}
+.scroll{overflow-x:auto}
+button,input,select{font:inherit;color:var(--ink)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+td.n,th.n,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav.top{background:#0d2d4f;color:#fff}
+nav.top .wrap{display:flex;align-items:center;justify-content:space-between;min-height:56px;gap:12px;flex-wrap:wrap}
+nav.top a{color:#fff;text-decoration:none;font-weight:700;display:inline-flex;align-items:center;min-height:44px}
+header.hd{background:linear-gradient(rgba(255,255,255,.09) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(255,255,255,.09) 1px,transparent 1px) 0 0/24px 24px #123a63;color:#fff;padding:28px 0 30px}
+header.hd .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+@media(max-width:760px){header.hd .wrap{grid-template-columns:minmax(0,1fr)}}
+header.hd h1{font-size:clamp(30px,5vw,48px)}
+header.hd p{margin:10px 0 0;color:rgba(255,255,255,.78);max-width:66ch}
+.fx{border:2px solid rgba(255,255,255,.75);padding:12px 16px;font:600 clamp(15px,2vw,19px)/1.4 "JetBrains Mono",monospace;background:rgba(13,45,79,.55)}
+.fx b{color:#ff8a78}.fx small{display:block;font-size:12px;color:rgba(255,255,255,.7);font-weight:500;margin-top:4px}
+</style>
+<nav class="top"><div class="wrap"><a href="index.html">← Cálculo vivo</a><div data-cuenta style="display:flex;gap:8px;flex-wrap:wrap"></div></div></nav>
+<header class="hd"><div class="wrap">
+  <div><h1>Metrado de cargas</h1>
+  <p>Cargas muertas y vivas por nivel según la E.020, cargas sobre vigas y columnas con la combinación de la E.060 y peso sísmico según la E.030.</p></div>
+  <div class="fx">U = 1.4·<b>CM</b> + 1.7·<b>CV</b><br>P = CM + %·CV<small>E.060 · E.020 · peso sísmico E.030</small></div>
+</div></header>
+
+<style>
+#gate{display:none;max-width:600px;margin:20px auto 0;padding:24px;text-align:center;background:var(--panel);border:3px solid var(--acc);border-radius:10px;position:relative;z-index:2}
+#gate h2{font-size:26px;margin-bottom:8px}#gate p{color:var(--mute);margin:0 0 16px}
+#gate button{min-height:50px;padding:0 22px;margin:4px;border-radius:4px;font-weight:800;font-size:16px;cursor:pointer;border:2px solid var(--ink);background:none}
+#gate button.r{background:var(--acc);border-color:var(--acc);color:#fff}
+.bloq #gate{display:block}.bloq #app{filter:blur(3px);pointer-events:none;user-select:none;max-height:640px;overflow:hidden}
+.tool{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:16px 0 4px}
+.tool .ob{flex:1 1 260px}
+.tool .ob input{font-weight:800;font-size:20px;border:0;border-bottom:2px dashed var(--line);background:none;width:100%;min-height:44px;padding:0}
+.btn{min-height:44px;padding:0 14px;border-radius:4px;border:1px solid var(--ink);background:var(--panel);font-weight:700;font-size:15px;cursor:pointer}
+.btn.p{background:var(--ink);color:var(--panel)}.btn.xl{background:#1d6f42;border-color:#1d6f42;color:#fff}
+#estado{font-size:14px;color:var(--acc);font-weight:600;min-width:100px}
+.lay{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:16px;align-items:start;padding:12px 0 40px}
+@media(max-width:960px){.lay{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;margin-bottom:16px}
+.card h2{font-size:19px;margin-bottom:4px}
+.card .sub{color:var(--mute);font-size:14px;margin:0 0 10px}
+form.card{border-top:5px solid #123a63}
+label.f{display:block;font-size:13px;color:var(--mute);margin-top:10px}
+label.f input,label.f select{display:block;width:100%;margin-top:4px;min-height:44px;padding:8px 10px;font-size:16px;border:1px solid var(--line);border-radius:4px;background:var(--panel)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--ink);border-radius:6px;overflow:hidden;margin-top:6px}
+.seg button{min-height:44px;border:0;background:none;font-weight:700;cursor:pointer;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+.met{margin-top:6px}.met .row{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line);font-size:14px}
+.met input{min-height:40px;padding:4px 8px;text-align:right;font-family:"JetBrains Mono",monospace;font-size:15px;border:1px solid var(--line);border-radius:4px;background:var(--panel);width:100%}
+.met .tt{font-weight:800}
+.wbig{margin-top:12px;padding:12px;background:var(--soft);border-radius:6px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.wbig b{font:800 24px/1 "JetBrains Mono",monospace;color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:12px;color:var(--mute);font-weight:600;background:var(--soft)}
+th.n,td.n{text-align:right;white-space:nowrap}
+td input,td select{min-height:38px;padding:4px 6px;font-size:16px;border:1px solid var(--line);border-radius:3px;background:var(--panel)}
+td input.n{text-align:right;font-family:"JetBrains Mono",monospace;font-size:15px;width:84px}
+td input.nm{width:70px}
+td .x{min-width:38px;min-height:38px;border:1px solid var(--line);border-radius:3px;background:none;cursor:pointer;font-size:16px}
+tr.sel td{background:color-mix(in srgb,var(--acc) 8%,transparent)}
+tr[data-i]{cursor:pointer}
+.sec{font-weight:800;font-family:"JetBrains Mono",monospace;font-size:15px;white-space:nowrap}
+.okc{color:var(--ok);font-weight:700}.bad{color:var(--acc);font-weight:700}
+.det{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:center}
+@media(max-width:700px){.det{grid-template-columns:minmax(0,1fr)}}
+svg#sec{width:100%;max-width:360px;height:auto;display:block;margin:0 auto}
+.calc{font-family:"JetBrains Mono",monospace;font-size:14px;line-height:1.9}
+.calc b{color:var(--acc)}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;font-size:13px}
+.legend div{display:flex;gap:8px;align-items:center}.legend i{width:16px;height:16px;flex:none;border:2px solid var(--ink)}
+.crit td input{width:70px}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+#print{display:none}
+@media print{@page{size:A4;margin:12mm}body{background:#fff;color:#000}body>*:not(#print){display:none!important}#print{display:block;font-size:11px}#print table{font-size:10px}#print th{background:#eee}}
+</style>
+<style>
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:2px solid var(--ink);margin-top:8px}
+.tabs button{flex:none;min-height:46px;padding:0 16px;border:0;background:none;font-weight:700;font-size:15px;cursor:pointer;border-radius:6px 6px 0 0;color:var(--mute)}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--panel)}
+.tabs .fr{font-size:10px;font-weight:800;padding:1px 6px;border-radius:99px;background:#1d6f42;color:#fff;margin-left:6px;vertical-align:middle}
+.tabs .pr{font-size:10px;font-weight:800;padding:1px 6px;border-radius:99px;background:var(--acc);color:#fff;margin-left:6px;vertical-align:middle}
+.pane{display:none;position:relative}.pane.on{display:block}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:16px}
+.res div{background:var(--panel);padding:12px 14px}
+.res b{display:block;font:800 22px/1.15 "JetBrains Mono",monospace}
+.res span{font-size:12px;color:var(--mute)}
+.res .a b{color:var(--acc)}.res .y b{color:var(--y)}
+.hero2{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding:16px 18px;background:#123a63;color:#fff;border-radius:8px;margin-bottom:16px}
+.hero2 .sym{font:800 clamp(34px,6vw,52px)/1 "JetBrains Mono",monospace;color:#ff8a78}
+.hero2 p{margin:0;color:rgba(255,255,255,.85)}.hero2 h3{font-size:20px}
+svg.ch{width:100%;height:300px;display:block}
+.tsv{width:100%;min-height:44px}
+td input.n{width:80px}
+.lock2{display:none;position:absolute;inset:0;z-index:3;align-items:flex-start;justify-content:center;padding-top:60px;background:color-mix(in srgb,var(--bg) 55%,transparent)}
+.lock2 .card{max-width:520px;text-align:center;border:3px solid var(--acc)}
+.lock2 button{min-height:48px;padding:0 20px;margin:4px;border-radius:4px;font-weight:800;cursor:pointer;border:2px solid var(--ink);background:none}
+.lock2 button.r{background:var(--acc);border-color:var(--acc);color:#fff}
+.pane.lk .lock2{display:flex}.pane.lk .lay{filter:blur(3px);pointer-events:none;user-select:none;max-height:700px;overflow:hidden}
+.chips2{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.chips2 button{min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:99px;background:var(--panel);font-size:13px;cursor:pointer}
+.ok2{color:var(--ok);font-weight:800}.bad2{color:var(--acc);font-weight:800}
+</style>
+<style>
+svg.sec{width:100%;max-width:560px;height:auto;display:block;margin:0 auto}
+.chk{display:grid;gap:6px;margin-top:4px}
+.chk div{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:6px;background:var(--soft);font-size:14px}
+.chk b.ok2,.chk b.bad2{white-space:nowrap}
+#n-rows td{padding:6px 4px}#n-rows input.n{width:62px}#n-rows input.w{width:100%;min-width:96px}#n-rows select{width:150px}td input.n{width:78px}td input.w{width:100%;min-width:120px}
+.mini{font-size:12px;color:var(--mute)}
+tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
+</style>
+<div class="wrap"><div id="gate" style="display:none"></div></div>
+
+<div id="app" class="wrap">
+  <div class="tool">
+    <div class="ob"><input id="nombre" aria-label="Nombre del proyecto" value="Edificio multifamiliar 5 pisos (ejemplo)"></div>
+    <span id="estado" aria-live="polite"></span>
+    <button class="btn" id="b-mis" type="button">Mis proyectos</button>
+    <button class="btn p" id="b-guardar" type="button">Guardar</button>
+    <button class="btn xl" id="b-xls" type="button">Excel</button>
+    <button class="btn" id="b-imp" type="button">Imprimir</button>
+  </div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+
+  <!-- NIVELES -->
+  <section class="pane" id="t-niv" role="tabpanel"><div class="lock2"><div class="card"><h2 data-lt></h2><p class="sub" data-lp></p><div data-lb></div></div></div>
+    <div class="card"><h2 data-n="m_niv">Cargas por nivel (kg/m²)</h2><p class="sub">Escribe los niveles de arriba hacia abajo. «Pisos» repite el nivel tantas veces como pisos iguales tenga el edificio.</p>
+      <div class="scroll"><table><thead><tr><th>Nivel</th><th>Losa</th><th class="n">Peso losa</th><th class="n" data-n="m_acab">Acabados</th><th class="n" data-n="m_tab">Tabiquería</th><th data-n="m_cv">Uso (E.020)</th><th class="n">CV</th><th class="n">Pisos</th><th class="n">Área (m²)</th><th class="n">CM total</th><th></th></tr></thead><tbody id="n-rows"></tbody></table></div>
+      <button class="btn" type="button" id="n-add" style="margin-top:8px">+ Nivel</button>
+    </div>
+    <div class="lay">
+      <form class="card" onsubmit="return false"><h2 data-n="m_tabeq">Tabiquería equivalente</h2>
+        <p class="sub">Peso del tabique por metro lineal convertido a carga repartida (tabla de la E.020).</p>
+        <label class="f">Unidad de albañilería<select id="q-uni"><option value="14">Pandereta / hueca tubular · 14 kg/(m²·cm)</option><option value="19">Sólida o con pocos huecos · 19 kg/(m²·cm)</option></select></label>
+        <div class="two"><label class="f">Espesor con tarrajeo (cm)<input id="q-e" type="number" step="any" inputmode="decimal"></label><label class="f">Altura del tabique (m)<input id="q-h" type="number" step="any" inputmode="decimal"></label></div>
+        <label class="f" data-n="m_tabcv">La tabiquería se considera<select id="q-como"><option value="cm">Carga muerta (práctica usual)</option><option value="cv">Carga viva equivalente (tabiques móviles)</option></select></label>
+      </form>
+      <div><div class="res" id="q-res"></div>
+        <div class="card"><h2>Tabla de carga equivalente</h2><div class="scroll"><table><thead><tr><th>Peso del tabique (kg/m)</th><th class="n">Carga equivalente (kg/m²)</th></tr></thead><tbody id="q-tab"></tbody></table></div>
+        <button class="btn" type="button" id="q-apl" style="margin-top:10px">Usar en los niveles con tabiquería</button></div></div>
+    </div></section>
+
+  <!-- VIGA -->
+  <section class="pane" id="t-vig" role="tabpanel"><div class="lock2"><div class="card"><h2 data-lt></h2><p class="sub" data-lp></p><div data-lb></div></div></div>
+    <div class="lay">
+      <form class="card" onsubmit="return false"><h2 data-n="m_trib">Viga</h2>
+        <label class="f">Nivel<select id="v-niv"></select></label>
+        <div class="two"><label class="f">Ancho tributario B (m)<input id="v-B" type="number" step="any" inputmode="decimal"></label><label class="f">Luz libre Ln (m)<input id="v-L" type="number" step="any" inputmode="decimal"></label></div>
+        <div class="two"><label class="f">Ancho de viga b (cm)<input id="v-b" type="number" step="any" inputmode="decimal"></label><label class="f">Peralte h (cm)<input id="v-h" type="number" step="any" inputmode="decimal"></label></div>
+        <h2 style="margin-top:16px" data-n="m_muro">Muro sobre la viga</h2>
+        <label class="f">Tipo<select id="v-mt"><option value="0">Sin muro</option><option value="14">Pandereta · 14 kg/(m²·cm)</option><option value="19">Sólido · 19 kg/(m²·cm)</option></select></label>
+        <div class="two"><label class="f">Espesor con tarrajeo (cm)<input id="v-me" type="number" step="any" inputmode="decimal"></label><label class="f">Altura (m)<input id="v-mh" type="number" step="any" inputmode="decimal"></label></div>
+        <label class="f">Otras cargas lineales CM (kg/m)<input id="v-ot" type="number" step="any" inputmode="decimal"></label>
+      </form>
+      <div><div class="res" id="v-res"></div>
+        <div class="card"><h2 data-n="m_comb">Cargas sobre la viga</h2><svg class="sec" id="v-svg" viewBox="0 0 560 230" role="img" aria-label="Cargas repartidas sobre la viga"></svg>
+          <div class="scroll"><table><thead><tr><th>Carga</th><th>Operación</th><th class="n">kg/m</th></tr></thead><tbody id="v-tab"></tbody></table></div></div>
+        <div class="card"><h2>Cálculo</h2><div class="calc" id="v-calc"></div></div></div>
+    </div></section>
+
+  <!-- COLUMNA -->
+  <section class="pane" id="t-col" role="tabpanel"><div class="lock2"><div class="card"><h2 data-lt></h2><p class="sub" data-lp></p><div data-lb></div></div></div>
+    <div class="lay">
+      <form class="card" onsubmit="return false"><h2 data-n="m_trib">Área tributaria</h2>
+        <div class="two"><label class="f">Lado en X (m)<input id="c-ax" type="number" step="any" inputmode="decimal"></label><label class="f">Lado en Y (m)<input id="c-ay" type="number" step="any" inputmode="decimal"></label></div>
+        <div class="two"><label class="f">Columna b (cm)<input id="c-b" type="number" step="any" inputmode="decimal"></label><label class="f">Columna h (cm)<input id="c-h" type="number" step="any" inputmode="decimal"></label></div>
+        <label class="f">Altura de entrepiso (m)<input id="c-hp" type="number" step="any" inputmode="decimal"></label>
+        <h2 style="margin-top:16px">Vigas dentro del área</h2>
+        <div class="two"><label class="f">Vigas en X: longitud (m)<input id="c-lx" type="number" step="any" inputmode="decimal"></label><label class="f">Sección b × h (cm)<input id="c-sx" placeholder="25x50"></label></div>
+        <div class="two"><label class="f">Vigas en Y: longitud (m)<input id="c-ly" type="number" step="any" inputmode="decimal"></label><label class="f">Sección b × h (cm)<input id="c-sy" placeholder="25x40"></label></div>
+        <p class="mini">La longitud es la de las vigas que caen dentro del área tributaria, descontando la columna.</p>
+      </form>
+      <div><div class="res" id="c-res"></div>
+        <div class="card"><h2 data-n="m_comb">Cargas acumuladas por piso</h2><div class="scroll"><table><thead><tr><th>Piso</th><th class="n">PD piso (t)</th><th class="n">PL piso (t)</th><th class="n">PD acum. (t)</th><th class="n">PL acum. (t)</th><th class="n">P servicio (t)</th><th class="n">Pu (t)</th></tr></thead><tbody id="c-tab"></tbody></table></div>
+          <svg class="sec" id="c-svg" viewBox="0 0 560 260" role="img" aria-label="Carga axial acumulada por piso" style="margin-top:12px"></svg></div>
+        <div class="card"><h2>Desglose del piso típico</h2><div class="calc" id="c-calc"></div></div></div>
+    </div></section>
+
+  <!-- PESO SÍSMICO -->
+  <section class="pane" id="t-sis" role="tabpanel"><div class="lock2"><div class="card"><h2 data-lt></h2><p class="sub" data-lp></p><div data-lb></div></div></div>
+    <div class="lay">
+      <form class="card" onsubmit="return false"><h2 data-n="m_psis">Peso sísmico P</h2>
+        <label class="f">Categoría de la edificación (E.030)<select id="s-cat"><option value="0.5">A o B · 50 % de la carga viva</option><option value="0.25">C · 25 % de la carga viva</option></select></label>
+        <label class="f" data-n="m_otros">Vigas, columnas y placas (kg/m² de planta)<input id="s-ex" type="number" step="any" inputmode="decimal"></label>
+        <p class="mini">Peso de los elementos que no están en la losa, repartido en el área de cada nivel. Con el metrado de la pestaña Columna puedes afinarlo.</p>
+      </form>
+      <div><div class="res" id="s-res"></div>
+        <div class="card"><h2>Peso por nivel</h2><div class="scroll"><table><thead><tr><th>Piso</th><th class="n">Área (m²)</th><th class="n">CM (t)</th><th class="n">CV (t)</th><th class="n">% CV</th><th class="n">P (t)</th><th class="n">P/A (t/m²)</th></tr></thead><tbody id="s-tab"></tbody></table></div></div>
+        <div class="card"><h2>Verificaciones</h2><div class="chk" id="s-chk"></div></div></div>
+    </div></section>
+
+  <div class="card" data-base="metrado" style="margin-top:8px"></div>
+</div>
+<div id="print"></div>
+<div style="height:24px"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="cuenta.js"></script>
+<script src="normas.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const n0=v=>{const x=parseFloat(String(v??'').replace(',','.'));return isFinite(x)?x:0};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f=(x,d=2)=>x===null||x===undefined||!isFinite(x)?'—':(+x).toLocaleString('es-PE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const KEY='metrado-borrador',GC=2400;
+// Losas (kg/m² de área en planta)
+const LOSA={al17:['Aligerado h = 17 cm',280],al20:['Aligerado h = 20 cm',300],al25:['Aligerado h = 25 cm',350],al30:['Aligerado h = 30 cm',420],al35:['Aligerado h = 35 cm',475],
+ ma10:['Maciza h = 10 cm',240],ma12:['Maciza h = 12 cm',288],ma15:['Maciza h = 15 cm',360],ma20:['Maciza h = 20 cm',480],ma25:['Maciza h = 25 cm',600],otro:['Otro (escribe el peso)',null]};
+// Cargas vivas mínimas repartidas, E.020 Tabla 1 (kg/m²)
+const USO={viv:['Vivienda',200],viv_c:['Vivienda · corredores y escaleras',200],ofi:['Oficinas',250],ofi_c:['Oficinas · corredores y escaleras',400],ofi_a:['Oficinas · salas de archivo',500],
+ aula:['Educación · aulas',250],tall:['Educación · talleres',350],lab:['Educación · laboratorios',300],edu_c:['Educación · corredores y escaleras',400],
+ hos_op:['Hospital · salas de operación y laboratorios',300],hos_cu:['Hospital · cuartos',200],hos_c:['Hospital · corredores y escaleras',400],
+ tienda:['Tiendas',500],bib_l:['Biblioteca · salas de lectura',300],bib_a:['Biblioteca · almacenaje con estantes fijos',750],
+ garaje:['Garaje de vehículos de pasajeros',250],teat_f:['Teatro · asientos fijos',300],teat_m:['Teatro · asientos móviles',400],azotea:['Azotea o techo (inclinación ≤ 3°)',100],otro:['Otro (escribe la CV)',null]};
+// Tabiquería equivalente, E.020
+const TABEQ=[[74,30],[149,60],[249,90],[399,150],[549,210],[699,270],[849,330],[1000,390]];
+const tabEq=w=>{if(w<=0)return 0;for(const [lim,q] of TABEQ)if(w<=lim)return q;return null};
+const DEF={'q-uni':'14','q-e':15,'q-h':2.4,'q-como':'cm',
+ 'v-niv':1,'v-B':4.5,'v-L':5.5,'v-b':25,'v-h':50,'v-mt':'0','v-me':15,'v-mh':2.4,'v-ot':0,
+ 'c-ax':5,'c-ay':4.5,'c-b':40,'c-h':40,'c-hp':2.7,'c-lx':4.6,'c-sx':'25x50','c-ly':4.1,'c-sy':'25x40',
+ 's-cat':'0.5','s-ex':250,
+ niv:[{d:'Azotea',losa:'al20',pl:300,acab:100,tab:0,uso:'azotea',cv:100,n:1,A:180},{d:'Piso típico',losa:'al20',pl:300,acab:100,tab:100,uso:'viv',cv:200,n:4,A:180}]};
+let V=JSON.parse(JSON.stringify(DEF)),proyId=null;
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)V={...V,...s}}catch(e){}
+const campos=()=>Object.keys(DEF).filter(k=>k.includes('-'));
+const leerV=()=>campos().forEach(k=>{const e=$(k);if(e)V[k]=e.value});
+const guardarLocal=()=>{try{V.nombre=$('nombre').value;localStorage.setItem(KEY,JSON.stringify(V))}catch(e){}};
+const estado=t=>{$('estado').textContent=t;setTimeout(()=>{if($('estado').textContent===t)$('estado').textContent=''},3000)};
+const chk=(l,ok,txt)=>`<div><span>${l}</span><b class="${ok?'ok2':'bad2'}">${txt||(ok?'Cumple':'No cumple')}</b></div>`;
+const tiles=(id,L)=>$(id).innerHTML=L.map(x=>`<div class="${x[2]||''}"><b>${x[3]===false?x[1]:f(x[1],x[3]??2)}</b><span>${x[0]}</span></div>`).join('');
+const sec=s=>{const m=String(s||'').toLowerCase().replace(',','.').match(/([\d.]+)\s*[x×*]\s*([\d.]+)/);return m?[+m[1]/100,+m[2]/100]:[0,0]};
+
+// ---- valores por nivel ----
+const pesoLosa=r=>r.losa==='otro'?n0(r.pl):LOSA[r.losa][1];
+const cvDe=r=>r.uso==='otro'?n0(r.cv):USO[r.uso][1];
+const tabCM=()=>V['q-como']==='cm';
+function cargas(r){const wl=pesoLosa(r),ac=n0(r.acab),tb=n0(r.tab),cv=cvDe(r);
+  return {wl,ac,tb,cv,CM:wl+ac+(tabCM()?tb:0),CV:cv+(tabCM()?0:tb)}}
+function pisos(){const out=[];let k=0;const tot=V.niv.reduce((s,r)=>s+Math.max(0,Math.round(n0(r.n))),0);
+  V.niv.forEach((r,i)=>{const n=Math.max(0,Math.round(n0(r.n)));for(let j=0;j<n;j++){out.push({i,r,piso:tot-k,nom:r.d+(n>1?` (${j+1}/${n})`:'')});k++}});return out}
+
+// ---- pestañas y acceso (todo Premium) ----
+const TABS=[['t-niv','Cargas por nivel'],['t-vig','Viga'],['t-col','Columna'],['t-sis','Peso sísmico']];
+$('tabs').innerHTML=TABS.map(t=>`<button type="button" role="tab" id="tab-${t[0]}" aria-controls="${t[0]}">${t[1]}<span class="pr">PREMIUM</span></button>`).join('');
+let tab='t-niv';
+function abrir(id){tab=id;TABS.forEach(t=>{$(t[0]).classList.toggle('on',t[0]===id);$('tab-'+t[0]).setAttribute('aria-selected',t[0]===id)});try{localStorage.setItem('metrado-tab',id)}catch(e){}calc()}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b)abrir(b.getAttribute('aria-controls'))});
+const C=window.Cuenta;let ST={user:null,premium:false};
+function acceso(){const lim=C&&C.listo,ok=!lim||ST.premium;TABS.forEach(([id])=>{const p=$(id);p.classList.toggle('lk',!ok);if(ok)return;
+  p.querySelector('[data-lt]').textContent=ST.user?'Activa Premium':'Herramienta Premium';
+  p.querySelector('[data-lp]').textContent=ST.user?`El metrado de cargas es parte de Premium (${(window.CONFIG||{}).PRECIO_TEXTO||''}).`:'Inicia sesión con tu cuenta Premium o crea tu cuenta gratis y luego activa Premium.';
+  p.querySelector('[data-lb]').innerHTML=ST.user?'<button class="r" type="button" data-g="prem">Hazte Premium</button>':'<button class="r" type="button" data-g="reg">Crear cuenta</button><button type="button" data-g="log">Iniciar sesión</button>'})}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-g]');if(!g||!C)return;const k=g.dataset.g;k==='reg'?C.abrirRegistro():k==='log'?C.abrirLogin():C.abrirPremium()});
+if(C)C.alCambiar(s=>{ST=s;acceso()});
+
+// ---- NIVELES ----
+const opts=(O,sel)=>Object.entries(O).map(([k,v])=>`<option value="${k}"${k===sel?' selected':''}>${esc(v[0])}${v[1]!==null?' · '+v[1]:''}</option>`).join('');
+function pintarNiv(){$('n-rows').innerHTML=V.niv.map((r,i)=>`<tr data-i="${i}"><td><input class="w" data-k="d" value="${esc(r.d)}"></td><td><select data-k="losa">${opts(LOSA,r.losa)}</select></td>
+  <td class="n"><input class="n" data-k="pl" type="number" step="any" value="${r.losa==='otro'?r.pl:LOSA[r.losa][1]}"${r.losa==='otro'?'':' disabled'}></td>
+  <td class="n"><input class="n" data-k="acab" type="number" step="any" value="${r.acab}"></td><td class="n"><input class="n" data-k="tab" type="number" step="any" value="${r.tab}"></td>
+  <td><select data-k="uso">${opts(USO,r.uso)}</select></td><td class="n"><input class="n" data-k="cv" type="number" step="any" value="${r.uso==='otro'?r.cv:USO[r.uso][1]}"${r.uso==='otro'?'':' disabled'}></td>
+  <td class="n"><input class="n" data-k="n" type="number" min="0" step="1" value="${r.n}" style="width:60px"></td><td class="n"><input class="n" data-k="A" type="number" step="any" value="${r.A}"></td>
+  <td class="n" data-c="cm"></td><td><button class="x" type="button" data-del aria-label="Quitar nivel">×</button></td></tr>`).join('');
+  const s=$('v-niv'),cur=+V['v-niv']||0;s.innerHTML=V.niv.map((r,i)=>`<option value="${i}"${i===cur?' selected':''}>${esc(r.d)}</option>`).join('')}
+function niv(){V.niv.forEach((r,i)=>{const c=document.querySelector(`#n-rows tr[data-i="${i}"] [data-c=cm]`);if(c){const q=cargas(r);c.innerHTML=`<b>${f(q.CM,0)}</b><br><span class="mini">CV ${f(q.CV,0)}</span>`}});
+  const w=n0(V['q-uni'])*n0(V['q-e'])*n0(V['q-h']),q=tabEq(w);
+  tiles('q-res',[['Peso del tabique (kg/m)',w,'',0],['Carga equivalente (kg/m²)',q===null?'Mayor de 1000 kg/m: metrar como carga lineal':q,'a',q===null?false:0]]);
+  let prev=0;$('q-tab').innerHTML=TABEQ.map(([lim,c])=>{const sel=w>prev&&w<=lim;const t=`<tr${sel?' class="sel"':''}><td>${prev?'más de '+prev+' hasta ':'hasta '}${lim}</td><td class="n">${c}</td></tr>`;prev=lim;return t}).join('');
+  return {w,q}}
+
+// ---- VIGA ----
+function vig(){const r=V.niv[+V['v-niv']]||V.niv[0];if(!r){tiles('v-res',[]);return null}const q=cargas(r);
+  const B=n0(V['v-B']),L=n0(V['v-L']),b=n0(V['v-b'])/100,h=n0(V['v-h'])/100,mt=n0(V['v-mt']);
+  const L1=[['Peso de la losa',`${f(q.wl,0)} × (${f(B)} − ${f(b)})`,q.wl*Math.max(B-b,0),'D'],['Peso propio de la viga',`2400 × ${f(b)} × ${f(h)}`,GC*b*h,'D'],['Acabados',`${f(q.ac,0)} × ${f(B)}`,q.ac*B,'D']];
+  if(q.tb)L1.push(['Tabiquería equivalente',`${f(q.tb,0)} × ${f(B)}`,q.tb*B,tabCM()?'D':'L']);
+  if(mt)L1.push(['Muro sobre la viga',`${mt} × ${f(n0(V['v-me']),1)} × ${f(n0(V['v-mh']))}`,mt*n0(V['v-me'])*n0(V['v-mh']),'D']);
+  if(n0(V['v-ot']))L1.push(['Otras cargas muertas','dato',n0(V['v-ot']),'D']);
+  L1.push(['Sobrecarga',`${f(q.cv,0)} × ${f(B)}`,q.cv*B,'L']);
+  const wD=L1.filter(x=>x[3]==='D').reduce((s,x)=>s+x[2],0),wL=L1.filter(x=>x[3]==='L').reduce((s,x)=>s+x[2],0),wu=1.4*wD+1.7*wL;
+  tiles('v-res',[['wD carga muerta (kg/m)',wD,'',0],['wL carga viva (kg/m)',wL,'',0],['wu = 1.4D + 1.7L (kg/m)',wu,'a',0],['Mu ref. wu·Ln²/8 (t·m)',wu*L*L/8/1000,'y',2],['Vu ref. wu·Ln/2 (t)',wu*L/2/1000,'',2]]);
+  $('v-tab').innerHTML=L1.map(x=>`<tr><td>${x[0]} <span class="mini">(${x[3]==='D'?'CM':'CV'})</span></td><td class="mini">${x[1]}</td><td class="n">${f(x[2],0)}</td></tr>`).join('')+`<tr class="tot"><td>wD</td><td></td><td class="n">${f(wD,0)}</td></tr><tr class="tot"><td>wL</td><td></td><td class="n">${f(wL,0)}</td></tr>`;
+  $('v-calc').innerHTML=`Nivel: ${esc(r.d)} · losa ${f(q.wl,0)} kg/m², acabados ${f(q.ac,0)}, CV ${f(q.cv,0)} kg/m²<br>wD = <b>${f(wD,0)} kg/m</b> · wL = <b>${f(wL,0)} kg/m</b><br>wu = 1.4 × ${f(wD,0)} + 1.7 × ${f(wL,0)} = <b>${f(wu,0)} kg/m</b> = ${f(wu/1000,3)} t/m<br><span class="mini">Mu y Vu son referencias de viga simplemente apoyada; para vigas continuas usa el análisis o los coeficientes de la E.060.</span>`;
+  const W=560,x0=60,x1=W-60,yb=170,sc=90/Math.max(wD+wL,1),hD=wD*sc,hL=wL*sc;
+  $('v-svg').innerHTML=`<rect x="${x0}" y="${yb-hD}" width="${x1-x0}" height="${hD}" fill="color-mix(in srgb,var(--ink) 18%,transparent)" stroke="var(--ink)"/><rect x="${x0}" y="${yb-hD-hL}" width="${x1-x0}" height="${hL}" fill="color-mix(in srgb,var(--acc) 22%,transparent)" stroke="var(--acc)"/>
+  ${[0,1,2,3,4,5,6,7,8].map(k=>{const x=x0+k*(x1-x0)/8;return `<line x1="${x}" x2="${x}" y1="${yb-hD-hL}" y2="${yb}" stroke="var(--mute)" stroke-width="1"/><path d="M${x-4} ${yb-6}L${x} ${yb}L${x+4} ${yb-6}" fill="none" stroke="var(--mute)"/>`}).join('')}
+  <rect x="${x0}" y="${yb}" width="${x1-x0}" height="16" fill="var(--panel)" stroke="var(--ink)" stroke-width="2.5"/><path d="M${x0} ${yb+16}l-10 16h20z M${x1} ${yb+16}l-10 16h20z" fill="none" stroke="var(--ink)" stroke-width="2"/>
+  <g font-family="JetBrains Mono,monospace" font-size="13" font-weight="600"><text x="${x0+8}" y="${yb-hD/2+5}" fill="var(--ink)">wD = ${f(wD,0)} kg/m</text><text x="${x0+8}" y="${yb-hD-hL/2+5}" fill="var(--acc)">wL = ${f(wL,0)} kg/m</text><text x="${W/2}" y="${yb+48}" text-anchor="middle" fill="var(--mute)">Ln = ${f(L)} m</text></g>`;
+  return {r,L1,wD,wL,wu}}
+
+// ---- COLUMNA ----
+function col(){const ax=n0(V['c-ax']),ay=n0(V['c-ay']),At=ax*ay,bc=n0(V['c-b'])/100,hc=n0(V['c-h'])/100,Ac=bc*hc,hp=n0(V['c-hp']);
+  const [bx,hx]=sec(V['c-sx']),[by,hy]=sec(V['c-sy']),lx=n0(V['c-lx']),ly=n0(V['c-ly']),Av=lx*bx+ly*by,An=Math.max(At-Av-Ac,0),Pv=GC*(lx*bx*hx+ly*by*hy),Pc=GC*Ac*hp;
+  const P=pisos();let D=0,Lc=0;const filas=P.map(p=>{const q=cargas(p.r);const pd=(q.wl*An+(q.CM-q.wl)*(At-Ac)+Pv+Pc)/1000,pl=q.CV*At/1000;D+=pd;Lc+=pl;return {p,pd,pl,D,L:Lc,Ps:D+Lc,Pu:1.4*D+1.7*Lc}});
+  const last=filas[filas.length-1]||{D:0,L:0,Ps:0,Pu:0};
+  tiles('c-res',[['Área tributaria (m²)',At,'',2],['PD total (t)',last.D,'',2],['PL total (t)',last.L,'',2],['P servicio (t)',last.Ps,'y',2],['Pu = 1.4D + 1.7L (t)',last.Pu,'a',2]]);
+  $('c-tab').innerHTML=filas.map(x=>`<tr><td>Piso ${x.p.piso} · ${esc(x.p.nom)}</td><td class="n">${f(x.pd)}</td><td class="n">${f(x.pl)}</td><td class="n">${f(x.D)}</td><td class="n">${f(x.L)}</td><td class="n">${f(x.Ps)}</td><td class="n"><b>${f(x.Pu)}</b></td></tr>`).join('');
+  const t=V.niv.find(r=>r.uso!=='azotea')||V.niv[0];if(t){const q=cargas(t);
+    $('c-calc').innerHTML=`Nivel «${esc(t.d)}»<br>Losa: ${f(q.wl,0)} × (${f(At)} − ${f(Av,3)} − ${f(Ac,3)}) = ${f(q.wl*An,0)} kg<br>Acabados${tabCM()&&q.tb?' + tabiquería':''}: ${f(q.CM-q.wl,0)} × (${f(At)} − ${f(Ac,3)}) = ${f((q.CM-q.wl)*(At-Ac),0)} kg<br>Vigas: 2400 × (${f(lx)}×${f(bx)}×${f(hx)} + ${f(ly)}×${f(by)}×${f(hy)}) = ${f(Pv,0)} kg<br>Columna: 2400 × ${f(bc)} × ${f(hc)} × ${f(hp)} = ${f(Pc,0)} kg<br>Carga viva: ${f(q.CV,0)} × ${f(At)} = <b>${f(q.CV*At,0)} kg</b><br>PD piso = <b>${f(q.wl*An+(q.CM-q.wl)*(At-Ac)+Pv+Pc,0)} kg</b>`}
+  const W=560,Hh=260,n=filas.length||1,rh=Math.min(36,(Hh-30)/n),mx=Math.max(last.Pu,1);
+  $('c-svg').innerHTML=filas.map((x,k)=>{const y=10+k*rh,wd=(W-170)*x.Ps/mx,wu=(W-170)*x.Pu/mx;return `<text x="0" y="${y+rh*0.62}" font-size="12" fill="var(--mute)">Piso ${x.p.piso}</text><rect x="70" y="${y+2}" width="${wu}" height="${rh-6}" fill="color-mix(in srgb,var(--acc) 25%,transparent)" stroke="var(--acc)"/><rect x="70" y="${y+2}" width="${wd}" height="${rh-6}" fill="color-mix(in srgb,var(--ink) 20%,transparent)"/><text x="${76+wu}" y="${y+rh*0.62}" font-size="12" font-family="JetBrains Mono,monospace" fill="var(--acc)">${f(x.Pu,1)} t</text>`}).join('')+`<g font-size="12" fill="var(--mute)"><rect x="70" y="${Hh-16}" width="12" height="10" fill="color-mix(in srgb,var(--ink) 20%,transparent)"/><text x="88" y="${Hh-7}">P servicio</text><rect x="180" y="${Hh-16}" width="12" height="10" fill="color-mix(in srgb,var(--acc) 25%,transparent)" stroke="var(--acc)"/><text x="198" y="${Hh-7}">Pu</text></g>`;
+  return {At,An,Pv,Pc,filas,last}}
+
+// ---- PESO SÍSMICO ----
+function sis(){const cat=n0(V['s-cat']),ex=n0(V['s-ex']);let PT=0,AT=0;
+  const filas=pisos().map(p=>{const q=cargas(p.r),A=n0(p.r.A),pct=p.r.uso==='azotea'?0.25:p.r.uso==='bib_a'?0.8:cat;const cm=(q.CM+ex)*A/1000,cv=q.CV*A/1000,P=cm+pct*cv;PT+=P;AT+=A;return {p,A,cm,cv,pct,P}});
+  tiles('s-res',[['Peso sísmico P (t)',PT,'a',1],['Área techada (m²)',AT,'',1],['P / área (t/m²)',AT?PT/AT:0,'y',2],['Pisos',filas.length,'',0]]);
+  $('s-tab').innerHTML=filas.map(x=>`<tr><td>Piso ${x.p.piso} · ${esc(x.p.nom)}</td><td class="n">${f(x.A,1)}</td><td class="n">${f(x.cm)}</td><td class="n">${f(x.cv)}</td><td class="n">${f(x.pct*100,0)} %</td><td class="n"><b>${f(x.P)}</b></td><td class="n">${f(x.A?x.P/x.A:0)}</td></tr>`).join('')+`<tr class="tot"><td>Total</td><td class="n">${f(AT,1)}</td><td></td><td></td><td></td><td class="n">${f(PT)}</td><td class="n">${f(AT?PT/AT:0)}</td></tr>`;
+  const r=AT?PT/AT:0;$('s-chk').innerHTML=chk('Peso por m² dentro del rango usual de edificios de concreto (0.8 a 1.2 t/m²)',r>=0.8&&r<=1.2,`${f(r)} t/m²`)+chk('La azotea usa 25 % de su carga viva',true,'Aplicado');
+  return {filas,PT,AT}}
+
+let RES={};
+function calc(){leerV();RES={niv:niv(),vig:vig(),col:col(),sis:sis()};guardarLocal()}
+$('app').addEventListener('input',e=>{const t=e.target,tr=t.closest('#n-rows tr');
+  if(tr&&t.dataset.k){const r=V.niv[+tr.dataset.i];r[t.dataset.k]=t.value;if(t.dataset.k==='d')pintarNiv()} calc()});
+$('app').addEventListener('change',e=>{const t=e.target,tr=t.closest('#n-rows tr');if(tr&&t.tagName==='SELECT'){V.niv[+tr.dataset.i][t.dataset.k]=t.value;pintarNiv()}if(t.id==='v-niv')V['v-niv']=t.value;calc()});
+$('n-rows').addEventListener('click',e=>{if(!e.target.closest('[data-del]'))return;if(V.niv.length<2){estado('Debe quedar al menos un nivel');return}V.niv.splice(+e.target.closest('tr').dataset.i,1);V['v-niv']=0;pintarNiv();calc()});
+$('n-add').onclick=()=>{V.niv.push({d:'Nuevo nivel',losa:'al20',pl:300,acab:100,tab:100,uso:'viv',cv:200,n:1,A:V.niv[0]?V.niv[0].A:100});pintarNiv();calc()};
+$('q-apl').onclick=()=>{const q=RES.niv&&RES.niv.q;if(q===null||q===undefined){estado('Metra ese tabique como carga lineal');return}V.niv.forEach(r=>{if(r.uso!=='azotea')r.tab=q});pintarNiv();calc();estado(`Tabiquería de ${q} kg/m² aplicada`)};
+$('nombre').addEventListener('input',guardarLocal);
+
+const prem=()=>!C||!C.listo?true:C.requiere('premium','esta función');
+$('b-guardar').onclick=async()=>{if(!prem())return;if(!C||!C.listo){estado('Guardado en este navegador');return}V.nombre=$('nombre').value;
+  if(proyId)await C.sb.from('proyectos').delete().eq('id',proyId);
+  const {data,error}=await C.sb.from('proyectos').insert({nombre:(V.nombre||'Metrado').slice(0,120),herramienta:'metrado',datos:V}).select('id');if(error){estado('No se pudo guardar');return}proyId=data&&data[0]?data[0].id:null;estado('Proyecto guardado')};
+$('b-mis').onclick=async()=>{if(!prem()||!C||!C.listo)return;const box=C.modal('<h3>Mis metrados de cargas</h3><p>Cargando…</p>');
+  const {data,error}=await C.sb.from('proyectos').select('id,nombre,creado,datos').eq('herramienta','metrado').order('creado',{ascending:false});const p=box.querySelector('p');
+  if(error){p.textContent='No se pudo cargar';return}if(!data.length){p.textContent='Aún no tienes proyectos guardados.';return}
+  p.textContent=data.length+' proyecto(s)';const ul=document.createElement('ul');ul.className='cx-list';
+  data.forEach(r=>{const li=document.createElement('li'),sp=document.createElement('span'),sm=document.createElement('small');sp.textContent=r.nombre;sm.textContent=C.fecha(r.creado);sp.appendChild(sm);
+    const a=document.createElement('button');a.className='o';a.textContent='Abrir';a.onclick=()=>{V={...JSON.parse(JSON.stringify(DEF)),...r.datos};proyId=r.id;C.cerrar();ini();estado('Proyecto abierto')};
+    const d=document.createElement('button');d.textContent='Borrar';d.onclick=async()=>{if(d.dataset.c!=='1'){d.dataset.c='1';d.textContent='¿Seguro?';return}const {error}=await C.sb.from('proyectos').delete().eq('id',r.id);if(!error)li.remove()};
+    li.append(sp,a,d);ul.appendChild(li)});box.appendChild(ul)};
+const loadXLSX=()=>window.XLSX?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
+$('b-xls').onclick=async()=>{if(!prem())return;estado('Generando Excel…');try{await loadXLSX()}catch(e){estado('No se pudo cargar Excel');return}calc();
+  const wb=XLSX.utils.book_new(),add=(a,n)=>{const ws=XLSX.utils.aoa_to_sheet(a);ws['!cols']=[{wch:34},{wch:24},{wch:14},{wch:14},{wch:14},{wch:14},{wch:14},{wch:12},{wch:12},{wch:12}];XLSX.utils.book_append_sheet(wb,ws,n)};
+  add([['CARGAS POR NIVEL (kg/m²) · E.020'],['Tabiquería considerada como',tabCM()?'Carga muerta':'Carga viva'],[],['Nivel','Losa','Peso losa','Acabados','Tabiquería','Uso','CV','Pisos','Área (m²)','CM total','CV total'],
+    ...V.niv.map(r=>{const q=cargas(r);return [r.d,LOSA[r.losa][0],q.wl,q.ac,q.tb,USO[r.uso][0],q.cv,n0(r.n),n0(r.A),q.CM,q.CV]}),[],['Tabique (kg/m)',RES.niv.w],['Carga equivalente (kg/m²)',RES.niv.q]],'Niveles');
+  const v=RES.vig;if(v)add([['VIGA · nivel '+v.r.d],['B (m)',n0(V['v-B'])],['Ln (m)',n0(V['v-L'])],['b × h (cm)',n0(V['v-b'])+' × '+n0(V['v-h'])],[],['Carga','Operación','kg/m','Tipo'],...v.L1.map(x=>[x[0],x[1],x[2],x[3]==='D'?'CM':'CV']),[],['wD (kg/m)',v.wD],['wL (kg/m)',v.wL],['wu = 1.4D+1.7L (kg/m)',v.wu]],'Viga');
+  const c=RES.col;add([['COLUMNA'],['Área tributaria (m²)',c.At],['Columna (cm)',n0(V['c-b'])+' × '+n0(V['c-h'])],[],['Piso','Nivel','PD piso (t)','PL piso (t)','PD acum. (t)','PL acum. (t)','P servicio (t)','Pu (t)'],...c.filas.map(x=>[x.p.piso,x.p.nom,x.pd,x.pl,x.D,x.L,x.Ps,x.Pu])],'Columna');
+  const s=RES.sis;add([['PESO SÍSMICO · E.030'],['Vigas, columnas y placas (kg/m²)',n0(V['s-ex'])],[],['Piso','Nivel','Área (m²)','CM (t)','CV (t)','% CV','P (t)'],...s.filas.map(x=>[x.p.piso,x.p.nom,x.A,x.cm,x.cv,x.pct,x.P]),[],['Total P (t)','',s.AT,'','','',s.PT]],'Peso sismico');
+  const nm=('Metrado_'+($('nombre').value||'proyecto')).replace(/[^\wáéíóúñÁÉÍÓÚÑ -]/g,'').replace(/\s+/g,'_').slice(0,60)+'.xlsx';
+  try{XLSX.writeFile(wb,nm);estado('Excel descargado')}catch(e){estado('Este visor no permite descargas')}};
+$('b-imp').onclick=()=>{if(!prem())return;calc();const pane=$(tab);
+  $('print').innerHTML=`<h2>${esc(TABS.find(t=>t[0]===tab)[1])}</h2><p><b>${esc($('nombre').value)}</b></p>`+[...pane.querySelectorAll('.res,.calc,.chk,svg.sec,table')].map(el=>{const c=el.cloneNode(true);c.querySelectorAll('input,select').forEach(i=>i.replaceWith(document.createTextNode(i.tagName==='SELECT'?i.selectedOptions[0].text:i.value)));return c.outerHTML}).join('<br>');
+  try{window.print()}catch(e){estado('Este visor no permite imprimir')}};
+
+function ini(){campos().forEach(k=>{const e=$(k);if(e&&k!=='v-niv')e.value=V[k]??''});$('nombre').value=V.nombre||$('nombre').value;pintarNiv();calc()}
+ini();
+let t0='t-niv';try{t0=localStorage.getItem('metrado-tab')||'t-niv'}catch(e){}
+abrir(TABS.some(t=>t[0]===t0)?t0:'t-niv');acceso();
+}
+</script>
+</body>
+</html>
