@@ -165,8 +165,7 @@
     if (!st.user) return abrirRegistro(motivo || "Primero crea tu cuenta gratis; luego activas Premium.");
     if (st.premium) return abrirCuenta();
     let pend = null;
-    const { data } = await sb.from("solicitudes_pago").select("id,metodo,operacion,estado,creado").eq("estado", "pendiente").order("creado", { ascending: false }).limit(1);
-    if (data && data.length) pend = data[0];
+    pend = await pendiente("premium");
     const wa = t => `https://wa.me/${C.WHATSAPP}?text=${encodeURIComponent(t)}`;
     const txt = op => `Hola, soy ${st.perfil?.nombre || ""} (${st.user.email}). Pagué el plan Premium anual (${C.PRECIO_TEXTO}). N.° de operación: ${op}. Adjunto la captura.`;
     if (pend) {
@@ -194,6 +193,12 @@
       const a = document.createElement("a"); a.className = "cx-wa"; a.href = wa(txt(op)); a.target = "_blank"; a.rel = "noopener"; a.textContent = "Enviar captura por WhatsApp";
       box.appendChild(a);
     };
+  }
+
+  // Última solicitud pendiente de un producto ("premium" o "ia")
+  async function pendiente(prod) {
+    const { data } = await sb.from("solicitudes_pago").select("*").eq("estado", "pendiente").order("creado", { ascending: false }).limit(10);
+    return (data || []).find(r => (r.producto || "premium") === prod) || null;
   }
 
   // Devuelve true si el usuario puede usar la función; si no, abre la ventana adecuada

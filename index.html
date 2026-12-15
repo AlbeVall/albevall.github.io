@@ -182,7 +182,7 @@ nav .cta{display:flex;gap:8px;flex-wrap:wrap}
     <div class="k"><i></i>Ingeniería civil · Reglamento Nacional de Edificaciones</div>
     <h1>¡Te damos la bienvenida a <em>Cálculo vivo</em>!</h1>
     <p class="lead">Este es un espacio creado para transformar los conceptos complejos de la ingeniería en herramientas prácticas, dinámicas y fáciles de comprender.</p>
-    <p>Aquí encontrarás recursos diseñados para estudiantes y profesionales que buscan dominar el análisis técnico, resolver problemas reales y ver cómo <mark>los números cobran vida</mark> en cada proyecto.</p>
+    <p>Aquí encontrarás recursos diseñados para estudiantes y profesionales que buscan dominar el análisis técnico, resolver problemas reales y ver cómo <mark>las matemáticas cobran vida</mark> en cada proyecto.</p>
     <p>Explora nuestro contenido, pon a prueba tus conocimientos y lleva tu aprendizaje al siguiente nivel.</p>
     <div class="cta2"><a class="btn" href="#areas">Explorar las áreas →</a><a class="btn o" href="#buscar">¿Qué quieres calcular?</a></div>
   </div>
@@ -406,18 +406,31 @@ nav .cta{display:flex;gap:8px;flex-wrap:wrap}
 .pl button{margin-top:auto;min-height:50px;border-radius:4px;font:inherit;font-weight:800;font-size:16px;cursor:pointer;border:2px solid var(--ink);background:none;color:var(--ink)}
 .pl.pr button{background:var(--acc);border-color:var(--acc);color:#fff}
 .pl .pay{font-size:13px;color:var(--mute);margin:0}
+.addon{max-width:900px;margin-top:20px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;padding:22px;border-radius:10px;color:#fff;background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/22px 22px var(--bp)}
+@media(max-width:700px){.addon{grid-template-columns:minmax(0,1fr)}}
+.addon .ai-ic{width:58px;height:58px;border-radius:14px;background:rgba(255,255,255,.12);display:grid;place-items:center}.addon .ai-ic svg{width:34px;height:34px}
+.addon .kick{color:#ffb3a6}.addon h3{font-size:24px;margin:4px 0 6px}.addon h3 span{font-size:16px;color:#ffb3a6;margin-left:8px;white-space:nowrap}
+.addon p{margin:0 0 6px;color:rgba(255,255,255,.85);font-size:15px}.addon .priv{font-size:13px;color:rgba(255,255,255,.7)}
+.addon button{min-height:50px;padding:0 20px;border:0;border-radius:4px;background:var(--acc);color:#fff;font:inherit;font-weight:800;cursor:pointer}
 </style>
 <section class="met" id="planes"><div class="sec wrap">
   <h2>Planes</h2>
   <p class="sub">Crea tu cuenta gratis para empezar. Con Premium desbloqueas las herramientas de las cuatro áreas y llevas los resultados a tu modelo, a tu memoria de cálculo y a tu obra.</p>
   <div class="plans">
     <div class="pl"><h3>Cuenta gratis</h3><div class="pz">S/ 0 <small>para siempre</small></div>
-      <ul><li>Espectro E.030-2026 completo en pantalla</li><li>Gráfico X, Y y vertical con su tabla</li><li>Clasificación de suelos SUCS y AASHTO</li><li>Manual de uso de todas las herramientas</li><li class="no">Excel, copiar a ETABS y proyectos guardados</li><li class="no">Herramientas Premium de las 4 áreas</li></ul>
+      <ul><li>Espectro E.030-2026 completo en pantalla</li><li>Gráfico X, Y y vertical con su tabla</li><li>Clasificación de suelos SUCS y AASHTO</li><li>Manual de uso de todas las herramientas</li><li>Pregúntale a tu IA en cada herramienta</li><li class="no">Excel, copiar a ETABS y proyectos guardados</li><li class="no">Herramientas Premium de las 4 áreas</li></ul>
       <button type="button" data-plan="free">Crear cuenta gratis</button></div>
     <div class="pl pr"><h3>Premium anual</h3><div class="pz" id="precio">S/ 20 <small>al año</small></div>
       <ul><li>Todo lo de la cuenta gratis</li><li><span><b>Estructuras:</b> metrado de cargas, columnas, vigas, Excel y ETABS</span></li><li><span><b>Suelos:</b> capacidad portante, asentamientos y Proctor</span></li><li><span><b>Hidráulica:</b> canales, tuberías, IS.010 y drenaje pluvial</span></li><li><span><b>Gestión:</b> presupuesto con APU y valorizaciones</span></li><li>Guardar y abrir tus proyectos desde cualquier equipo</li><li>Todas las herramientas nuevas</li></ul>
       <button type="button" data-plan="prem">Hazte Premium</button>
       <p class="pay">Pago único anual por Yape o Plin. Se activa al verificar tu pago.</p></div>
+  </div>
+  <div class="addon">
+    <div class="ai-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l2.2 6.3L20 10l-5.8 1.9L12 18l-2.2-6.1L4 10l5.8-1.7z" fill="#ffb3a6"/><path d="M19 15l.9 2.4 2.1.6-2.1.7L19 21l-.9-2.3-2.1-.7 2.1-.6z" fill="#fff"/></svg></div>
+    <div><span class="kick" style="margin:0">Gratis en todas las herramientas</span><h3>Pregúntale a tu IA <span>S/ 0</span></h3>
+      <p>En cada herramienta, el botón «Pregúntale a tu IA» arma tu pregunta con los datos del cálculo y la abre en Claude, ChatGPT o Gemini, con tu propia cuenta. Te explica los resultados, de dónde sale cada fórmula y si cumple la norma.</p>
+      <p class="priv">🔒 Cálculo vivo no envía tus datos a ningún servidor: tú ves el texto completo y decides dónde preguntar.</p></div>
+    <a class="btn" href="#areas" style="white-space:nowrap">Ir a las herramientas</a>
   </div>
 </div></section>
 
@@ -437,7 +450,7 @@ nav .cta{display:flex;gap:8px;flex-wrap:wrap}
 <section class="sec wrap perfil" id="perfil">
   <div>
     <h2 style="margin-bottom:16px">Perfil</h2>
-    <p>Soy <b>Guilber Alberca Vallejos</b>. Trabajo en estructuras, geotecnia, hidráulica y gestión de obras, y me gusta convertir los procedimientos de las normas técnicas en herramientas simples, trazables y fáciles de verificar.</p>
+    <p>Soy <b>Guilber Alberca Vallejos</b>, ingeniero civil. Trabajo en estructuras, geotecnia, hidráulica y gestión de obras, y me gusta convertir los procedimientos de las normas técnicas en herramientas simples, trazables y fáciles de verificar.</p>
     <p class="warn">Las herramientas de este sitio son de apoyo. Los resultados deben verificarse con la norma oficial y el criterio del ingeniero responsable.</p>
   </div>
   <ul class="areas" id="espec"></ul>
@@ -504,7 +517,7 @@ document.getElementById('chips').addEventListener('click',e=>{const b=e.target.c
 document.getElementById('yr').textContent=new Date().getFullYear();
 const C=window.CONFIG||{},pz=document.getElementById('precio');
 if(C.PRECIO_TEXTO&&pz){const m=C.PRECIO_TEXTO.match(/^(S\/\s*[\d.,]+)\s*(.*)$/);if(m)pz.innerHTML='';if(m){pz.append(m[1]+' ');const sm=document.createElement('small');sm.textContent=m[2];pz.append(sm)}}
-document.querySelectorAll('[data-plan]').forEach(b=>b.addEventListener('click',()=>{if(!window.Cuenta)return;b.dataset.plan=='prem'?Cuenta.abrirPremium():(Cuenta.estado.user?Cuenta.abrirCuenta():Cuenta.abrirRegistro())}));
+document.querySelectorAll('[data-plan]').forEach(b=>b.addEventListener('click',()=>{if(!window.Cuenta)return;const k=b.dataset.plan;k=='prem'?Cuenta.abrirPremium():(Cuenta.estado.user?Cuenta.abrirCuenta():Cuenta.abrirRegistro())}));
 }
 </script>
 </body>
