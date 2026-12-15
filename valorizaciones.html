@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Valorizaciones de obra · Guilber Alberca Vallejos</title>
+<meta name="claude:search" content="Herramienta web para elaborar valorizaciones mensuales de obra pública en Perú. Se carga el presupuesto por partidas, la fórmula polinómica, los adelantos y el cronograma; la página calcula metrados acumulados, reajustes con coeficiente K, amortizaciones, deducciones, IGV y la curva S, y exporta a Excel o imprime. Estilo de plano técnico, como una hoja de cálculo de residente o supervisor de obra.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eceae6,#14130f);--panel:light-dark(#fff,#1f1d19);--ink:light-dark(#121212,#eeeae4);--mute:light-dark(#57524c,#a8a198);--line:light-dark(#d3cec6,#38332d);--soft:light-dark(#f5f3ef,#26231f);--acc:#e0412b;--y:light-dark(#1d4e89,#7fb0ea);--ok:#1d6f42}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0;font-weight:800}
+.wrap{max-width:1320px;margin:0 auto;padding:0 16px}
+.scroll{overflow-x:auto}
+button,input,select,textarea{font:inherit;color:var(--ink)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.mono,td.n,th.n{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav.top{background:#0d2d4f;color:#fff}
+nav.top .wrap{display:flex;align-items:center;justify-content:space-between;min-height:56px;gap:12px;flex-wrap:wrap}
+nav.top a{color:#fff;text-decoration:none;font-weight:700;display:inline-flex;align-items:center;min-height:44px}
+header.hd{background:linear-gradient(rgba(255,255,255,.09) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(255,255,255,.09) 1px,transparent 1px) 0 0/24px 24px #123a63;color:#fff;padding:28px 0 30px}
+header.hd .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+@media(max-width:760px){header.hd .wrap{grid-template-columns:minmax(0,1fr)}}
+header.hd h1{font-size:clamp(30px,5vw,48px)}
+header.hd p{margin:10px 0 0;color:rgba(255,255,255,.78);max-width:66ch}
+.fx{border:2px solid rgba(255,255,255,.75);padding:12px 16px;font:600 clamp(15px,2vw,19px)/1.35 "JetBrains Mono",monospace;background:rgba(13,45,79,.55)}
+.fx b{color:#ff8a78}.fx small{display:block;font-size:12px;color:rgba(255,255,255,.7);font-weight:500;margin-top:4px}
+</style>
+<nav class="top"><div class="wrap"><a href="index.html">← Guilber Alberca Vallejos · Ing. Civil</a><div data-cuenta style="display:flex;gap:8px;flex-wrap:wrap"></div></div></nav>
+<header class="hd"><div class="wrap">
+  <div><h1>Valorizaciones de obra</h1>
+  <p>Presupuesto por partidas, metrados del mes, reajuste con fórmula polinómica, adelantos, adicionales, deductivos y curva S. Todo se recalcula al instante.</p></div>
+  <div class="fx">V = Σ met × P.U. × (1+GG+U)<br>R = V(<b>K</b> − 1)<small>D.S. 011-79-VC · amortización proporcional</small></div>
+</div></header>
+
+<style>
+#gate{display:none;max-width:600px;margin:20px auto 0;padding:24px;text-align:center;background:var(--panel);border:3px solid var(--acc);border-radius:10px;position:relative;z-index:2}
+#gate h2{font-size:26px;margin-bottom:8px}#gate p{color:var(--mute);margin:0 0 16px}
+#gate button{min-height:50px;padding:0 22px;margin:4px;border-radius:4px;font-weight:800;font-size:16px;cursor:pointer;border:2px solid var(--ink);background:none}
+#gate button.r{background:var(--acc);border-color:var(--acc);color:#fff}
+.bloq #gate{display:block}.bloq #app{filter:blur(3px);pointer-events:none;user-select:none;max-height:640px;overflow:hidden}
+.tool{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:16px 0 10px}
+.tool .ob{flex:1 1 260px;font-weight:800;font-size:20px;line-height:1.2}
+.tool .ob small{display:block;font-size:13px;font-weight:500;color:var(--mute)}
+.btn{min-height:44px;padding:0 14px;border-radius:4px;border:1px solid var(--ink);background:var(--panel);font-weight:700;font-size:15px;cursor:pointer}
+.btn.p{background:var(--ink);color:var(--panel)}.btn.xl{background:#1d6f42;border-color:#1d6f42;color:#fff}.btn.r{background:var(--acc);border-color:var(--acc);color:#fff}
+#estado{font-size:14px;color:var(--acc);font-weight:600;min-width:120px}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:2px solid var(--ink);scrollbar-width:thin}
+.tabs button{flex:none;min-height:46px;padding:0 16px;border:0;background:none;font-weight:700;font-size:15px;cursor:pointer;border-radius:6px 6px 0 0;color:var(--mute)}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--panel)}
+.tabs button b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--line);color:var(--ink);font-size:12px;margin-right:6px}
+.tabs button[aria-selected=true] b{background:var(--acc);color:#fff}
+.pane{display:none;padding:20px 0 40px}.pane.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;margin-bottom:16px}
+.card h2{font-size:20px;margin-bottom:4px}
+.card .sub{color:var(--mute);font-size:14px;margin:0 0 12px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+label.f{display:block;font-size:13px;color:var(--mute)}
+label.f input,label.f select,label.f textarea{display:block;width:100%;margin-top:4px;min-height:44px;padding:8px 10px;font-size:16px;border:1px solid var(--line);border-radius:4px;background:var(--panel)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:12px;color:var(--mute);font-weight:600;background:var(--soft);position:sticky;top:0;z-index:1}
+th.n,td.n{text-align:right;white-space:nowrap}
+tr.tit td{font-weight:800;background:var(--soft)}
+tr.ad td:first-child{border-left:4px solid var(--y)}
+td input{width:100%;min-width:60px;min-height:36px;padding:4px 6px;font-size:16px;border:1px solid var(--line);border-radius:3px;background:var(--panel)}
+td input.n{text-align:right;font-family:"JetBrains Mono",monospace;font-size:15px}
+td input.desc{min-width:220px}
+td select{min-height:36px;font-size:14px;border:1px solid var(--line);border-radius:3px;background:var(--panel)}
+td .x{min-width:36px;min-height:36px;border:1px solid var(--line);border-radius:3px;background:none;cursor:pointer;font-size:16px}
+td.warn,input.warn{color:var(--acc);font-weight:700;border-color:var(--acc)}
+.tb{max-height:560px;overflow:auto;border:1px solid var(--line);border-radius:6px}
+.tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:14px}
+.tot div{background:var(--panel);padding:10px 12px}
+.tot b{display:block;font:700 19px/1.2 "JetBrains Mono",monospace}
+.tot span{font-size:12px;color:var(--mute)}
+.tot .a b{color:var(--acc)}.tot .y b{color:var(--y)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.ok{color:var(--ok);font-weight:700}.bad{color:var(--acc);font-weight:700}
+textarea#pega{min-height:120px;font-family:"JetBrains Mono",monospace;font-size:13px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+@media(max-width:700px){.chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.chips button{flex:none}}
+.chips button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:var(--panel);font-weight:700;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.vg{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:16px;align-items:start}
+@media(max-width:1000px){.vg{grid-template-columns:minmax(0,1fr)}}
+.res td{padding:7px 8px}.res td.n{font-size:14px}
+.res tr.s td{font-weight:800;border-top:2px solid var(--ink)}
+.res tr.t td{font-weight:800;font-size:16px;background:var(--ink);color:var(--panel)}
+.res tr.m td{color:var(--mute)}
+.kdet{font-size:13px}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden;min-width:80px}
+.bar i{display:block;height:100%;background:var(--y)}
+svg#curva{width:100%;height:320px;display:block}
+.lg{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin-top:6px}.lg i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
+#print{display:none}
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  body{background:#fff;color:#000;font-size:10px}
+  body>*:not(#print){display:none!important}
+  #print{display:block}
+  #print table{font-size:9px}#print th{background:#eee;position:static}
+  #print h1{font-size:16px}#print .fir{display:flex;justify-content:space-around;margin-top:50px}
+  #print .fir div{border-top:1px solid #000;width:30%;text-align:center;padding-top:4px}
+}
+</style>
+<div class="wrap">
+  <div id="gate" role="region" aria-label="Acceso Premium"><h2 id="g-t">Herramienta Premium</h2><p id="g-p">Las valorizaciones de obra son parte del plan Premium anual.</p><div id="g-b"></div></div>
+</div>
+
+<div id="app" class="wrap">
+  <div class="tool">
+    <div class="ob"><span id="o-nom">Obra</span><small id="o-sub"></small></div>
+    <span id="estado" aria-live="polite"></span>
+    <button class="btn" id="b-mis" type="button">Mis obras</button>
+    <button class="btn" id="b-nueva" type="button">Nueva obra</button>
+    <button class="btn p" id="b-guardar" type="button">Guardar</button>
+    <button class="btn xl" id="b-xls" type="button">Excel</button>
+    <button class="btn" id="b-imp" type="button">Imprimir</button>
+  </div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+
+  <!-- 1 OBRA -->
+  <section class="pane" id="t-obra" role="tabpanel">
+    <div class="card"><h2>Datos de la obra</h2><p class="sub">Aparecen en el encabezado del Excel y de la hoja impresa.</p>
+      <div class="g" id="f-obra"></div></div>
+    <div class="card"><h2>Porcentajes del presupuesto</h2><p class="sub">Se aplican sobre el costo directo de cada valorización.</p>
+      <div class="g" id="f-pct"></div></div>
+  </section>
+
+  <!-- 2 PRESUPUESTO -->
+  <section class="pane" id="t-pres" role="tabpanel">
+    <div class="card"><h2>Importar presupuesto</h2>
+      <p class="sub">Copia desde Excel o S10 las columnas <b>Ítem · Descripción · Und · Metrado · P.U.</b> y pégalas aquí. Las filas sin unidad se toman como títulos.</p>
+      <textarea id="pega" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:4px;background:var(--panel)" placeholder="01	OBRAS PROVISIONALES&#10;01.01	Cartel de obra 3.60 x 2.40 m	und	1.00	1250.00"></textarea>
+      <div class="row"><button class="btn p" id="b-imp-r" type="button">Reemplazar presupuesto</button><button class="btn" id="b-imp-a" type="button">Agregar al final</button>
+      <label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">Subir Excel (.xlsx)<input type="file" id="f-xls" accept=".xlsx,.xls,.csv" hidden></label></div>
+    </div>
+    <div class="card"><h2>Partidas</h2><p class="sub">Tipo <b>Adicional</b> para partidas de adicionales de obra. En <b>Deducido</b> escribe el metrado que se reduce por deductivo.</p>
+      <div class="tb"><table><thead><tr><th>Ítem</th><th>Descripción</th><th>Und</th><th class="n">Metrado</th><th class="n">P.U. (S/)</th><th class="n">Parcial (S/)</th><th>Tipo</th><th class="n">Deducido</th><th></th></tr></thead><tbody id="tb-pres"></tbody></table></div>
+      <div class="row"><button class="btn" id="b-addp" type="button">+ Partida</button><button class="btn" id="b-addt" type="button">+ Título</button></div>
+      <div class="tot" id="tot-pres"></div>
+    </div>
+  </section>
+
+  <!-- 3 FORMULA Y ADELANTOS -->
+  <section class="pane" id="t-form" role="tabpanel">
+    <div class="card"><h2>Fórmula polinómica</h2><p class="sub">Monomios con su código de índice unificado (INEI), coeficiente de incidencia e índice base (Io, al mes del presupuesto). Un monomio compuesto se ingresa en filas separadas con su coeficiente parcial.</p>
+      <div class="scroll"><table><thead><tr><th>Código</th><th>Descripción</th><th class="n">Coeficiente</th><th class="n">Índice base Io</th><th></th></tr></thead><tbody id="tb-form"></tbody></table></div>
+      <div class="row"><button class="btn" id="b-addm" type="button">+ Monomio</button><span id="sumcoef" style="align-self:center"></span></div>
+    </div>
+    <div class="card"><h2>Adelanto directo</h2><p class="sub">Monto sin IGV. Ka es el coeficiente de reajuste a la fecha de entrega del adelanto.</p>
+      <div class="g" id="f-ad"></div></div>
+    <div class="card"><h2>Adelantos para materiales</h2><p class="sub">Deducción por cada adelanto: D = A × (Imr − Ima) / Imo, con A = monto amortizado en la valorización.</p>
+      <div class="scroll"><table><thead><tr><th>Material</th><th class="n">Monto (S/)</th><th>Código índice</th><th class="n">Ima (fecha adelanto)</th><th class="n">Imo (base)</th><th></th></tr></thead><tbody id="tb-mat"></tbody></table></div>
+      <div class="row"><button class="btn" id="b-addmat" type="button">+ Adelanto de materiales</button></div>
+    </div>
+  </section>
+
+  <!-- 4 CRONOGRAMA -->
+  <section class="pane" id="t-cron" role="tabpanel">
+    <div class="card"><h2>Calendario de avance programado</h2><p class="sub">Porcentaje del monto contractual programado para cada mes. Cada mes es una valorización.</p>
+      <div class="scroll"><table><thead><tr><th>Valorización</th><th>Periodo</th><th class="n">% programado</th><th class="n">% acumulado</th><th style="width:30%">Avance programado</th></tr></thead><tbody id="tb-cron"></tbody></table></div>
+      <div class="row"><button class="btn" id="b-addmes" type="button">+ Mes</button><button class="btn" id="b-delmes" type="button">Quitar último mes</button><span id="sumprog" style="align-self:center"></span></div>
+    </div>
+  </section>
+
+  <!-- 5 VALORIZACION -->
+  <section class="pane" id="t-val" role="tabpanel">
+    <div class="chips" id="chips"></div>
+    <div class="vg">
+      <div>
+        <div class="card"><h2 id="v-tit">Valorización</h2><p class="sub">Índices del mes para calcular K. Escribe el metrado ejecutado <b>en el mes</b> en la columna Actual.</p>
+          <div class="g" id="f-ind"></div><p class="note" id="k-det"></p></div>
+        <div class="card" style="padding:12px"><div class="tb"><table><thead><tr><th>Ítem</th><th>Descripción</th><th>Und</th><th class="n">Vigente</th><th class="n">P.U.</th><th class="n">Anterior</th><th class="n">Actual</th><th class="n">Acumulado</th><th class="n">%</th><th class="n">Saldo</th><th class="n">Valor. actual (S/)</th></tr></thead><tbody id="tb-val"></tbody></table></div></div>
+      </div>
+      <div class="card" style="position:sticky;top:12px"><h2>Resumen de la valorización</h2><p class="sub" id="v-av"></p><table class="res"><tbody id="tb-res"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- 6 RESUMEN -->
+  <section class="pane" id="t-resu" role="tabpanel">
+    <div class="tot" id="kp" style="margin:0 0 16px"></div>
+    <div class="card"><h2>Curva S · avance acumulado</h2><svg id="curva" role="img" aria-label="Curva S de avance programado y real acumulado"></svg>
+      <div class="lg"><span><i style="background:var(--mute)"></i>Programado</span><span><i style="background:var(--acc)"></i>Real valorizado</span></div></div>
+    <div class="card"><h2>Valorizaciones</h2><div class="scroll"><table><thead><tr><th>N.°</th><th>Periodo</th><th class="n">Valorizado (S/)</th><th class="n">K</th><th class="n">Reintegro</th><th class="n">Amortiz.</th><th class="n">Deducc.</th><th class="n">Adicionales</th><th class="n">Subtotal</th><th class="n">IGV</th><th class="n">Total</th><th class="n">% prog. acum</th><th class="n">% real acum</th></tr></thead><tbody id="tb-resu"></tbody></table></div></div>
+  </section>
+</div>
+<div id="print"></div>
+<div style="height:24px"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="cuenta.js"></script>
+<script src="valor-calc.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id), V=window.Valor, num=V.num;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const m2=x=>(+x||0).toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const m3=x=>(+x||0).toLocaleString('es-PE',{minimumFractionDigits:3,maximumFractionDigits:3});
+const uid=()=>'p'+Math.random().toString(36).slice(2,9);
+const KEY='valor-borrador';
+
+// ---------- obra de ejemplo ----------
+function ejemplo(){
+  const P=[['01','OBRAS PROVISIONALES',''],['01.01','Cartel de obra 3.60 x 2.40 m','und',1,1250],['01.02','Almacén y caseta de guardianía','glb',1,4800],
+  ['02','MOVIMIENTO DE TIERRAS',''],['02.01','Excavación de zanjas en terreno normal','m3',420,38.5],['02.02','Relleno compactado con material propio','m3',300,29.8],['02.03','Eliminación de material excedente D=5 km','m3',150,24.6],
+  ['03','CONCRETO ARMADO',''],['03.01','Concreto f\'c=210 kg/cm² en zapatas','m3',48,452.3],['03.02','Concreto f\'c=210 kg/cm² en columnas','m3',22.5,498.9],['03.03','Acero de refuerzo fy=4200 kg/cm²','kg',6800,6.15],['03.04','Encofrado y desencofrado de columnas','m2',180,62.4]];
+  const partidas=P.map(r=>({id:uid(),item:r[0],desc:r[1],und:r[2],met:r[2]?r[3]:null,pu:r[2]?r[4]:0,tipo:'P'}));
+  partidas.push({id:uid(),item:'A1',desc:'ADICIONAL N.° 01',und:'',met:null,pu:0,tipo:'A'},{id:uid(),item:'A1.01',desc:'Muro de contención de concreto ciclópeo',und:'m3',met:35,pu:285,tipo:'A'});
+  const id=i=>partidas.find(p=>p.item===i).id;
+  partidas.find(p=>p.item==='02.03').ded=30;
+  return {nombre:'Mejoramiento de la I.E. N.° 10345 (ejemplo)',entidad:'Municipalidad Distrital (ejemplo)',contratista:'Constructora Ejemplo S.A.C.',supervisor:'',residente:'',ubicacion:'Cajamarca',contrato:'Contrato N.° 015-2026',inicio:'2026-09-01',plazo:120,gg:10,ut:5,igv:18,ejemplo:true,
+  partidas,formula:[{cod:'47',desc:'Mano de obra',coef:.42,io:812.44},{cod:'21',desc:'Cemento Portland tipo I',coef:.18,io:602.1},{cod:'03',desc:'Acero de construcción liso',coef:.15,io:530.8},{cod:'39',desc:'Índice general de precios al consumidor',coef:.25,io:478.2}],
+  adelantos:{ad:{monto:0,ka:1},mat:[]},
+  meses:[{periodo:'2026-09',prog:20,met:{[id('01.01')]:1,[id('01.02')]:1,[id('02.01')]:300,[id('02.03')]:60},ind:{47:818.5,21:606.3,'03':534.9,39:480.1}},
+         {periodo:'2026-10',prog:30,met:{[id('02.01')]:120,[id('02.02')]:180,[id('02.03')]:40,[id('03.01')]:30,[id('03.03')]:2500},ind:{47:824.1,21:611.8,'03':540.2,39:482.6}},
+         {periodo:'2026-11',prog:30,met:{},ind:{}},{periodo:'2026-12',prog:20,met:{},ind:{}}]};
+}
+const vacia=()=>({nombre:'Nueva obra',entidad:'',contratista:'',supervisor:'',residente:'',ubicacion:'',contrato:'',inicio:'',plazo:'',gg:10,ut:5,igv:18,partidas:[],formula:[],adelantos:{ad:{monto:0,ka:1},mat:[]},meses:[{periodo:'',prog:0,met:{},ind:{}}]});
+
+let O, obraId=null, sel=0, R;
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.O){O=s.O;obraId=s.id||null}}catch(e){}
+if(!O)O=ejemplo();
+O.adelantos=O.adelantos||{ad:{monto:0,ka:1},mat:[]};O.adelantos.mat=O.adelantos.mat||[];O.meses=O.meses&&O.meses.length?O.meses:[{periodo:'',prog:0,met:{},ind:{}}];
+
+let tSave=null;
+const guardarLocal=()=>{clearTimeout(tSave);tSave=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify({O,id:obraId}))}catch(e){}},300)};
+const estado=t=>{$('estado').textContent=t;if(t)setTimeout(()=>{if($('estado').textContent===t)$('estado').textContent=''},3000)};
+
+// ---------- pestañas ----------
+const TABS=[['t-obra','Obra'],['t-pres','Presupuesto'],['t-form','Fórmula y adelantos'],['t-cron','Cronograma'],['t-val','Valorizaciones'],['t-resu','Resumen']];
+$('tabs').innerHTML=TABS.map((t,i)=>`<button type="button" role="tab" id="tab-${t[0]}" aria-controls="${t[0]}"><b>${i+1}</b>${t[1]}</button>`).join('');
+function abrir(id){TABS.forEach(t=>{$(t[0]).classList.toggle('on',t[0]===id);$('tab-'+t[0]).setAttribute('aria-selected',t[0]===id)});try{localStorage.setItem('valor-tab',id)}catch(e){}pintar(id)}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b)abrir(b.getAttribute('aria-controls'))});
+
+// ---------- 1 obra ----------
+const CAMPOS=[['nombre','Nombre de la obra'],['entidad','Entidad'],['contratista','Contratista'],['contrato','Contrato N.°'],['supervisor','Supervisor / inspector'],['residente','Residente de obra'],['ubicacion','Ubicación'],['inicio','Fecha de inicio','date'],['plazo','Plazo (días calendario)','number']];
+const PCT=[['gg','Gastos generales (%)'],['ut','Utilidad (%)'],['igv','IGV (%)']];
+const campo=(k,l,t='text')=>`<label class="f">${l}<input data-k="${k}" type="${t}" ${t==='number'?'step="any" inputmode="decimal"':''} value="${esc(O[k]??'')}"></label>`;
+function pintarObra(){$('f-obra').innerHTML=CAMPOS.map(c=>campo(...c)).join('');$('f-pct').innerHTML=PCT.map(c=>campo(c[0],c[1],'number')).join('')}
+document.querySelector('#t-obra').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;O[k]=e.target.type==='number'?num(e.target.value):e.target.value;cambio()});
+
+// ---------- 2 presupuesto ----------
+function filaPres(p,i){
+  const t=!V.esPartida(p)&&!p.und;
+  return `<tr class="${t?'tit':''}${p.tipo==='A'?' ad':''}" data-i="${i}">
+  <td><input data-f="item" value="${esc(p.item)}" style="min-width:70px"></td>
+  <td><input class="desc" data-f="desc" value="${esc(p.desc)}"></td>
+  <td><input data-f="und" value="${esc(p.und)}" style="min-width:50px;width:60px"></td>
+  <td><input class="n" data-f="met" type="number" step="any" inputmode="decimal" value="${p.met??''}"></td>
+  <td><input class="n" data-f="pu" type="number" step="any" inputmode="decimal" value="${p.und?p.pu:''}"></td>
+  <td class="n" data-par>${V.esPartida(p)?m2(num(p.met)*num(p.pu)):''}</td>
+  <td><select data-f="tipo"><option value="P"${p.tipo!=='A'?' selected':''}>Contrato</option><option value="A"${p.tipo==='A'?' selected':''}>Adicional</option></select></td>
+  <td><input class="n" data-f="ded" type="number" step="any" inputmode="decimal" value="${p.ded||''}" ${p.tipo==='A'?'disabled':''}></td>
+  <td><button class="x" data-del aria-label="Eliminar fila" type="button">×</button></td></tr>`}
+function pintarPres(){$('tb-pres').innerHTML=O.partidas.map(filaPres).join('')||'<tr><td colspan="9" class="note">Aún no hay partidas. Pega tu presupuesto arriba o usa «+ Partida».</td></tr>';totPres()}
+function totPres(){const p=V.calcular({...O,meses:[]}).pres;
+  $('tot-pres').innerHTML=[['Costo directo',p.cd],['Gastos generales',p.gg],['Utilidad',p.ut],['Monto contractual sin IGV',p.C,'a'],['IGV',p.igv],['Total contractual',p.total],['Deductivos',-p.deductivo],['Adicionales',p.adicional,'y'],['Presupuesto vigente',p.vigente+p.adicional]].map(x=>`<div class="${x[2]||''}"><b>${m2(x[1])}</b><span>${x[0]}</span></div>`).join('')}
+$('tb-pres').addEventListener('input',e=>{const tr=e.target.closest('tr[data-i]'),f=e.target.dataset.f;if(!tr||!f)return;const p=O.partidas[+tr.dataset.i];
+  p[f]=['met','pu','ded'].includes(f)?(e.target.value===''?(f==='met'?null:0):num(e.target.value)):e.target.value;
+  const c=tr.querySelector('[data-par]');if(c)c.textContent=V.esPartida(p)?m2(num(p.met)*num(p.pu)):'';totPres();cambio()});
+$('tb-pres').addEventListener('change',e=>{if(e.target.dataset.f==='tipo'||e.target.dataset.f==='und')pintarPres()});
+$('tb-pres').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const i=+b.closest('tr').dataset.i;const p=O.partidas[i];
+  if(b.dataset.c!=='1'&&V.esPartida(p)){b.dataset.c='1';b.textContent='?';b.title='Pulsa otra vez para eliminar';return}
+  O.partidas.splice(i,1);O.meses.forEach(m=>{if(m.met)delete m.met[p.id]});pintarPres();cambio()});
+$('b-addp').onclick=()=>{O.partidas.push({id:uid(),item:'',desc:'',und:'und',met:0,pu:0,tipo:'P'});pintarPres();cambio()};
+$('b-addt').onclick=()=>{O.partidas.push({id:uid(),item:'',desc:'NUEVO TÍTULO',und:'',met:null,pu:0,tipo:'P'});pintarPres();cambio()};
+function importar(filas,reemplazar){if(!filas.length){estado('No se reconocieron filas');return}
+  const n=filas.map(f=>({id:uid(),...f,tipo:'P'}));
+  if(reemplazar){O.partidas=n;O.meses.forEach(m=>m.met={})}else O.partidas.push(...n);
+  O.ejemplo=false;pintarPres();cambio();estado(filas.length+' filas importadas')}
+$('b-imp-r').onclick=()=>importar(V.parsearPresupuesto($('pega').value),true);
+$('b-imp-a').onclick=()=>importar(V.parsearPresupuesto($('pega').value),false);
+const loadXLSX=()=>window.XLSX?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
+$('f-xls').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;estado('Leyendo archivo…');
+  try{await loadXLSX();const wb=XLSX.read(await f.arrayBuffer());const ws=wb.Sheets[wb.SheetNames[0]];
+    const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''});
+    const txt=rows.filter(r=>r.some(c=>c!=='')).map(r=>{const c=r.map(x=>String(x).trim());const i=c.findIndex(x=>x!=='');return c.slice(i,i+5).join('\t')}).join('\n');
+    $('pega').value=txt;estado('Archivo leído: revisa y pulsa Reemplazar o Agregar')}catch(err){estado('No se pudo leer el archivo')}
+  e.target.value=''});
+
+// ---------- 3 fórmula y adelantos ----------
+function pintarForm(){
+  $('tb-form').innerHTML=O.formula.map((m,i)=>`<tr data-i="${i}"><td><input data-f="cod" value="${esc(m.cod)}" style="width:80px"></td><td><input class="desc" data-f="desc" value="${esc(m.desc)}"></td><td><input class="n" data-f="coef" type="number" step="any" inputmode="decimal" value="${m.coef}"></td><td><input class="n" data-f="io" type="number" step="any" inputmode="decimal" value="${m.io}"></td><td><button class="x" data-del type="button" aria-label="Quitar monomio">×</button></td></tr>`).join('');
+  sumCoef();
+  const ad=O.adelantos.ad;
+  $('f-ad').innerHTML=`<label class="f">Monto del adelanto directo sin IGV (S/)<input data-ad="monto" type="number" step="any" inputmode="decimal" value="${ad.monto||''}"></label><label class="f">Ka: coeficiente K a la fecha del adelanto<input data-ad="ka" type="number" step="0.001" inputmode="decimal" value="${ad.ka||''}"></label><p class="note" id="ad-pct"></p>`;
+  adPct();
+  $('tb-mat').innerHTML=O.adelantos.mat.map((m,i)=>`<tr data-i="${i}"><td><input class="desc" data-f="desc" value="${esc(m.desc)}"></td><td><input class="n" data-f="monto" type="number" step="any" value="${m.monto}"></td><td><input data-f="cod" value="${esc(m.cod)}" style="width:80px"></td><td><input class="n" data-f="ima" type="number" step="any" value="${m.ima}"></td><td><input class="n" data-f="imo" type="number" step="any" value="${m.imo}"></td><td><button class="x" data-del type="button" aria-label="Quitar adelanto">×</button></td></tr>`).join('')||'<tr><td colspan="6" class="note">Sin adelantos para materiales.</td></tr>';
+}
+function sumCoef(){const s=V.r3(O.formula.reduce((a,m)=>a+num(m.coef),0));$('sumcoef').innerHTML=O.formula.length?`Suma de coeficientes: <span class="${Math.abs(s-1)<1e-6?'ok':'bad'}">${m3(s)}</span>${Math.abs(s-1)<1e-6?'':' (debe ser 1.000)'}`:''}
+function adPct(){const C=V.calcular({...O,meses:[]}).pres.C,a=num(O.adelantos.ad.monto);const e=$('ad-pct');if(e)e.textContent=a&&C?`Equivale al ${(a/C*100).toFixed(2)} % del monto contractual sin IGV.`:''}
+$('tb-form').addEventListener('input',e=>{const tr=e.target.closest('tr[data-i]'),f=e.target.dataset.f;if(!tr)return;const m=O.formula[+tr.dataset.i];m[f]=['coef','io'].includes(f)?num(e.target.value):e.target.value;sumCoef();cambio()});
+$('tb-form').addEventListener('click',e=>{if(!e.target.closest('[data-del]'))return;O.formula.splice(+e.target.closest('tr').dataset.i,1);pintarForm();cambio()});
+$('b-addm').onclick=()=>{O.formula.push({cod:'',desc:'',coef:0,io:0});pintarForm();cambio()};
+$('f-ad').addEventListener('input',e=>{const k=e.target.dataset.ad;if(!k)return;O.adelantos.ad[k]=num(e.target.value);adPct();cambio()});
+$('tb-mat').addEventListener('input',e=>{const tr=e.target.closest('tr[data-i]'),f=e.target.dataset.f;if(!tr)return;const m=O.adelantos.mat[+tr.dataset.i];m[f]=['monto','ima','imo'].includes(f)?num(e.target.value):e.target.value;cambio()});
+$('tb-mat').addEventListener('click',e=>{if(!e.target.closest('[data-del]'))return;O.adelantos.mat.splice(+e.target.closest('tr').dataset.i,1);pintarForm();cambio()});
+$('b-addmat').onclick=()=>{O.adelantos.mat.push({desc:'',monto:0,cod:'',ima:0,imo:0});pintarForm();cambio()};
+
+// ---------- 4 cronograma ----------
+function pintarCron(){let ac=0;
+  $('tb-cron').innerHTML=O.meses.map((m,i)=>{ac+=num(m.prog);return `<tr data-i="${i}"><td>Val. ${String(i+1).padStart(2,'0')}</td><td><input data-f="periodo" type="month" value="${esc(m.periodo)}" style="width:170px"></td><td><input class="n" data-f="prog" type="number" step="any" inputmode="decimal" value="${m.prog||''}" style="width:110px"></td><td class="n">${ac.toFixed(2)} %</td><td><div class="bar"><i style="width:${Math.min(ac,100)}%"></i></div></td></tr>`}).join('');
+  const s=O.meses.reduce((a,m)=>a+num(m.prog),0);$('sumprog').innerHTML=`Total programado: <span class="${Math.abs(s-100)<.01?'ok':'bad'}">${s.toFixed(2)} %</span>`}
+$('tb-cron').addEventListener('input',e=>{const tr=e.target.closest('tr[data-i]'),f=e.target.dataset.f;if(!tr)return;const m=O.meses[+tr.dataset.i];m[f]=f==='prog'?num(e.target.value):e.target.value;cambio()});
+$('tb-cron').addEventListener('change',()=>pintarCron());
+$('b-addmes').onclick=()=>{const u=O.meses[O.meses.length-1];let per='';if(u&&u.periodo){const[y,mm]=u.periodo.split('-').map(Number);const d=new Date(y,mm,1);per=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}O.meses.push({periodo:per,prog:0,met:{},ind:{}});pintarCron();cambio()};
+$('b-delmes').onclick=e=>{if(O.meses.length<=1)return;const b=e.currentTarget;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='¿Quitar? Se borran sus metrados';setTimeout(()=>{b.dataset.c='';b.textContent='Quitar último mes'},3000);return}b.dataset.c='';b.textContent='Quitar último mes';O.meses.pop();if(sel>=O.meses.length)sel=O.meses.length-1;pintarCron();cambio()};
+
+// ---------- 5 valorización ----------
+const per=m=>{if(!m||!m.periodo)return'';const[y,mm]=m.periodo.split('-').map(Number);return new Date(y,mm-1,1).toLocaleDateString('es-PE',{month:'long',year:'numeric'})};
+function codigos(){const s=[];O.formula.forEach(m=>{if(m.cod&&!s.includes(m.cod))s.push(m.cod)});O.adelantos.mat.forEach(m=>{if(m.cod&&!s.includes(m.cod))s.push(m.cod)});return s}
+function pintarVal(){
+  if(sel>=O.meses.length)sel=O.meses.length-1;
+  $('chips').innerHTML=O.meses.map((m,i)=>`<button type="button" data-n="${i}" aria-pressed="${i===sel}">Val. ${String(i+1).padStart(2,'0')}${m.periodo?' · '+esc(per(m)):''}</button>`).join('');
+  const mes=O.meses[sel];mes.ind=mes.ind||{};mes.met=mes.met||{};
+  $('v-tit').textContent=`Valorización N.° ${String(sel+1).padStart(2,'0')}${mes.periodo?' · '+per(mes):''}`;
+  const cods=codigos();
+  $('f-ind').innerHTML=cods.length?cods.map(c=>{const d=(O.formula.find(m=>m.cod===c)||O.adelantos.mat.find(m=>m.cod===c)||{}).desc||'';return `<label class="f">Índice ${esc(c)}${d?' · '+esc(d):''}<input data-ind="${esc(c)}" type="number" step="any" inputmode="decimal" value="${mes.ind[c]??''}"></label>`}).join(''):'<p class="note">Sin fórmula polinómica: se valoriza sin reajuste (K = 1). Agrégala en la pestaña 3.</p>';
+  const r=R.vals[sel],byId=Object.fromEntries(r.filas.map(f=>[f.id,f]));
+  let html='',adTit=false;
+  O.partidas.forEach(p=>{
+    if(p.tipo==='A'&&!adTit){adTit=true;if(V.esPartida(p))html+='<tr class="tit"><td colspan="11">ADICIONALES DE OBRA</td></tr>'}
+    if(!V.esPartida(p)){html+=`<tr class="tit${p.tipo==='A'?' ad':''}"><td>${esc(p.item)}</td><td colspan="10">${esc(p.desc)}</td></tr>`;return}
+    const f=byId[p.id];
+    html+=`<tr data-id="${p.id}" class="${p.tipo==='A'?'ad':''}"><td>${esc(p.item)}</td><td>${esc(p.desc)}</td><td>${esc(p.und)}</td><td class="n">${m2(f.vig)}</td><td class="n">${m2(p.pu)}</td><td class="n">${m2(f.ant)}</td>
+    <td><input class="n${f.exceso?' warn':''}" data-met type="number" step="any" inputmode="decimal" value="${mes.met[p.id]??''}" style="width:100px"></td>
+    <td class="n" data-c="ac">${m2(f.ac)}</td><td class="n" data-c="pct">${(f.pct*100).toFixed(1)}</td><td class="n${f.exceso?' warn':''}" data-c="sal">${m2(f.saldo)}</td><td class="n" data-c="v">${m2(f.vAct)}</td></tr>`});
+  $('tb-val').innerHTML=html||'<tr><td colspan="11" class="note">Primero carga el presupuesto en la pestaña 2.</td></tr>';
+  pintarRes();
+}
+function pintarRes(){
+  const r=R.vals[sel],gg=num(O.gg),ut=num(O.ut),ig=num(O.igv);
+  const fila=(l,v,c='')=>`<tr class="${c}"><td>${l}</td><td class="n">${m2(v)}</td></tr>`;
+  let h=fila('Costo directo',r.cd)+fila(`Gastos generales ${gg} %`,r.gg,'m')+fila(`Utilidad ${ut} %`,r.ut,'m')+fila('Valorización (V)',r.V,'s')
+   +fila(`Reintegro V(K−1), K = ${r.K===null?'—':m3(r.K)}`,r.R)
+   +fila('(−) Amortización adelanto directo',-r.amAD)+fila('(−) Amortización adelanto materiales',-r.amMat)
+   +fila('(−) Deducción reintegro adel. directo',-r.dAD)+fila('(−) Deducción reintegro adel. materiales',-r.dMat)
+   +fila('Neto contrato principal',r.neto,'s');
+  if(r.Va||R.pres.adicional)h+=fila('Adicionales: valorización',r.Va)+fila('Adicionales: reintegro',r.Ra)+fila('Neto adicionales',r.netoA,'s');
+  h+=fila('Subtotal',r.sub,'s')+fila(`IGV ${ig} %`,r.igv)+fila('TOTAL A PAGAR (S/)',r.total,'t');
+  $('tb-res').innerHTML=h;
+  const k=r.K===null?(O.formula.length?'Faltan índices del mes: K no calculado (se usa K = 1).':'Sin fórmula polinómica (K = 1).'):'K = '+r.kDet.map(d=>`${m3(d.coef)}×(${d.ir}/${d.io})`).join(' + ')+' = '+m3(r.K);
+  $('k-det').textContent=k;
+  const at=r.avance.prog?r.avance.real/r.avance.prog*100:0;
+  $('v-av').innerHTML=`Avance del mes: <b>${r.avance.mes.toFixed(2)} %</b> · Acumulado real <b>${r.avance.real.toFixed(2)} %</b> vs programado <b>${r.avance.prog.toFixed(2)} %</b>${r.avance.prog?` (<span class="${at>=100?'ok':'bad'}">${at.toFixed(0)} % de lo programado</span>)`:''}${r.excesos?`<br><span class="bad">${r.excesos} partida(s) superan el metrado vigente: revisa o registra un adicional.</span>`:''}`;
+}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;sel=+b.dataset.n;pintarVal()});
+$('f-ind').addEventListener('input',e=>{const c=e.target.dataset.ind;if(c===undefined)return;const v=e.target.value;if(v==='')delete O.meses[sel].ind[c];else O.meses[sel].ind[c]=num(v);recalc();pintarRes();guardarLocal()});
+$('tb-val').addEventListener('input',e=>{if(!e.target.hasAttribute('data-met'))return;const tr=e.target.closest('tr[data-id]'),id=tr.dataset.id,v=e.target.value;
+  if(v==='')delete O.meses[sel].met[id];else O.meses[sel].met[id]=num(v);recalc();
+  const f=R.vals[sel].filas.find(x=>x.id===id);tr.querySelector('[data-c=ac]').textContent=m2(f.ac);tr.querySelector('[data-c=pct]').textContent=(f.pct*100).toFixed(1);
+  const s=tr.querySelector('[data-c=sal]');s.textContent=m2(f.saldo);s.classList.toggle('warn',f.exceso);e.target.classList.toggle('warn',f.exceso);tr.querySelector('[data-c=v]').textContent=m2(f.vAct);
+  pintarRes();guardarLocal()});
+
+// ---------- 6 resumen ----------
+function pintarResu(){
+  const p=R.pres,vs=R.vals,u=vs[vs.length-1]||{};
+  const conV=vs.filter(v=>v.V||v.Va);const ult=conV[conV.length-1]||{avance:{real:0,prog:0},acum:{V:0,R:0}};
+  $('kp').innerHTML=[['Monto contractual sin IGV',m2(p.C)],['Valorizado acumulado',m2(ult.acum.V),'a'],['Avance real',ult.avance.real.toFixed(2)+' %','a'],['Avance programado',(ult.avance.prog||0).toFixed(2)+' %'],['Reintegros acumulados',m2(ult.acum.R)],['Saldo adelanto directo',m2(R.saldoAD)],['Adicionales valorizados',m2(ult.acum.Va||0),'y']].map(x=>`<div class="${x[2]||''}"><b>${x[1]}</b><span>${x[0]}</span></div>`).join('');
+  $('tb-resu').innerHTML=vs.map(v=>`<tr><td>${String(v.n).padStart(2,'0')}</td><td>${esc(per(O.meses[v.n-1]))}</td><td class="n">${m2(v.V)}</td><td class="n">${v.K===null?'—':m3(v.K)}</td><td class="n">${m2(v.R)}</td><td class="n">${m2(v.amAD+v.amMat)}</td><td class="n">${m2(v.dAD+v.dMat)}</td><td class="n">${m2(v.netoA)}</td><td class="n">${m2(v.sub)}</td><td class="n">${m2(v.igv)}</td><td class="n"><b>${m2(v.total)}</b></td><td class="n">${v.avance.prog.toFixed(2)}</td><td class="n ${v.avance.real+1e-9<v.avance.prog&&(v.V||v.Va)?'warn':''}">${(v.V||v.Va)?v.avance.real.toFixed(2):'—'}</td></tr>`).join('');
+  dibujar();
+}
+function dibujar(){
+  const svg=$('curva');if(!svg.clientWidth)return;const w=svg.clientWidth,h=320,L=48,Rr=16,T=16,B=40,n=O.meses.length;
+  const X=i=>L+i/Math.max(n,1)*(w-L-Rr),Y=v=>T+(1-Math.min(v,110)/110)*(h-T-B);
+  let g='';for(let v=0;v<=100;v+=20)g+=`<line x1="${L}" x2="${w-Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}%</text>`;
+  for(let i=0;i<=n;i++)g+=`<text x="${X(i)}" y="${h-B+18}" text-anchor="middle">${i}</text>`;
+  const pp=[`${X(0)},${Y(0)}`],pr=[`${X(0)},${Y(0)}`];let last=-1;
+  R.vals.forEach((v,i)=>{pp.push(`${X(i+1)},${Y(v.avance.prog)}`);if(v.V||v.Va)last=i});
+  R.vals.forEach((v,i)=>{if(i<=last)pr.push(`${X(i+1)},${Y(v.avance.real)}`)});
+  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  svg.innerHTML=`<g font-size="12" fill="var(--mute)" font-family="inherit">${g}<text x="${(L+w-Rr)/2}" y="${h-4}" text-anchor="middle">Mes de ejecución</text></g>
+  <line x1="${L}" x2="${w-Rr}" y1="${h-B}" y2="${h-B}" stroke="var(--ink)"/><polyline points="${pp.join(' ')}" fill="none" stroke="var(--mute)" stroke-width="2.5" stroke-dasharray="6 4"/>
+  <polyline points="${pr.join(' ')}" fill="none" stroke="var(--acc)" stroke-width="3"/>${pr.slice(1).map(q=>`<circle cx="${q.split(',')[0]}" cy="${q.split(',')[1]}" r="4" fill="var(--acc)"/>`).join('')}`;
+}
+const ro=new ResizeObserver(()=>{if($('t-resu').classList.contains('on'))dibujar()});ro.observe($('curva'));
+
+// ---------- general ----------
+function recalc(){R=V.calcular(O)}
+function cabecera(){$('o-nom').textContent=O.nombre||'Obra sin nombre';$('o-sub').textContent=[O.entidad,O.contrato,O.ejemplo?'Datos de ejemplo: reemplázalos con tu obra':''].filter(Boolean).join(' · ')}
+function cambio(){recalc();cabecera();guardarLocal()}
+function pintar(id){recalc();cabecera();({'t-obra':pintarObra,'t-pres':pintarPres,'t-form':pintarForm,'t-cron':pintarCron,'t-val':pintarVal,'t-resu':pintarResu})[id]()}
+
+// ---------- cuenta: Premium, guardar, mis obras ----------
+const C=window.Cuenta;
+function pintarGate(s){const ok=!C||!C.listo||s.premium;document.body.classList.toggle('bloq',!ok);if(ok)return;
+  if(!s.user){$('g-t').textContent='Herramienta Premium';$('g-p').textContent='Inicia sesión con tu cuenta Premium o crea tu cuenta gratis y luego activa Premium.';$('g-b').innerHTML='<button class="r" type="button" data-g="reg">Crear cuenta</button><button type="button" data-g="log">Iniciar sesión</button>'}
+  else{$('g-t').textContent='Activa Premium para usar Valorizaciones';$('g-p').textContent=`Con ${(window.CONFIG||{}).PRECIO_TEXTO||'Premium'} tienes esta herramienta, Excel, impresión y obras guardadas.`;$('g-b').innerHTML='<button class="r" type="button" data-g="prem">Hazte Premium</button>'}}
+$('g-b').addEventListener('click',e=>{const g=e.target.dataset.g;if(!g||!C)return;g==='reg'?C.abrirRegistro():g==='log'?C.abrirLogin():C.abrirPremium()});
+if(C)C.alCambiar(pintarGate);
+const prem=()=>!C||!C.listo?true:C.requiere('premium','esta función');
+
+$('b-nueva').onclick=e=>{const b=e.currentTarget;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='¿Empezar en blanco?';setTimeout(()=>{b.dataset.c='';b.textContent='Nueva obra'},3000);return}
+  b.dataset.c='';b.textContent='Nueva obra';O=vacia();obraId=null;sel=0;guardarLocal();abrir('t-obra');estado('Obra nueva')};
+
+$('b-guardar').onclick=async()=>{if(!prem())return;if(!C||!C.listo){estado('Guardado en este navegador');return}
+  const fila={nombre:(O.nombre||'Obra').slice(0,120),datos:O,actualizado:new Date().toISOString()};
+  const q=obraId?C.sb.from('obras').update(fila).eq('id',obraId).select('id'):C.sb.from('obras').insert(fila).select('id');
+  const {data,error}=await q;if(error){estado('No se pudo guardar: '+error.message);return}
+  obraId=data&&data[0]?data[0].id:obraId;guardarLocal();estado('Obra guardada en tu cuenta')};
+
+$('b-mis').onclick=async()=>{if(!prem()||!C||!C.listo)return;const box=C.modal('<h3>Mis obras</h3><p>Cargando…</p>');
+  const {data,error}=await C.sb.from('obras').select('id,nombre,actualizado,datos').order('actualizado',{ascending:false});const p=box.querySelector('p');
+  if(error){p.textContent='No se pudo cargar: '+error.message;return}
+  if(!data.length){p.textContent='Aún no tienes obras guardadas. Usa «Guardar».';return}
+  p.textContent=data.length+' obra(s)';const ul=document.createElement('ul');ul.className='cx-list';
+  data.forEach(r=>{const li=document.createElement('li'),sp=document.createElement('span'),sm=document.createElement('small');sp.textContent=r.nombre;sm.textContent='Actualizada: '+C.fecha(r.actualizado);sp.appendChild(sm);
+    const a=document.createElement('button');a.className='o';a.textContent='Abrir';a.onclick=()=>{O=r.datos;O.adelantos=O.adelantos||{ad:{monto:0,ka:1},mat:[]};obraId=r.id;sel=0;guardarLocal();C.cerrar();abrir('t-val');estado('Obra abierta')};
+    const d=document.createElement('button');d.textContent='Borrar';d.onclick=async()=>{if(d.dataset.c!=='1'){d.dataset.c='1';d.textContent='¿Seguro?';return}const {error}=await C.sb.from('obras').delete().eq('id',r.id);if(!error){li.remove();if(obraId===r.id){obraId=null;guardarLocal()}}};
+    li.append(sp,a,d);ul.appendChild(li)});box.appendChild(ul)};
+
+// ---------- Excel ----------
+$('b-xls').onclick=async()=>{if(!prem())return;estado('Generando Excel…');try{await loadXLSX()}catch(e){estado('No se pudo cargar el generador de Excel');return}
+  recalc();const wb=XLSX.utils.book_new(),r2=V.r2;
+  const add=(a,n,w)=>{const ws=XLSX.utils.aoa_to_sheet(a);ws['!cols']=w.map(x=>({wch:x}));XLSX.utils.book_append_sheet(wb,ws,n.slice(0,31))};
+  const cab=[['Obra',O.nombre],['Entidad',O.entidad],['Contratista',O.contratista],['Contrato',O.contrato],['Supervisor',O.supervisor],['Residente',O.residente],['Ubicación',O.ubicacion],['Inicio',O.inicio],['Plazo (días)',O.plazo]];
+  const p=R.pres;
+  add([['VALORIZACIONES DE OBRA'],[],...cab,[],['Costo directo',p.cd],[`Gastos generales ${O.gg}%`,p.gg],[`Utilidad ${O.ut}%`,p.ut],['Monto contractual sin IGV',p.C],[`IGV ${O.igv}%`,p.igv],['Total contractual',p.total],['Deductivos',-p.deductivo],['Adicionales',p.adicional],['Adelanto directo',num(O.adelantos.ad.monto)],['Ka',num(O.adelantos.ad.ka)]],'Obra',[28,60]);
+  add([['Ítem','Descripción','Und','Metrado','P.U.','Parcial','Tipo','Deducido','Vigente']].concat(O.partidas.map(q=>V.esPartida(q)?[q.item,q.desc,q.und,num(q.met),num(q.pu),r2(num(q.met)*num(q.pu)),q.tipo==='A'?'Adicional':'Contrato',num(q.ded),V.metVigente(O,q)]:[q.item,q.desc])),'Presupuesto',[10,50,6,12,12,14,10,10,12]);
+  add([['Código','Descripción','Coeficiente','Io']].concat(O.formula.map(m=>[m.cod,m.desc,num(m.coef),num(m.io)])),'Formula',[10,40,12,12]);
+  R.vals.forEach(v=>{const mes=O.meses[v.n-1];const byId=Object.fromEntries(v.filas.map(f=>[f.id,f]));
+    const rows=[[`VALORIZACIÓN N.° ${String(v.n).padStart(2,'0')}`,per(mes)],['Obra',O.nombre],['Contratista',O.contratista],[],['Ítem','Descripción','Und','Vigente','P.U.','Met. anterior','Met. actual','Met. acumulado','%','Saldo','Val. anterior','Val. actual','Val. acumulada','Val. saldo']];
+    O.partidas.forEach(q=>{if(!V.esPartida(q)){rows.push([q.item,q.desc]);return}const f=byId[q.id];rows.push([q.item,q.desc,q.und,f.vig,num(q.pu),f.ant,f.act,f.ac,+(f.pct*100).toFixed(2),f.saldo,f.vAnt,f.vAct,f.vAc,f.vSaldo])});
+    rows.push([],['RESUMEN'],['Costo directo','',v.cd],[`Gastos generales ${O.gg}%`,'',v.gg],[`Utilidad ${O.ut}%`,'',v.ut],['Valorización (V)','',v.V],['K','',v.K??1],['Reintegro V(K-1)','',v.R],['Amortización adelanto directo','',-v.amAD],['Amortización adelanto materiales','',-v.amMat],['Deducción reintegro adelanto directo','',-v.dAD],['Deducción reintegro adelanto materiales','',-v.dMat],['Neto contrato principal','',v.neto],['Adicionales (V + reintegro)','',v.netoA],['Subtotal','',v.sub],[`IGV ${O.igv}%`,'',v.igv],['TOTAL A PAGAR','',v.total],[],['Avance real acumulado %','',+v.avance.real.toFixed(2)],['Avance programado acumulado %','',+v.avance.prog.toFixed(2)]);
+    add(rows,'Val '+String(v.n).padStart(2,'0'),[10,46,6,11,11,11,11,11,7,11,13,13,13,13])});
+  add([['N.°','Periodo','Valorizado','K','Reintegro','Amortizaciones','Deducciones','Adicionales','Subtotal','IGV','Total','% prog. acum','% real acum']].concat(R.vals.map(v=>[v.n,per(O.meses[v.n-1]),v.V,v.K??1,v.R,r2(v.amAD+v.amMat),r2(v.dAD+v.dMat),v.netoA,v.sub,v.igv,v.total,+v.avance.prog.toFixed(2),+v.avance.real.toFixed(2)])),'Resumen',[6,18,14,8,12,14,12,12,14,12,14,12,12]);
+  const nm=('Valorizaciones_'+(O.nombre||'obra')).replace(/[^\wáéíóúñÁÉÍÓÚÑ -]/g,'').replace(/\s+/g,'_').slice(0,60)+'.xlsx';
+  try{XLSX.writeFile(wb,nm);estado('Excel descargado')}catch(e){estado('Este visor no permite descargas; ábrelo desde tu página web')}};
+
+// ---------- Imprimir ----------
+$('b-imp').onclick=()=>{if(!prem())return;recalc();const v=R.vals[sel],mes=O.meses[sel],byId=Object.fromEntries(v.filas.map(f=>[f.id,f]));
+  const fila=(l,x)=>`<tr><td>${l}</td><td style="text-align:right">${m2(x)}</td></tr>`;
+  let t='';O.partidas.forEach(q=>{if(!V.esPartida(q)){t+=`<tr><td><b>${esc(q.item)}</b></td><td colspan="13"><b>${esc(q.desc)}</b></td></tr>`;return}const f=byId[q.id];
+    t+=`<tr><td>${esc(q.item)}</td><td>${esc(q.desc)}</td><td>${esc(q.und)}</td>${[f.vig,q.pu,f.ant,f.act,f.ac].map(x=>`<td style="text-align:right">${m2(x)}</td>`).join('')}<td style="text-align:right">${(f.pct*100).toFixed(1)}</td>${[f.saldo,f.vAnt,f.vAct,f.vAc,f.vSaldo].map(x=>`<td style="text-align:right">${m2(x)}</td>`).join('')}</tr>`});
+  $('print').innerHTML=`<h1>VALORIZACIÓN N.° ${String(v.n).padStart(2,'0')} · ${esc(per(mes))}</h1>
+  <p><b>Obra:</b> ${esc(O.nombre)} &nbsp; <b>Entidad:</b> ${esc(O.entidad)} &nbsp; <b>Contratista:</b> ${esc(O.contratista)} &nbsp; <b>Contrato:</b> ${esc(O.contrato)} &nbsp; <b>Ubicación:</b> ${esc(O.ubicacion)}</p>
+  <table border="1" cellspacing="0" cellpadding="2" style="width:100%;border-collapse:collapse"><thead><tr><th>Ítem</th><th>Descripción</th><th>Und</th><th>Vigente</th><th>P.U.</th><th>Met. ant.</th><th>Met. act.</th><th>Met. acum.</th><th>%</th><th>Saldo</th><th>Val. ant.</th><th>Val. act.</th><th>Val. acum.</th><th>Val. saldo</th></tr></thead><tbody>${t}</tbody></table>
+  <table style="width:45%;margin-top:10px;margin-left:auto">${fila('Costo directo',v.cd)+fila(`Gastos generales ${O.gg}%`,v.gg)+fila(`Utilidad ${O.ut}%`,v.ut)+fila('<b>Valorización (V)</b>',v.V)+fila(`Reintegro V(K−1), K=${v.K===null?'—':m3(v.K)}`,v.R)+fila('(−) Amortización adelantos',-(v.amAD+v.amMat))+fila('(−) Deducción de reintegros',-(v.dAD+v.dMat))+fila('Adicionales',v.netoA)+fila('<b>Subtotal</b>',v.sub)+fila(`IGV ${O.igv}%`,v.igv)+fila('<b>TOTAL A PAGAR (S/)</b>',v.total)}</table>
+  <p>Avance real acumulado: ${v.avance.real.toFixed(2)} % · Programado acumulado: ${v.avance.prog.toFixed(2)} %</p>
+  <div class="fir"><div>Residente de obra<br>${esc(O.residente)}</div><div>Supervisor / Inspector<br>${esc(O.supervisor)}</div><div>Contratista<br>${esc(O.contratista)}</div></div>`;
+  try{window.print()}catch(e){estado('Este visor no permite imprimir; ábrelo desde tu página web')}};
+
+recalc();
+let ini='t-val';try{ini=localStorage.getItem('valor-tab')||'t-val'}catch(e){}
+abrir(TABS.some(t=>t[0]===ini)?ini:'t-val');
+}
+</script>
+</body>
+</html>

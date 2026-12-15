@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Guilber Alberca Vallejos · Ingeniería Civil</title>
-<meta name="claude:search" content="Sitio personal de un ingeniero civil con herramientas de cálculo estructural en línea. La portada es un plano azul con la elevación animada de un edificio aporticado que oscila ante un sismo y un acelerograma en movimiento, y enlaza a una calculadora del espectro de diseño E.030-2026 con exportación a Excel. Estilo de lámina técnica o blueprint, como un portafolio profesional de ingeniería estructural.">
+<meta name="claude:search" content="Sitio personal de un ingeniero civil con herramientas de cálculo estructural en línea. La portada es un plano azul con la elevación animada de un edificio aporticado que oscila ante un sismo y un acelerograma en movimiento, y enlaza a una calculadora del espectro de diseño E.030-2026 y a una herramienta de valorizaciones de obra, con exportación a Excel. Estilo de lámina técnica o blueprint, como un portafolio profesional de ingeniería estructural.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -168,6 +168,13 @@ a.tool:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(0,0,0,.12);b
       <span class="go">Abrir calculadora →</span>
     </a>
     <div class="side">
+      <a class="tool" href="valorizaciones.html">
+        <svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="5" width="34" height="38" rx="2" fill="none" stroke="var(--ink)" stroke-width="3"/><path d="M14 33l7-8 6 5 8-11" fill="none" stroke="var(--acc)" stroke-width="3"/><path d="M14 13h20" stroke="var(--ink)" stroke-width="3"/></svg>
+        <span class="tag">Premium</span>
+        <h3>Valorizaciones de obra</h3>
+        <p>Metrados del mes, reajuste con fórmula polinómica, adelantos, adicionales, deductivos y curva S. Exporta a Excel e imprime para firmar.</p>
+        <span class="go">Abrir herramienta →</span>
+      </a>
       <div class="tool">
         <svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="18" width="36" height="12" fill="none" stroke="var(--ink)" stroke-width="3"/><path d="M6 36h36M12 18v18M36 18v18" stroke="var(--acc)" stroke-width="3"/></svg>
         <span class="tag dev">En desarrollo</span>
@@ -231,10 +238,10 @@ a.tool:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(0,0,0,.12);b
   <p class="sub">Crea tu cuenta gratis para usar la calculadora. Con Premium llevas los resultados directo a tu modelo y a tu memoria de cálculo.</p>
   <div class="plans">
     <div class="pl"><h3>Cuenta gratis</h3><div class="pz">S/ 0 <small>para siempre</small></div>
-      <ul><li>Calculadora del espectro E.030-2026</li><li>Gráfico X, Y y vertical</li><li>Parámetros Z, U, S, TP, TL y R</li><li>Tabla completa T vs Sa/g en pantalla</li><li class="no">Excel y copiar a ETABS</li><li class="no">Proyectos guardados</li></ul>
+      <ul><li>Calculadora del espectro E.030-2026</li><li>Gráfico X, Y y vertical</li><li>Parámetros Z, U, S, TP, TL y R</li><li>Tabla completa T vs Sa/g en pantalla</li><li class="no">Excel y copiar a ETABS</li><li class="no">Proyectos guardados</li><li class="no">Valorizaciones de obra</li></ul>
       <button type="button" data-plan="free">Crear cuenta gratis</button></div>
     <div class="pl pr"><h3>Premium anual</h3><div class="pz" id="precio">S/ 20 <small>al año</small></div>
-      <ul><li>Todo lo de la cuenta gratis</li><li>Exportar a Excel (.xlsx, 4 hojas)</li><li>Copiar espectros X, Y y vertical para ETABS</li><li>Guardar y abrir tus proyectos</li><li>Herramientas nuevas: predimensionamiento y metrado</li></ul>
+      <ul><li>Todo lo de la cuenta gratis</li><li>Exportar a Excel (.xlsx, 4 hojas)</li><li>Copiar espectros X, Y y vertical para ETABS</li><li>Valorizaciones de obra con reajustes y adelantos</li><li>Guardar y abrir tus proyectos y obras</li><li>Herramientas nuevas: predimensionamiento y metrado</li></ul>
       <button type="button" data-plan="prem">Hazte Premium</button>
       <p class="pay">Pago único anual por Yape o Plin. Se activa al verificar tu pago.</p></div>
   </div>
