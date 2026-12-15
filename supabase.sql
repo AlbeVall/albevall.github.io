@@ -122,6 +122,13 @@ drop policy if exists sol_ver on public.solicitudes_pago;
 create policy sol_ver on public.solicitudes_pago for select
   using (user_id = auth.uid() or public.es_admin());
 
+-- Permisos de las tablas (por si el proyecto no los da automáticamente)
+grant usage on schema public to anon, authenticated;
+grant select                 on public.perfiles         to authenticated;
+grant select, insert, delete on public.proyectos        to authenticated;
+grant select, insert         on public.solicitudes_pago to authenticated;
+grant usage, select on all sequences in schema public   to authenticated;
+
 -- Permisos de las funciones
 revoke all on function public.activar_premium(uuid,int,bigint) from public, anon;
 revoke all on function public.quitar_premium(uuid)            from public, anon;

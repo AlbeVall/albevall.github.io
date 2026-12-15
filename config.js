@@ -3,8 +3,8 @@
 // =====================================================================
 window.CONFIG = {
   // Supabase › Project Settings › API  (copie "Project URL" y la clave "anon public")
-  SUPABASE_URL: "",
-  SUPABASE_KEY: "",
+  SUPABASE_URL: "https://dkxdjmvrilxttykfttpg.supabase.co",
+  SUPABASE_KEY: "sb_publishable_ee71Nc39DpGbBrnBR4fIwg_5lbNCwRi",
 
   // Plan Premium anual
   PRECIO_TEXTO: "S/ 20 al año",   // texto que ven los usuarios
