@@ -153,7 +153,7 @@
       <div class="cx-row"><span>Plan</span><b>${st.premium ? '<span class="cx-badge">PREMIUM</span>' : '<span class="cx-badge free">GRATIS</span>'}</b></div>
       ${st.premium ? `<div class="cx-row"><span>Vigente hasta</span><b>${fecha(p.premium_hasta)}</b></div>` : ""}
       ${!st.premium && p.plan === "premium" ? `<p>Tu Premium venció el ${fecha(p.premium_hasta)}. Renuévalo para seguir usando las funciones Premium.</p>` : ""}
-      ${st.admin ? `<a class="cx-sec" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="admin.html">Panel de administrador</a>` : ""}
+      ${st.admin ? `<a class="cx-sec" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="admin.html">Panel de administrador</a><a class="cx-sec" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="editor.html">Editor de contenido y diseño</a>` : ""}
       ${st.premium ? "" : `<button class="cx-main" data-v="prem">Hazte Premium · ${esc(C.PRECIO_TEXTO)}</button>`}
       <button class="cx-sec" data-v="out">Cerrar sesión</button>`);
     const pb = box.querySelector('[data-v="prem"]'); if (pb) pb.onclick = () => abrirPremium();

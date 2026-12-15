@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Editor de contenido · Cálculo vivo</title>
+<meta name="claude:search" content="Editor de contenido del administrador de Cálculo vivo: cambia colores, tipografía, nombre, logo, textos de la portada, orden de secciones y aviso destacado con vista previa; y escribe, publica, edita o borra notas con imágenes, videos y fórmulas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eceae6,#14130f);--panel:light-dark(#fff,#1f1d19);--ink:light-dark(#121212,#eeeae4);--mute:light-dark(#57524c,#a8a198);--line:light-dark(#d3cec6,#38332d);--acc:#e0412b;--ok:#1d6f42}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.05;margin:0;font-weight:800}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.scroll{overflow-x:auto}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<style>
+:root{--soft:light-dark(#f5f3ef,#26231f);--bp:#123a63}
+nav{background:#0d2d4f;color:#fff}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;min-height:56px;gap:12px;flex-wrap:wrap}
+nav a{color:#fff;text-decoration:none;font-weight:700;display:inline-flex;align-items:center;min-height:44px}
+header{background:linear-gradient(rgba(255,255,255,.09) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(255,255,255,.09) 1px,transparent 1px) 0 0/24px 24px #123a63;color:#fff;padding:24px 0 0}
+header h1{font-size:clamp(26px,4vw,38px)}
+header p{margin:6px 0 16px;color:rgba(255,255,255,.78)}
+.tabs{display:flex;gap:4px}
+.tabs button{min-height:48px;padding:0 20px;border:0;border-radius:8px 8px 0 0;background:rgba(255,255,255,.12);color:#fff;font:inherit;font-weight:800;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+main{padding:20px 16px 90px}
+#aviso{padding:14px 16px;border-radius:8px;background:var(--panel);border:1px solid var(--line);margin-bottom:16px}
+#aviso:empty{display:none}
+.pane[hidden]{display:none}
+.lay{display:grid;grid-template-columns:minmax(320px,440px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:980px){.lay{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+.card h2{font-size:19px;margin:0 0 4px}.card .s{font-size:13px;color:var(--mute);margin:0 0 12px}
+label.f{display:block;font-size:14px;font-weight:600;margin:10px 0 0}
+label.f input:not([type=checkbox]):not([type=color]),label.f select,label.f textarea,.inp{display:block;width:100%;margin-top:4px;min-height:44px;padding:8px 12px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+label.f textarea{min-height:70px;resize:vertical}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.col{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
+.col input{width:44px;height:36px;border:0;padding:0;background:none;cursor:pointer}
+.pre{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pre button{display:flex;align-items:center;gap:6px;min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:99px;background:var(--panel);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.pre i{width:14px;height:14px;border-radius:50%;display:inline-block}
+.chk{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;margin-top:10px}.chk input{width:20px;height:20px;margin:0}
+.secs{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.secs li{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--soft)}
+.secs li span{flex:1;font-weight:600}.secs li.off span{color:var(--mute);text-decoration:line-through}
+.secs button{width:36px;height:36px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);cursor:pointer;font-size:14px}
+.secs input{width:20px;height:20px}
+.b{min-height:44px;padding:0 16px;border-radius:6px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.b.p{background:var(--acc);border-color:var(--acc);color:#fff}.b.ok{background:var(--ok);border-color:var(--ok);color:#fff}.b.no{border-color:var(--acc);color:var(--acc)}
+.b:disabled{opacity:.55;cursor:wait}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--panel);border-top:2px solid var(--ink);box-shadow:0 -6px 20px rgba(0,0,0,.12)}
+.bar .wrap{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-height:66px}
+.bar .st{margin-right:auto;font-weight:700;font-size:14px}.bar .st.mod{color:var(--acc)}
+.prev{position:sticky;top:12px}
+.prev .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-weight:700}
+.prev .hd div{display:flex;gap:4px}
+.prev .hd button{min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+.prev .hd button.on{background:var(--ink);color:var(--panel)}
+.marco{border:2px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--panel);height:calc(100vh - 180px);min-height:480px;display:flex;justify-content:center}
+.marco iframe{width:100%;height:100%;border:0;background:#fff}
+.marco.cel iframe{width:390px;max-width:100%;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.up{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.up img{height:40px;max-width:120px;object-fit:contain;border:1px solid var(--line);border-radius:6px;padding:3px;background:#fff}
+.hint{font-size:12px;color:var(--mute);margin:4px 0 0}
+/* Publicaciones */
+.pl{display:grid;gap:6px;max-height:60vh;overflow:auto}
+.pl button{display:grid;gap:2px;text-align:left;padding:10px 12px;border:1px solid var(--line);border-left:5px solid var(--c,var(--line));border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}
+.pl button.on{outline:2px solid var(--ink)}
+.pl b{font-size:15px}.pl small{font-size:12px;color:var(--mute)}
+.est{font-size:11px;font-weight:800;padding:1px 8px;border-radius:99px;background:var(--line);margin-left:6px}.est.pub{background:var(--ok);color:#fff}
+.tb{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px;padding:6px;border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0;background:var(--soft)}
+.tb button{min-height:36px;min-width:36px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+#p-cont{display:block;width:100%;min-height:360px;padding:12px;font:15px/1.55 "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:0 0 8px 8px;background:var(--panel);color:var(--ink);resize:vertical}
+.vista{border:1px solid var(--line);border-radius:10px;padding:18px 22px;background:var(--panel);min-height:300px;font-size:17px;line-height:1.65}
+.vista h1{font-size:30px;margin:0 0 6px}.vista h2{font-size:24px;margin:22px 0 8px}.vista h3{font-size:20px;margin:18px 0 6px}
+.vista img{max-width:100%;border-radius:8px}.vista figure{margin:14px 0}.vista figcaption{font-size:13px;color:var(--mute);text-align:center}
+.vista blockquote{margin:0 0 14px;padding:8px 14px;border-left:4px solid var(--acc);background:var(--soft)}
+.vista pre{background:#0d2d4f;color:#e8f1ff;padding:12px;border-radius:8px;overflow:auto}
+.vista code{font-family:"JetBrains Mono",monospace;font-size:14px}
+.vista .video{position:relative;aspect-ratio:16/9}.vista .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:8px}
+.ayuda{font-size:13px;color:var(--mute);margin-top:8px}.ayuda code{font-family:"JetBrains Mono",monospace;background:var(--soft);padding:0 4px;border-radius:3px}
+</style>
+<nav><div class="wrap"><a href="admin.html">← Panel de administrador</a><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><a href="index.html" target="_blank" rel="noopener">Ver el sitio ↗</a><div data-cuenta style="display:flex;gap:8px"></div></div></div></nav>
+<header><div class="wrap"><h1>Editor de contenido</h1><p>Cambia el diseño del sitio y publica notas. Lo que guardes se ve al instante para todos tus visitantes.</p>
+  <div class="tabs" role="tablist"><button type="button" role="tab" id="tb-dis" aria-selected="true" aria-controls="p-dis">Diseño</button><button type="button" role="tab" id="tb-pub" aria-selected="false" aria-controls="p-pub">Publicaciones</button></div></div></header>
+
+<main class="wrap">
+<div id="aviso">Cargando…</div>
+
+<!-- ===================== DISEÑO ===================== -->
+<section class="pane" id="p-dis" role="tabpanel" hidden>
+ <div class="lay">
+  <div>
+   <div class="card"><h2>Identidad</h2>
+    <label class="f">Nombre del sitio<input id="d-nombre" maxlength="40" placeholder="Cálculo vivo"></label>
+    <label class="f">Logo (opcional)</label>
+    <div class="up"><img id="d-logo-img" alt="" hidden><button class="b" type="button" id="d-logo-sub">Subir imagen</button><button class="b no" type="button" id="d-logo-del" hidden>Quitar logo</button><input type="file" id="d-logo-file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></div>
+    <p class="hint">PNG, JPG o WebP de hasta 2 MB. Se ve mejor horizontal y con fondo transparente.</p>
+   </div>
+   <div class="card"><h2>Colores</h2><p class="s">Toca un cuadro para elegir el color. Puedes partir de una combinación:</p>
+    <div class="cols">
+     <label class="col"><input type="color" data-c="acc">Principal</label><label class="col"><input type="color" data-c="bp">Encabezados</label>
+     <label class="col"><input type="color" data-c="c1">Estructuras</label><label class="col"><input type="color" data-c="c2">Suelos</label>
+     <label class="col"><input type="color" data-c="c3">Hidráulica</label><label class="col"><input type="color" data-c="c4">Gestión</label>
+    </div>
+    <div class="pre" id="d-pre"></div>
+   </div>
+   <div class="card"><h2>Tipografía</h2><label class="f">Letra de textos y títulos<select id="d-fuente"></select></label></div>
+   <div class="card"><h2>Textos de la portada</h2><p class="s">Escribe <b>**así**</b> para resaltar una frase. Deja un campo vacío para usar el texto original.</p><div id="d-textos"></div></div>
+   <div class="card"><h2>Secciones de la portada</h2><p class="s">Ordénalas con las flechas y desmarca las que quieras ocultar. La bienvenida siempre va primero.</p><ul class="secs" id="d-secs"></ul></div>
+   <div class="card"><h2>Aviso destacado</h2><p class="s">Franja de color que aparece arriba en todas las páginas.</p>
+    <label class="chk"><input type="checkbox" id="d-av-on"> Mostrar el aviso</label>
+    <label class="f">Texto<input id="d-av-tx" maxlength="200" placeholder="Nueva herramienta: Metrado de cargas"></label>
+    <div class="cols"><label class="f">Enlace (opcional)<input id="d-av-url" placeholder="metrado.html o https://…"></label><label class="f">Texto del botón<input id="d-av-bt" maxlength="40" placeholder="Ver más"></label></div>
+    <label class="col" style="margin-top:10px;max-width:220px"><input type="color" id="d-av-col">Color del aviso</label>
+   </div>
+  </div>
+  <div class="prev">
+   <div class="hd"><span>Vista previa (sin guardar)</span><div><button type="button" class="on" data-v="pc">Computadora</button><button type="button" data-v="cel">Celular</button></div></div>
+   <div class="marco" id="marco"><iframe id="ifr" title="Vista previa del sitio" src="index.html?previa=1"></iframe></div>
+  </div>
+ </div>
+</section>
+
+<!-- ===================== PUBLICACIONES ===================== -->
+<section class="pane" id="p-pub" role="tabpanel" hidden>
+ <div class="lay">
+  <div>
+   <div class="card"><h2 style="display:flex;justify-content:space-between;align-items:center;gap:8px">Notas <button class="b p" type="button" id="p-nueva">+ Nueva nota</button></h2>
+    <input class="inp" type="search" id="p-bus" placeholder="Buscar…" aria-label="Buscar nota" style="margin:8px 0 10px">
+    <div class="pl" id="p-lista"><p class="hint">Cargando…</p></div></div>
+  </div>
+  <div id="p-form" hidden>
+   <div class="card">
+    <h2 id="p-tit-form">Nueva nota</h2>
+    <label class="f">Título<input id="p-tit" maxlength="160"></label>
+    <div class="cols"><label class="f">Área<select id="p-area"></select></label><label class="f">Estado<select id="p-est"><option value="borrador">Borrador (solo tú la ves)</option><option value="publicada">Publicada</option></select></label></div>
+    <label class="f">Resumen (aparece en la tarjeta)<textarea id="p-res" maxlength="400" style="min-height:60px"></textarea></label>
+    <label class="f">Imagen de portada (opcional)</label>
+    <div class="up"><img id="p-img-v" alt="" hidden><button class="b" type="button" id="p-img-sub">Subir imagen</button><button class="b no" type="button" id="p-img-del" hidden>Quitar</button><input type="file" id="p-img-file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></div>
+    <label class="chk"><input type="checkbox" id="p-prem"> Solo para usuarios Premium (los demás ven el título y el resumen)</label>
+    <label class="f" for="p-cont" style="margin-top:14px">Contenido</label>
+    <div class="tb" id="p-tb">
+     <button type="button" data-m="h2" title="Título">T</button><button type="button" data-m="b" title="Negrita"><b>B</b></button><button type="button" data-m="i" title="Cursiva"><i>I</i></button>
+     <button type="button" data-m="ul" title="Lista">• Lista</button><button type="button" data-m="ol" title="Lista numerada">1. Lista</button><button type="button" data-m="q" title="Cita">❝</button>
+     <button type="button" data-m="a" title="Enlace">Enlace</button><button type="button" data-m="img" title="Imagen">Imagen</button><button type="button" data-m="yt" title="Video de YouTube">Video</button>
+     <button type="button" data-m="f" title="Fórmula">Fórmula</button><button type="button" data-m="hr" title="Separador">―</button>
+     <input type="file" id="p-cimg-file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+    </div>
+    <textarea id="p-cont" maxlength="60000" placeholder="Escribe aquí tu nota…"></textarea>
+    <p class="ayuda">Formato: <code>## Título</code> · <code>**negrita**</code> · <code>*cursiva*</code> · <code>- lista</code> · <code>[texto](enlace)</code> · fórmulas con <code>$M_u = \phi M_n$</code> o en bloque con <code>$$…$$</code></p>
+   </div>
+   <div class="card"><h2 style="display:flex;justify-content:space-between;align-items:center;gap:8px">Vista previa <button class="b" type="button" id="p-ver" hidden>Abrir en el sitio ↗</button></h2><div class="vista" id="p-vista"></div></div>
+  </div>
+ </div>
+</section>
+</main>
+
+<div class="bar" id="bar"><div class="wrap">
+ <span class="st" id="st"></span>
+ <span id="bar-dis"><button class="b no" type="button" id="d-reset">Volver al diseño original</button> <button class="b" type="button" id="d-desc">Descartar cambios</button> <button class="b p" type="button" id="d-guardar">Guardar y publicar</button></span>
+ <span id="bar-pub" hidden><button class="b no" type="button" id="p-borrar">Eliminar</button> <button class="b p" type="button" id="p-guardar">Guardar nota</button></span>
+</div></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="cuenta.js"></script>
+<script src="notas.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),E=s=>Notas.esc(s);
+const DEF_COL={acc:'#e0412b',bp:'#123a63',c1:'#e0412b',c2:'#c58a3d',c3:'#3a9ad9',c4:'#2fa36b'};
+const PRESETS=[['Original',DEF_COL],['Verde obra',{acc:'#1f8a4c',bp:'#16302a',c1:'#d9482b',c2:'#b9862f',c3:'#2f8fc7',c4:'#1f8a4c'}],['Grafito',{acc:'#f59e0b',bp:'#1f2937',c1:'#ef4444',c2:'#d4a056',c3:'#38bdf8',c4:'#22c55e'}],['Vino',{acc:'#9f1239',bp:'#2b1d3a',c1:'#be123c',c2:'#b7791f',c3:'#2b6cb0',c4:'#2f855a'}],['Océano',{acc:'#0891b2',bp:'#0b3b4f',c1:'#e05a2b',c2:'#c58a3d',c3:'#0891b2',c4:'#16a34a'}]];
+const FUENTES=['Schibsted Grotesk','Inter','Poppins','Montserrat','Source Sans 3','Roboto Slab','Merriweather'];
+const TEXTOS=[['hero_k','Línea superior de la bienvenida',0],['hero_titulo','Título de bienvenida',0],['hero_lead','Párrafo principal',1],['hero_p2','Segundo párrafo',1],['hero_p3','Tercer párrafo',1],['areas_titulo','Título de la sección de áreas',0],['areas_sub','Descripción de las áreas',1],['ruta_titulo','Título de la ruta del proyecto',0],['ruta_sub','Descripción de la ruta',1]];
+const SECC=[['cifras','Cifras'],['areas','Áreas y buscador'],['novedades','Novedades (notas)'],['estructuras','Estructuras'],['suelos-area','Suelos y cimentaciones'],['hidraulica-area','Hidráulica'],['gestion','Gestión de proyectos'],['ruta','Ruta del proyecto'],['planes','Planes'],['perfil','Perfil']];
+let A={},guardado={},mod=false,tab='dis',orig={};
+const est=(t,m)=>{$('st').textContent=t;$('st').className='st'+(m?' mod':'')};
+const aviso=t=>{$('aviso').textContent=t};
+const clon=o=>JSON.parse(JSON.stringify(o||{}));
+const marcar=()=>{mod=JSON.stringify(A)!==JSON.stringify(guardado);if(tab==='dis')est(mod?'Cambios sin guardar':'Todo guardado',mod)};
+
+// ---------- subir imágenes ----------
+async function subir(file){
+  if(!file)return null;
+  if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type)){alert('Usa una imagen PNG, JPG, WebP o GIF.');return null}
+  if(file.size>2*1024*1024){alert('La imagen pesa más de 2 MB. Redúcela e inténtalo de nuevo.');return null}
+  const ext=file.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'')||'png';
+  const ruta=`${new Date().getFullYear()}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
+  est('Subiendo imagen…');
+  const {error}=await Cuenta.sb.storage.from('medios').upload(ruta,file,{cacheControl:'31536000',upsert:false,contentType:file.type});
+  if(error){est('');alert('No se pudo subir la imagen: '+(error.message||error)+'\n¿Ejecutaste contenido.sql en Supabase?');return null}
+  est('Imagen subida');
+  return Cuenta.sb.storage.from('medios').getPublicUrl(ruta).data.publicUrl;
+}
+
+// ---------- DISEÑO ----------
+const ifr=$('ifr');
+const previa=()=>{try{ifr.contentWindow.postMessage({tipo:'sitio-previa',ajustes:A},location.origin)}catch(e){}};
+let tPrev;const cambio=()=>{marcar();clearTimeout(tPrev);tPrev=setTimeout(previa,120)};
+ifr.addEventListener('load',()=>{try{orig=ifr.contentWindow.Sitio?ifr.contentWindow.Sitio.originales():{};}catch(e){orig={}}pintarTextos();previa()});
+$('d-fuente').innerHTML=FUENTES.map(f=>`<option>${f}</option>`).join('');
+$('d-pre').innerHTML=PRESETS.map((p,i)=>`<button type="button" data-p="${i}"><i style="background:${p[1].acc}"></i><i style="background:${p[1].bp}"></i>${p[0]}</button>`).join('');
+function pintarTextos(){$('d-textos').innerHTML=TEXTOS.map(([k,l,big])=>{const v=(A.textos||{})[k]||'',ph=E(orig[k]||'');return `<label class="f">${l}${big?`<textarea data-t="${k}" maxlength="600" placeholder="${ph}">${E(v)}</textarea>`:`<input data-t="${k}" maxlength="200" value="${E(v)}" placeholder="${ph}">`}</label>`}).join('')}
+function pintarSecs(){const L=(A.secciones&&A.secciones.length?A.secciones:SECC.map(s=>({id:s[0],ver:true}))).filter(s=>SECC.some(x=>x[0]===s.id));SECC.forEach(s=>{if(!L.some(x=>x.id===s[0]))L.push({id:s[0],ver:true})});A.secciones=L;
+  $('d-secs').innerHTML=L.map((s,i)=>`<li class="${s.ver===false?'off':''}"><input type="checkbox" data-sv="${i}" ${s.ver===false?'':'checked'} aria-label="Mostrar ${E(SECC.find(x=>x[0]===s.id)[1])}"><span>${E(SECC.find(x=>x[0]===s.id)[1])}</span><button type="button" data-up="${i}" aria-label="Subir">▲</button><button type="button" data-dn="${i}" aria-label="Bajar">▼</button></li>`).join('')}
+function pintarDis(){
+  const c={...DEF_COL,...(A.colores||{})};document.querySelectorAll('[data-c]').forEach(i=>i.value=c[i.dataset.c]);
+  $('d-nombre').value=A.nombre||'';$('d-fuente').value=A.fuente||FUENTES[0];
+  const lg=A.logo||'';$('d-logo-img').hidden=!lg;$('d-logo-img').src=lg||'';$('d-logo-del').hidden=!lg;
+  const v=A.aviso||{};$('d-av-on').checked=!!v.activo;$('d-av-tx').value=v.texto||'';$('d-av-url').value=v.enlace||'';$('d-av-bt').value=v.boton||'';$('d-av-col').value=v.color||c.acc;
+  pintarTextos();pintarSecs();marcar();previa();
+}
+$('p-dis').addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.c){A.colores={...DEF_COL,...(A.colores||{}),[t.dataset.c]:t.value}}
+  else if(t.dataset.t){A.textos={...(A.textos||{})};if(t.value.trim())A.textos[t.dataset.t]=t.value;else delete A.textos[t.dataset.t]}
+  else if(t.id==='d-nombre'){A.nombre=t.value}
+  else if(t.id==='d-fuente'){A.fuente=t.value}
+  else if(t.id.startsWith('d-av')){A.aviso={activo:$('d-av-on').checked,texto:$('d-av-tx').value,enlace:$('d-av-url').value.trim(),boton:$('d-av-bt').value,color:$('d-av-col').value}}
+  else if(t.dataset.sv!==undefined){A.secciones[+t.dataset.sv].ver=t.checked;t.closest('li').classList.toggle('off',!t.checked)}
+  cambio()});
+$('d-fuente').addEventListener('change',()=>{A.fuente=$('d-fuente').value;cambio()});
+$('d-av-on').addEventListener('change',()=>{A.aviso={activo:$('d-av-on').checked,texto:$('d-av-tx').value,enlace:$('d-av-url').value.trim(),boton:$('d-av-bt').value,color:$('d-av-col').value};cambio()});
+$('d-secs').addEventListener('change',e=>{const t=e.target;if(t.dataset.sv===undefined)return;A.secciones[+t.dataset.sv].ver=t.checked;t.closest('li').classList.toggle('off',!t.checked);cambio()});
+$('d-secs').addEventListener('click',e=>{const u=e.target.closest('[data-up]'),d=e.target.closest('[data-dn]');if(!u&&!d)return;const i=+(u?u.dataset.up:d.dataset.dn),j=u?i-1:i+1;if(j<0||j>=A.secciones.length)return;[A.secciones[i],A.secciones[j]]=[A.secciones[j],A.secciones[i]];pintarSecs();cambio();$('d-secs').querySelectorAll(u?'[data-up]':'[data-dn]')[j]?.focus()});
+$('d-pre').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;A.colores={...PRESETS[+b.dataset.p][1]};pintarDis()});
+$('d-logo-sub').onclick=()=>$('d-logo-file').click();
+$('d-logo-file').onchange=async e=>{const u=await subir(e.target.files[0]);e.target.value='';if(u){A.logo=u;pintarDis()}};
+$('d-logo-del').onclick=()=>{delete A.logo;pintarDis()};
+document.querySelectorAll('.prev [data-v]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.prev [data-v]').forEach(x=>x.classList.toggle('on',x===b));$('marco').classList.toggle('cel',b.dataset.v==='cel')});
+$('d-desc').onclick=()=>{A=clon(guardado);pintarDis()};
+$('d-reset').onclick=e=>{const b=e.currentTarget;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='¿Seguro? Toca otra vez';setTimeout(()=>{b.dataset.c='';b.textContent='Volver al diseño original'},4000);return}b.dataset.c='';b.textContent='Volver al diseño original';A={};pintarDis();est('Diseño original cargado: guarda para publicarlo',true)};
+$('d-guardar').onclick=async()=>{const b=$('d-guardar');b.disabled=true;est('Guardando…');
+  const {error}=await Cuenta.sb.from('ajustes').upsert({clave:'sitio',valor:A,actualizado:new Date().toISOString()});b.disabled=false;
+  if(error){est('No se pudo guardar',true);aviso('Error al guardar: '+(error.message||error)+'. ¿Ejecutaste contenido.sql en Supabase?');return}
+  guardado=clon(A);try{localStorage.setItem('sitio-ajustes',JSON.stringify(A))}catch(e){}marcar();est('Guardado y publicado ✓')};
+
+// ---------- PUBLICACIONES ----------
+let P=[],cur=null;
+$('p-area').innerHTML=Object.entries(Notas.AREAS).map(([k,v])=>`<option value="${k}">${E(v[0])}</option>`).join('');
+async function cargarP(){const {data,error}=await Cuenta.sb.from('publicaciones').select('*').order('creado',{ascending:false});
+  if(error){$('p-lista').innerHTML=`<p class="hint">No se pudieron cargar. ¿Ejecutaste contenido.sql en Supabase?</p>`;return}P=data||[];pintarLista()}
+function pintarLista(){const q=$('p-bus').value.toLowerCase();const L=P.filter(n=>!q||n.titulo.toLowerCase().includes(q));
+  $('p-lista').innerHTML=L.length?L.map(n=>`<button type="button" data-id="${n.id}" class="${cur&&cur.id===n.id?'on':''}" style="--c:${(Notas.AREAS[n.area]||Notas.AREAS.general)[1]}"><b>${E(n.titulo)}<span class="est ${n.estado==='publicada'?'pub':''}">${n.estado==='publicada'?'Publicada':'Borrador'}</span>${n.solo_premium?'<span class="est">Premium</span>':''}</b><small>${E((Notas.AREAS[n.area]||[''])[0])} · ${Notas.fecha(n.creado)}</small></button>`).join(''):'<p class="hint">Aún no hay notas. Crea la primera con «+ Nueva nota».</p>'}
+let pMod=false;const pEst=()=>{if(tab==='pub')est(cur?(pMod?'Cambios sin guardar':'Nota guardada'):'',pMod)};
+function abrirNota(n){cur=n?{...n}:{titulo:'',resumen:'',contenido:'',imagen:null,area:'general',solo_premium:false,estado:'borrador'};
+  $('p-form').hidden=false;$('bar-pub').hidden=false;$('p-tit-form').textContent=n?'Editar nota':'Nueva nota';
+  $('p-tit').value=cur.titulo;$('p-res').value=cur.resumen;$('p-cont').value=cur.contenido;$('p-area').value=cur.area;$('p-est').value=cur.estado;$('p-prem').checked=cur.solo_premium;
+  imgP();$('p-borrar').hidden=!cur.id;$('p-ver').hidden=!cur.id;pMod=false;pEst();vistaP();pintarLista();$('p-tit').focus()}
+function imgP(){$('p-img-v').hidden=!cur.imagen;$('p-img-v').src=cur.imagen||'';$('p-img-del').hidden=!cur.imagen}
+let tV;function vistaP(){clearTimeout(tV);tV=setTimeout(()=>{const v=$('p-vista');const a=Notas.AREAS[$('p-area').value]||Notas.AREAS.general;
+  v.innerHTML=`<p style="margin:0;font:700 12px 'JetBrains Mono',monospace;text-transform:uppercase;color:${a[1]}">${E(a[0])}</p><h1>${E($('p-tit').value||'Título de la nota')}</h1>${$('p-res').value?`<p style="color:var(--mute);font-size:18px">${E($('p-res').value)}</p>`:''}${cur.imagen?`<img src="${E(cur.imagen)}" alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover;margin-bottom:14px">`:''}`+Notas.md($('p-cont').value);Notas.formulas(v)},150)}
+$('p-form').addEventListener('input',()=>{pMod=true;pEst();vistaP()});
+$('p-lista').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;if(pMod&&!confirm('Tienes cambios sin guardar en esta nota. ¿Descartarlos?'))return;abrirNota(P.find(n=>n.id==b.dataset.id))});
+$('p-nueva').onclick=()=>{if(pMod&&!confirm('Tienes cambios sin guardar en esta nota. ¿Descartarlos?'))return;abrirNota(null)};
+$('p-bus').oninput=pintarLista;
+$('p-img-sub').onclick=()=>$('p-img-file').click();
+$('p-img-file').onchange=async e=>{const u=await subir(e.target.files[0]);e.target.value='';if(u){cur.imagen=u;imgP();pMod=true;pEst();vistaP()}};
+$('p-img-del').onclick=()=>{cur.imagen=null;imgP();pMod=true;pEst();vistaP()};
+const ta=$('p-cont');
+function envolver(a,b,ph){const s=ta.selectionStart,e=ta.selectionEnd,sel=ta.value.slice(s,e)||ph;ta.setRangeText(a+sel+b,s,e,'end');if(!ta.value.slice(s,e))ta.setSelectionRange(s+a.length,s+a.length+sel.length);ta.focus();ta.dispatchEvent(new Event('input',{bubbles:true}))}
+function linea(pre,ph){const s=ta.selectionStart;const ini=ta.value.lastIndexOf('\n',s-1)+1;const antes=ini>0&&ta.value[ini-1]!=='\n'?'\n':'';ta.setRangeText(antes+pre+(ta.value.slice(ini,s)?'':ph),ini,ini,'end');ta.focus();ta.dispatchEvent(new Event('input',{bubbles:true}))}
+$('p-tb').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;
+  if(m==='h2')linea('## ','Subtítulo');if(m==='b')envolver('**','**','texto');if(m==='i')envolver('*','*','texto');if(m==='ul')linea('- ','elemento');if(m==='ol')linea('1. ','elemento');if(m==='q')linea('> ','cita');if(m==='hr')linea('---\n','');
+  if(m==='f')envolver('$','$','M_u = \\phi M_n');
+  if(m==='a'){const u=prompt('Pega el enlace (https://… o una página del sitio, por ejemplo metrado.html):');if(u)envolver('[',`](${u.trim()})`,'texto del enlace')}
+  if(m==='yt'){const u=prompt('Pega el enlace del video de YouTube:');if(u)linea(`@youtube ${u.trim()}\n`,'')}
+  if(m==='img')$('p-cimg-file').click()});
+$('p-cimg-file').onchange=async e=>{const u=await subir(e.target.files[0]);e.target.value='';if(u){const alt=prompt('Descripción breve de la imagen (aparece debajo):','')||'';linea(`![${alt.replace(/[\[\]]/g,'')}](${u})\n`,'')}};
+$('p-guardar').onclick=async()=>{const t=$('p-tit').value.trim();if(t.length<3){alert('Escribe un título de al menos 3 letras.');$('p-tit').focus();return}
+  const row={titulo:t,resumen:$('p-res').value.trim(),contenido:$('p-cont').value,imagen:cur.imagen||null,area:$('p-area').value,estado:$('p-est').value,solo_premium:$('p-prem').checked};
+  const b=$('p-guardar');b.disabled=true;est('Guardando…');
+  const q=cur.id?Cuenta.sb.from('publicaciones').update(row).eq('id',cur.id).select().single():Cuenta.sb.from('publicaciones').insert(row).select().single();
+  const {data,error}=await q;b.disabled=false;
+  if(error){est('No se pudo guardar',true);aviso('Error: '+(error.message||error));return}
+  pMod=false;await cargarP();abrirNota(data);est(data.estado==='publicada'?'Nota publicada ✓':'Borrador guardado ✓')};
+$('p-borrar').onclick=async e=>{const b=e.currentTarget;if(!cur||!cur.id)return;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='¿Eliminar? Toca otra vez';setTimeout(()=>{b.dataset.c='';b.textContent='Eliminar'},4000);return}
+  b.dataset.c='';b.textContent='Eliminar';const {error}=await Cuenta.sb.from('publicaciones').delete().eq('id',cur.id);if(error){aviso('Error: '+error.message);return}
+  cur=null;pMod=false;$('p-form').hidden=true;$('bar-pub').hidden=true;await cargarP();est('Nota eliminada')};
+$('p-ver').onclick=()=>{if(cur&&cur.id)window.open('nota.html?id='+cur.id,'_blank','noopener')};
+
+// ---------- pestañas y acceso ----------
+function abrirTab(t){tab=t;$('tb-dis').setAttribute('aria-selected',t==='dis');$('tb-pub').setAttribute('aria-selected',t==='pub');$('p-dis').hidden=t!=='dis';$('p-pub').hidden=t!=='pub';
+  $('bar-dis').hidden=t!=='dis';$('bar-pub').hidden=t!=='pub'||!cur;t==='dis'?marcar():pEst()}
+$('tb-dis').onclick=()=>abrirTab('dis');$('tb-pub').onclick=()=>{abrirTab('pub');if(!P.length)cargarP()};
+window.addEventListener('beforeunload',e=>{if(mod||pMod){e.preventDefault();e.returnValue=''}});
+let listo=false;
+Cuenta.alCambiar(async st=>{
+  if(!Cuenta.listo){aviso('Falta configurar Supabase en config.js.');return}
+  if(!st.user){$('bar').hidden=true;$('p-dis').hidden=$('p-pub').hidden=true;aviso('Inicia sesión con tu cuenta de administrador.');Cuenta.abrirLogin('Acceso solo para el administrador.');return}
+  if(!st.admin){$('bar').hidden=true;$('p-dis').hidden=$('p-pub').hidden=true;aviso('Esta cuenta no tiene permisos de administrador.');return}
+  aviso('');$('bar').hidden=false;if(listo)return;listo=true;
+  const {data,error}=await Cuenta.sb.from('ajustes').select('valor').eq('clave','sitio').maybeSingle();
+  if(error)aviso('Aún no está creada la tabla de ajustes. Ejecuta contenido.sql en Supabase › SQL Editor.');
+  guardado=clon(data?data.valor:{});A=clon(guardado);pintarDis();guardado=clon(A);marcar();abrirTab(location.hash==='#publicaciones'?'pub':'dis');if(location.hash==='#publicaciones')cargarP();
+});
+}
+</script>
+</body>
+</html>

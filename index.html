@@ -36,7 +36,7 @@ nav .cta{display:flex;gap:8px;flex-wrap:wrap}
 </style>
 <nav><div class="wrap">
   <a class="logo" href="#inicio"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 27V5h22v22M4 16h22M15 5v22" fill="none" stroke="#fff" stroke-width="3"/><path d="M1 27h28" stroke="#e0412b" stroke-width="3"/></svg>Cálculo vivo</a>
-  <ul><li><a href="#areas">Áreas</a></li><li><a href="manual.html">Manual</a></li><li><a href="#planes">Planes</a></li><li><a href="#perfil">Perfil</a></li><li><a href="#contacto">Contacto</a></li></ul>
+  <ul><li><a href="#areas">Áreas</a></li><li><a href="notas.html">Notas</a></li><li><a href="manual.html">Manual</a></li><li><a href="#planes">Planes</a></li><li><a href="#perfil">Perfil</a></li><li><a href="#contacto">Contacto</a></li></ul>
   <div data-cuenta class="cta"></div>
 </div></nav>
 
@@ -124,6 +124,9 @@ nav .cta{display:flex;gap:8px;flex-wrap:wrap}
 
 /* Secciones de área */
 .area{border-top:1px solid var(--line)}
+.nv-hd{display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+.nv-all{font-weight:800;color:var(--acc);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.nv-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
 .area:nth-of-type(even){background:var(--panel)}
 .ahd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end;margin-bottom:26px}
 @media(max-width:760px){.ahd{grid-template-columns:minmax(0,1fr)}}
@@ -179,11 +182,11 @@ nav .cta{display:flex;gap:8px;flex-wrap:wrap}
 <header class="bp" id="inicio">
 <div class="wrap hero">
   <div>
-    <div class="k"><i></i>Ingeniería civil · Reglamento Nacional de Edificaciones</div>
-    <h1>¡Te damos la bienvenida a <em>Cálculo vivo</em>!</h1>
-    <p class="lead">Este es un espacio creado para transformar los conceptos complejos de la ingeniería en herramientas prácticas, dinámicas y fáciles de comprender.</p>
-    <p>Aquí encontrarás recursos diseñados para estudiantes y profesionales que buscan dominar el análisis técnico, resolver problemas reales y ver cómo <mark>las matemáticas cobran vida</mark> en cada proyecto.</p>
-    <p>Explora nuestro contenido, pon a prueba tus conocimientos y lleva tu aprendizaje al siguiente nivel.</p>
+    <div class="k"><i></i><span data-t="hero_k">Ingeniería civil · Reglamento Nacional de Edificaciones</span></div>
+    <h1 data-t="hero_titulo" data-f="em">¡Te damos la bienvenida a <em>Cálculo vivo</em>!</h1>
+    <p class="lead" data-t="hero_lead">Este es un espacio creado para transformar los conceptos complejos de la ingeniería en herramientas prácticas, dinámicas y fáciles de comprender.</p>
+    <p data-t="hero_p2">Aquí encontrarás recursos diseñados para estudiantes y profesionales que buscan dominar el análisis técnico, resolver problemas reales y ver cómo <mark>las matemáticas cobran vida</mark> en cada proyecto.</p>
+    <p data-t="hero_p3">Explora nuestro contenido, pon a prueba tus conocimientos y lleva tu aprendizaje al siguiente nivel.</p>
     <div class="cta2"><a class="btn" href="#areas">Explorar las áreas →</a><a class="btn o" href="#buscar">¿Qué quieres calcular?</a></div>
   </div>
   <figure class="lam">
@@ -237,7 +240,7 @@ nav .cta{display:flex;gap:8px;flex-wrap:wrap}
 </div>
 </header>
 
-<section class="stats"><div class="wrap">
+<section class="stats" id="cifras"><div class="wrap">
   <div><b>4</b><span>áreas de la ingeniería civil</span></div>
   <div><b>8</b><span>herramientas en línea</span></div>
   <div><b>20+</b><span>cálculos con su verificación</span></div>
@@ -246,8 +249,8 @@ nav .cta{display:flex;gap:8px;flex-wrap:wrap}
 
 <section class="sec wrap" id="areas">
   <div class="kick">Un proyecto, cuatro áreas</div>
-  <h2>Elige tu área de trabajo</h2>
-  <p class="sub">Cada obra pasa por el suelo, la estructura, el agua y la gestión. Organizamos las herramientas igual que se organiza un proyecto real.</p>
+  <h2 data-t="areas_titulo">Elige tu área de trabajo</h2>
+  <p class="sub" data-t="areas_sub">Cada obra pasa por el suelo, la estructura, el agua y la gestión. Organizamos las herramientas igual que se organiza un proyecto real.</p>
   <div class="agrid">
     <a class="at" href="#estructuras" style="--c:var(--c1)"><span class="n">01</span>
       <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 42V10M24 42V10M38 42V10M8 18h32M8 30h32" stroke="var(--ink)" stroke-width="3"/><path d="M4 42h40" stroke="var(--c1)" stroke-width="3"/></svg>
@@ -280,6 +283,10 @@ nav .cta{display:flex;gap:8px;flex-wrap:wrap}
   </div>
 </section>
 
+<section class="sec wrap" id="novedades" hidden>
+  <div class="nv-hd"><div><div class="kick">Novedades</div><h2>Notas y publicaciones</h2></div><a class="nv-all" href="notas.html">Ver todas →</a></div>
+  <div class="nv-g" id="nv-g"></div>
+</section>
 <section class="area" id="estructuras" style="--c:var(--c1)"><div class="sec wrap">
   <div class="ahd"><div><div class="kick">Área 01</div><h2><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 42V10M24 42V10M38 42V10M8 18h32M8 30h32" stroke="var(--ink)" stroke-width="3"/><path d="M4 42h40" stroke="var(--c)" stroke-width="3"/></svg>Estructuras</h2>
     <p>Cargas, predimensionamiento y análisis sísmico de edificaciones de concreto armado. Sigue el orden natural: metra, predimensiona y lleva el espectro a tu modelo.</p></div>
@@ -376,8 +383,8 @@ nav .cta{display:flex;gap:8px;flex-wrap:wrap}
 
 <section class="ruta" id="ruta"><div class="sec wrap">
   <div class="kick">Ruta del proyecto</div>
-  <h2>Del terreno a la valorización</h2>
-  <p class="sub">El mismo orden en que avanza un proyecto real. Cada etapa te lleva a la herramienta que necesitas.</p>
+  <h2 data-t="ruta_titulo">Del terreno a la valorización</h2>
+  <p class="sub" data-t="ruta_sub">El mismo orden en que avanza un proyecto real. Cada etapa te lleva a la herramienta que necesitas.</p>
   <ol class="rt">
     <li style="--c:var(--c2)"><span class="dot">1</span><span class="ab">Suelos</span><b>Estudio de suelos</b><p>Clasifica el terreno y obtén la capacidad portante.</p><a href="suelos.html">Mecánica de suelos</a></li>
     <li style="--c:var(--c1)"><span class="dot">2</span><span class="ab">Estructuras</span><b>Cargas</b><p>Metra losas, tabiques y sobrecargas por nivel.</p><a href="metrado.html">Metrado de cargas</a></li>
@@ -475,8 +482,10 @@ footer small{color:rgba(255,255,255,.6);width:100%}
 </div></footer>
 
 <script src="config.js"></script>
+<script src="sitio.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script src="cuenta.js"></script>
+<script src="notas.js"></script>
 <script>
 {
 const A=[["Estructuras","E.020 · E.030 · E.060"],["Suelos y cimentaciones","E.050"],["Hidráulica e instalaciones","IS.010 · OS.060"],["Gestión de obras","APU · valorizaciones"],["Modelamiento","ETABS · SAP2000"]];
@@ -514,6 +523,7 @@ function busca(){const q=nm(qi.value.trim());const ws=q.split(/\s+/).filter(Bool
 qi.addEventListener('input',busca);
 document.getElementById('chips').innerHTML=['zapata','espectro','cisterna','peralte','valorización','canal','Proctor'].map(c=>`<button type="button">${c}</button>`).join('');
 document.getElementById('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;qi.value=b.textContent;busca();qi.focus()});
+if(window.Notas)Notas.lista(3).then(L=>{const el=document.getElementById('novedades');if(!L||!L.length)return;document.getElementById('nv-g').innerHTML=L.map(Notas.tarjeta).join('');el.dataset.lleno='1';el.hidden=el.dataset.oculta==='1'}).catch(()=>{});
 document.getElementById('yr').textContent=new Date().getFullYear();
 const C=window.CONFIG||{},pz=document.getElementById('precio');
 if(C.PRECIO_TEXTO&&pz){const m=C.PRECIO_TEXTO.match(/^(S\/\s*[\d.,]+)\s*(.*)$/);if(m)pz.innerHTML='';if(m){pz.append(m[1]+' ');const sm=document.createElement('small');sm.textContent=m[2];pz.append(sm)}}
