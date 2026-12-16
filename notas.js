@@ -25,7 +25,7 @@
   }
   function md(src) {
     const L = String(src || "").replace(/\r/g, "").split("\n");
-    let out = "", lista = null, code = null, par = [];
+    let out = "", lista = null, code = null, par = [], ncap = 0;
     const cp = () => { if (par.length) { out += `<p>${inl(esc(par.join("\n")).replace(/\n/g, "<br>"))}</p>`; par = [] } };
     const cl = () => { if (lista) { out += `</${lista}>`; lista = null } };
     for (const l of L) {
@@ -33,11 +33,12 @@
       if (code) { if (/^```/.test(l)) { out += `<pre><code>${esc(code.join("\n"))}</code></pre>`; code = null } else code.push(l); continue }
       if (/^```/.test(l)) { cp(); cl(); code = []; continue }
       if ((m = l.match(/^(#{1,3})\s+(.+)/))) { cp(); cl(); const n = m[1].length + 1; out += `<h${n}>${inl(esc(m[2]))}</h${n}>`; continue }
-      if ((m = l.match(/^\s*[-*•]\s+(.+)/))) { cp(); if (lista !== "ul") { cl(); out += "<ul>"; lista = "ul" } out += `<li>${inl(esc(m[1]))}</li>`; continue }
+      if ((m = l.match(/^\s*[-*•]\s+(.+)/))) { cp(); if (lista !== "ul") { cl(); out += "<ul>"; lista = "ul" } const k = m[1].match(/^\[([ xX])\]\s+(.*)/); out += k ? `<li class="ck${k[1] === " " ? "" : " ok"}">${inl(esc(k[2]))}</li>` : `<li>${inl(esc(m[1]))}</li>`; continue }
       if ((m = l.match(/^\s*\d+[.)]\s+(.+)/))) { cp(); if (lista !== "ol") { cl(); out += "<ol>"; lista = "ol" } out += `<li>${inl(esc(m[1]))}</li>`; continue }
       if ((m = l.match(/^>\s?(.*)/))) { cp(); cl(); out += `<blockquote>${inl(esc(m[1]))}</blockquote>`; continue }
       if (/^-{3,}\s*$/.test(l)) { cp(); cl(); out += "<hr>"; continue }
       if ((m = l.match(/^!\[([^\]]*)\]\((https:\/\/[^\s)]+)\)\s*$/))) { cp(); cl(); out += `<figure><img src="${esc(m[2])}" alt="${esc(m[1])}" loading="lazy">${m[1] ? `<figcaption>${esc(m[1])}</figcaption>` : ""}</figure>`; continue }
+      if ((m = l.match(/^@captura\s*(.*)/))) { cp(); cl(); out += `<div class="captura" data-cap="${ncap++}"><b>📷 Captura pendiente</b><span>${esc(m[1])}</span></div>`; continue }
       if ((m = l.match(/^@youtube\s+(\S+)/))) {
         cp(); cl();
         const id = (m[1].match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/) || m[1].match(/^([\w-]{11})$/) || [])[1];
@@ -78,6 +79,12 @@
 .nt-b{padding:16px;display:flex;flex-direction:column;gap:6px;flex:1}
 .nt-m{display:flex;gap:6px;flex-wrap:wrap}.nt-a{font:700 11px "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--c)}
 .nt-p{font-size:11px;font-weight:800;padding:1px 8px;border-radius:99px;background:var(--acc,#e0412b);color:#fff}
+.captura{display:none}
+.ver-capturas .captura{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:18px 0;padding:16px;border:2px dashed var(--acc,#e0412b);border-radius:10px;background:rgba(224,65,43,.06);font-size:15px;line-height:1.4}
+.ver-capturas .captura b{color:var(--acc,#e0412b)}
+li.ck{list-style:none;margin-left:-22px;padding-left:28px;position:relative}
+li.ck::before{content:"";position:absolute;left:2px;top:.3em;width:16px;height:16px;border:2px solid var(--mute,#777);border-radius:4px}
+li.ck.ok::before{background:var(--ok,#1d6f42);border-color:var(--ok,#1d6f42)}
 .nt h3{font-size:20px;line-height:1.2;margin:0}.nt p{margin:0;color:var(--mute);font-size:15px}.nt small{margin-top:auto;color:var(--mute);font-size:13px}`;
   const st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
 
@@ -88,10 +95,27 @@
     const r = await fetch(`${C.SUPABASE_URL}/rest/v1/rpc/publicaciones_lista`, { method: "POST", headers: { apikey: C.SUPABASE_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_limite: lim || 100 }) });
     return r.ok ? r.json() : [];
   }
+  const CURSOS = {
+    "etabs-vivienda": {
+      titulo: "ETABS: análisis y diseño sísmico de una vivienda",
+      sub: "Del predimensionamiento al diseño: modela en ETABS una vivienda de concreto armado y comprueba que cumple la E.030-2026, la E.020 y la E.060.",
+      nivel: "Intermedio", area: "estructuras",
+      aprendes: ["Configurar ETABS con unidades, ejes, pisos, materiales y secciones", "Modelar columnas, vigas, losas aligeradas y diafragmas rígidos", "Asignar cargas según la E.020 y definir la masa sísmica", "Hacer el análisis estático y el modal espectral con sismo en dos direcciones", "Verificar masa participativa, cortante mínimo, derivas e irregularidades", "Diseñar vigas y columnas con las combinaciones y factores de la E.060"],
+      requisitos: ["ETABS 20 o posterior instalado", "Conocimientos básicos de concreto armado", "Normas E.020, E.030-2026 y E.060 a la mano"],
+    },
+  };
+  async function lecciones(curso) {
+    if (!(window.Cuenta && Cuenta.listo)) return [];
+    const { data, error } = await Cuenta.sb.rpc("curso_lecciones", { p_curso: curso });
+    if (error) throw error; return data || [];
+  }
+  const progreso = c => { try { return JSON.parse(localStorage.getItem("curso-" + c) || "[]") } catch (e) { return [] } };
+  const marcar = (c, id, ok) => { const p = new Set(progreso(c)); ok ? p.add(id) : p.delete(id); try { localStorage.setItem("curso-" + c, JSON.stringify([...p])) } catch (e) { } };
+
   async function una(id) {
     if (!(window.Cuenta && Cuenta.listo)) return null;
     const { data } = await Cuenta.sb.from("publicaciones").select("*").eq("id", id).maybeSingle();
     return data || null;
   }
-  window.Notas = { md, formulas, tarjeta, lista, una, AREAS, fecha, esc };
+  window.Notas = { md, formulas, tarjeta, lista, una, AREAS, fecha, esc, CURSOS, lecciones, progreso, marcar };
 })();

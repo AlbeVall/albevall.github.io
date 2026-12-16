@@ -147,6 +147,7 @@ label.f textarea{min-height:70px;resize:vertical}
     <h2 id="p-tit-form">Nueva nota</h2>
     <label class="f">Título<input id="p-tit" maxlength="160"></label>
     <div class="cols"><label class="f">Área<select id="p-area"></select></label><label class="f">Estado<select id="p-est"><option value="borrador">Borrador (solo tú la ves)</option><option value="publicada">Publicada</option></select></label></div>
+    <div class="cols"><label class="f">Curso<select id="p-curso"><option value="">Ninguno (nota normal)</option></select></label><label class="f">N.° de lección<input id="p-orden" type="number" min="0" step="1" inputmode="numeric" placeholder="0, 1, 2…"></label></div>
     <label class="f">Resumen (aparece en la tarjeta)<textarea id="p-res" maxlength="400" style="min-height:60px"></textarea></label>
     <label class="f">Imagen de portada (opcional)</label>
     <div class="up"><img id="p-img-v" alt="" hidden><button class="b" type="button" id="p-img-sub">Subir imagen</button><button class="b no" type="button" id="p-img-del" hidden>Quitar</button><input type="file" id="p-img-file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></div>
@@ -156,13 +157,13 @@ label.f textarea{min-height:70px;resize:vertical}
      <button type="button" data-m="h2" title="Título">T</button><button type="button" data-m="b" title="Negrita"><b>B</b></button><button type="button" data-m="i" title="Cursiva"><i>I</i></button>
      <button type="button" data-m="ul" title="Lista">• Lista</button><button type="button" data-m="ol" title="Lista numerada">1. Lista</button><button type="button" data-m="q" title="Cita">❝</button>
      <button type="button" data-m="a" title="Enlace">Enlace</button><button type="button" data-m="img" title="Imagen">Imagen</button><button type="button" data-m="yt" title="Video de YouTube">Video</button>
-     <button type="button" data-m="f" title="Fórmula">Fórmula</button><button type="button" data-m="hr" title="Separador">―</button>
+     <button type="button" data-m="f" title="Fórmula">Fórmula</button><button type="button" data-m="cap" title="Espacio para una captura que subirás después">📷 Captura pendiente</button><button type="button" data-m="hr" title="Separador">―</button>
      <input type="file" id="p-cimg-file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
     </div>
     <textarea id="p-cont" maxlength="60000" placeholder="Escribe aquí tu nota…"></textarea>
-    <p class="ayuda">Formato: <code>## Título</code> · <code>**negrita**</code> · <code>*cursiva*</code> · <code>- lista</code> · <code>[texto](enlace)</code> · fórmulas con <code>$M_u = \phi M_n$</code> o en bloque con <code>$$…$$</code></p>
+    <p class="ayuda">📷 <b>Captura pendiente</b> deja un recuadro que solo tú ves; luego abre la lección en el sitio y súbela con un clic. · Formato: <code>## Título</code> · <code>**negrita**</code> · <code>*cursiva*</code> · <code>- lista</code> · <code>[texto](enlace)</code> · fórmulas con <code>$M_u = \phi M_n$</code> o en bloque con <code>$$…$$</code></p>
    </div>
-   <div class="card"><h2 style="display:flex;justify-content:space-between;align-items:center;gap:8px">Vista previa <button class="b" type="button" id="p-ver" hidden>Abrir en el sitio ↗</button></h2><div class="vista" id="p-vista"></div></div>
+   <div class="card"><h2 style="display:flex;justify-content:space-between;align-items:center;gap:8px">Vista previa <button class="b" type="button" id="p-ver" hidden>Abrir en el sitio ↗</button></h2><div class="vista ver-capturas" id="p-vista"></div></div>
   </div>
  </div>
 </section>
@@ -185,7 +186,7 @@ const DEF_COL={acc:'#e0412b',bp:'#123a63',c1:'#e0412b',c2:'#c58a3d',c3:'#3a9ad9'
 const PRESETS=[['Original',DEF_COL],['Verde obra',{acc:'#1f8a4c',bp:'#16302a',c1:'#d9482b',c2:'#b9862f',c3:'#2f8fc7',c4:'#1f8a4c'}],['Grafito',{acc:'#f59e0b',bp:'#1f2937',c1:'#ef4444',c2:'#d4a056',c3:'#38bdf8',c4:'#22c55e'}],['Vino',{acc:'#9f1239',bp:'#2b1d3a',c1:'#be123c',c2:'#b7791f',c3:'#2b6cb0',c4:'#2f855a'}],['Océano',{acc:'#0891b2',bp:'#0b3b4f',c1:'#e05a2b',c2:'#c58a3d',c3:'#0891b2',c4:'#16a34a'}]];
 const FUENTES=['Schibsted Grotesk','Inter','Poppins','Montserrat','Source Sans 3','Roboto Slab','Merriweather'];
 const TEXTOS=[['hero_k','Línea superior de la bienvenida',0],['hero_titulo','Título de bienvenida',0],['hero_lead','Párrafo principal',1],['hero_p2','Segundo párrafo',1],['hero_p3','Tercer párrafo',1],['areas_titulo','Título de la sección de áreas',0],['areas_sub','Descripción de las áreas',1],['ruta_titulo','Título de la ruta del proyecto',0],['ruta_sub','Descripción de la ruta',1]];
-const SECC=[['cifras','Cifras'],['areas','Áreas y buscador'],['novedades','Novedades (notas)'],['estructuras','Estructuras'],['suelos-area','Suelos y cimentaciones'],['hidraulica-area','Hidráulica'],['gestion','Gestión de proyectos'],['ruta','Ruta del proyecto'],['planes','Planes'],['perfil','Perfil']];
+const SECC=[['cifras','Cifras'],['areas','Áreas y buscador'],['novedades','Novedades (notas)'],['cursos','Curso de ETABS'],['estructuras','Estructuras'],['suelos-area','Suelos y cimentaciones'],['hidraulica-area','Hidráulica'],['gestion','Gestión de proyectos'],['ruta','Ruta del proyecto'],['planes','Planes'],['perfil','Perfil']];
 let A={},guardado={},mod=false,tab='dis',orig={};
 const est=(t,m)=>{$('st').textContent=t;$('st').className='st'+(m?' mod':'')};
 const aviso=t=>{$('aviso').textContent=t};
@@ -249,15 +250,16 @@ $('d-guardar').onclick=async()=>{const b=$('d-guardar');b.disabled=true;est('Gua
 
 // ---------- PUBLICACIONES ----------
 let P=[],cur=null;
+$('p-curso').innerHTML+=Object.entries(Notas.CURSOS).map(([k,v])=>`<option value="${k}">${E(v.titulo)}</option>`).join('');
 $('p-area').innerHTML=Object.entries(Notas.AREAS).map(([k,v])=>`<option value="${k}">${E(v[0])}</option>`).join('');
 async function cargarP(){const {data,error}=await Cuenta.sb.from('publicaciones').select('*').order('creado',{ascending:false});
   if(error){$('p-lista').innerHTML=`<p class="hint">No se pudieron cargar. ¿Ejecutaste contenido.sql en Supabase?</p>`;return}P=data||[];pintarLista()}
 function pintarLista(){const q=$('p-bus').value.toLowerCase();const L=P.filter(n=>!q||n.titulo.toLowerCase().includes(q));
-  $('p-lista').innerHTML=L.length?L.map(n=>`<button type="button" data-id="${n.id}" class="${cur&&cur.id===n.id?'on':''}" style="--c:${(Notas.AREAS[n.area]||Notas.AREAS.general)[1]}"><b>${E(n.titulo)}<span class="est ${n.estado==='publicada'?'pub':''}">${n.estado==='publicada'?'Publicada':'Borrador'}</span>${n.solo_premium?'<span class="est">Premium</span>':''}</b><small>${E((Notas.AREAS[n.area]||[''])[0])} · ${Notas.fecha(n.creado)}</small></button>`).join(''):'<p class="hint">Aún no hay notas. Crea la primera con «+ Nueva nota».</p>'}
+  $('p-lista').innerHTML=L.length?L.map(n=>`<button type="button" data-id="${n.id}" class="${cur&&cur.id===n.id?'on':''}" style="--c:${(Notas.AREAS[n.area]||Notas.AREAS.general)[1]}"><b>${E(n.titulo)}<span class="est ${n.estado==='publicada'?'pub':''}">${n.estado==='publicada'?'Publicada':'Borrador'}</span>${n.solo_premium?'<span class="est">Premium</span>':''}${n.curso?`<span class="est" style="background:#123a63;color:#fff">Lección ${n.orden??''}</span>`:''}</b><small>${E((Notas.AREAS[n.area]||[''])[0])} · ${Notas.fecha(n.creado)}</small></button>`).join(''):'<p class="hint">Aún no hay notas. Crea la primera con «+ Nueva nota».</p>'}
 let pMod=false;const pEst=()=>{if(tab==='pub')est(cur?(pMod?'Cambios sin guardar':'Nota guardada'):'',pMod)};
-function abrirNota(n){cur=n?{...n}:{titulo:'',resumen:'',contenido:'',imagen:null,area:'general',solo_premium:false,estado:'borrador'};
+function abrirNota(n){cur=n?{...n}:{titulo:'',resumen:'',contenido:'',imagen:null,area:'general',solo_premium:false,estado:'borrador',curso:null,orden:null};
   $('p-form').hidden=false;$('bar-pub').hidden=false;$('p-tit-form').textContent=n?'Editar nota':'Nueva nota';
-  $('p-tit').value=cur.titulo;$('p-res').value=cur.resumen;$('p-cont').value=cur.contenido;$('p-area').value=cur.area;$('p-est').value=cur.estado;$('p-prem').checked=cur.solo_premium;
+  $('p-tit').value=cur.titulo;$('p-res').value=cur.resumen;$('p-cont').value=cur.contenido;$('p-area').value=cur.area;$('p-est').value=cur.estado;$('p-prem').checked=cur.solo_premium;$('p-curso').value=cur.curso||'';$('p-orden').value=cur.orden??'';
   imgP();$('p-borrar').hidden=!cur.id;$('p-ver').hidden=!cur.id;pMod=false;pEst();vistaP();pintarLista();$('p-tit').focus()}
 function imgP(){$('p-img-v').hidden=!cur.imagen;$('p-img-v').src=cur.imagen||'';$('p-img-del').hidden=!cur.imagen}
 let tV;function vistaP(){clearTimeout(tV);tV=setTimeout(()=>{const v=$('p-vista');const a=Notas.AREAS[$('p-area').value]||Notas.AREAS.general;
@@ -273,6 +275,7 @@ const ta=$('p-cont');
 function envolver(a,b,ph){const s=ta.selectionStart,e=ta.selectionEnd,sel=ta.value.slice(s,e)||ph;ta.setRangeText(a+sel+b,s,e,'end');if(!ta.value.slice(s,e))ta.setSelectionRange(s+a.length,s+a.length+sel.length);ta.focus();ta.dispatchEvent(new Event('input',{bubbles:true}))}
 function linea(pre,ph){const s=ta.selectionStart;const ini=ta.value.lastIndexOf('\n',s-1)+1;const antes=ini>0&&ta.value[ini-1]!=='\n'?'\n':'';ta.setRangeText(antes+pre+(ta.value.slice(ini,s)?'':ph),ini,ini,'end');ta.focus();ta.dispatchEvent(new Event('input',{bubbles:true}))}
 $('p-tb').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;
+  if(m==='cap'){const d=prompt('¿Qué mostrará la captura? (por ejemplo: Ventana Story Data con los 3 pisos)');if(d)linea(`@captura ${d.trim()}\n`,'')}
   if(m==='h2')linea('## ','Subtítulo');if(m==='b')envolver('**','**','texto');if(m==='i')envolver('*','*','texto');if(m==='ul')linea('- ','elemento');if(m==='ol')linea('1. ','elemento');if(m==='q')linea('> ','cita');if(m==='hr')linea('---\n','');
   if(m==='f')envolver('$','$','M_u = \\phi M_n');
   if(m==='a'){const u=prompt('Pega el enlace (https://… o una página del sitio, por ejemplo metrado.html):');if(u)envolver('[',`](${u.trim()})`,'texto del enlace')}
@@ -280,11 +283,11 @@ $('p-tb').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!
   if(m==='img')$('p-cimg-file').click()});
 $('p-cimg-file').onchange=async e=>{const u=await subir(e.target.files[0]);e.target.value='';if(u){const alt=prompt('Descripción breve de la imagen (aparece debajo):','')||'';linea(`![${alt.replace(/[\[\]]/g,'')}](${u})\n`,'')}};
 $('p-guardar').onclick=async()=>{const t=$('p-tit').value.trim();if(t.length<3){alert('Escribe un título de al menos 3 letras.');$('p-tit').focus();return}
-  const row={titulo:t,resumen:$('p-res').value.trim(),contenido:$('p-cont').value,imagen:cur.imagen||null,area:$('p-area').value,estado:$('p-est').value,solo_premium:$('p-prem').checked};
+  const row={titulo:t,resumen:$('p-res').value.trim(),contenido:$('p-cont').value,imagen:cur.imagen||null,area:$('p-area').value,estado:$('p-est').value,solo_premium:$('p-prem').checked,curso:$('p-curso').value||null,orden:$('p-curso').value&&$('p-orden').value!==''?parseInt($('p-orden').value,10):null};
   const b=$('p-guardar');b.disabled=true;est('Guardando…');
   const q=cur.id?Cuenta.sb.from('publicaciones').update(row).eq('id',cur.id).select().single():Cuenta.sb.from('publicaciones').insert(row).select().single();
   const {data,error}=await q;b.disabled=false;
-  if(error){est('No se pudo guardar',true);aviso('Error: '+(error.message||error));return}
+  if(error){est('No se pudo guardar',true);aviso('Error: '+(/duplicate|unique/i.test(error.message||'')?'Ya existe una lección con ese número en el curso. Usa otro número.':(error.message||error)));return}
   pMod=false;await cargarP();abrirNota(data);est(data.estado==='publicada'?'Nota publicada ✓':'Borrador guardado ✓')};
 $('p-borrar').onclick=async e=>{const b=e.currentTarget;if(!cur||!cur.id)return;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='¿Eliminar? Toca otra vez';setTimeout(()=>{b.dataset.c='';b.textContent='Eliminar'},4000);return}
   b.dataset.c='';b.textContent='Eliminar';const {error}=await Cuenta.sb.from('publicaciones').delete().eq('id',cur.id);if(error){aviso('Error: '+error.message);return}

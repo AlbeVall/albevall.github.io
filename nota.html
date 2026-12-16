@@ -59,6 +59,16 @@ header.hd p{margin:10px 0 0;color:rgba(255,255,255,.78);max-width:66ch}
 .lock{text-align:center;padding:30px 20px;border:2px dashed var(--acc);border-radius:12px;background:var(--panel)}
 .lock b{display:block;font-size:22px;margin-bottom:6px}.lock button{margin:12px 4px 0;min-height:48px;padding:0 20px;border:0;border-radius:6px;background:var(--acc);color:#fff;font:inherit;font-weight:800;cursor:pointer}
 .lock button.o{background:none;border:2px solid var(--ink);color:var(--ink)}
+.cbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:8px;background:var(--bp,#123a63);color:#fff;font-size:14px;font-weight:700;margin-bottom:6px}
+.cbar a{color:#fff;text-decoration:none;min-height:32px;display:inline-flex;align-items:center}.cbar span{color:rgba(255,255,255,.75)}
+.cnav{margin-top:30px;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.ckc{display:flex;align-items:center;gap:10px;font-weight:700;margin-bottom:14px}.ckc input{width:22px;height:22px;margin:0}
+.cnb{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.cnb a{display:inline-flex;align-items:center;min-height:46px;padding:0 16px;border:1.5px solid var(--line);border-radius:8px;text-decoration:none;color:var(--ink);font-weight:700;max-width:100%}
+.cnb a.sig{background:var(--acc);border-color:var(--acc);color:#fff;margin-left:auto}
+.admbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;margin-bottom:12px;border-radius:8px;background:#fff7e0;color:#5a4300;border:1px solid #e5c56b;font-size:14px}
+.admbar a{color:#5a4300;font-weight:800}
+.subcap{margin-top:8px;min-height:42px;padding:0 16px;border:0;border-radius:6px;background:var(--acc,#e0412b);color:#fff;font:inherit;font-weight:800;cursor:pointer}
 .comp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-weight:700}
 .comp a,.comp button{min-height:42px;padding:0 14px;border:1.5px solid var(--line);border-radius:99px;background:var(--panel);color:var(--ink);font:inherit;font-size:14px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}
 </style>
@@ -72,23 +82,61 @@ header.hd p{margin:10px 0 0;color:rgba(255,255,255,.78);max-width:66ch}
 {
 const $=id=>document.getElementById(id),E=Notas.esc,id=Number(new URLSearchParams(location.search).get('id'));
 const art=$('art');
+let N=null,LECS=null;
 function cab(n){const a=Notas.AREAS[n.area]||Notas.AREAS.general;art.style.setProperty('--c',a[1]);document.title=n.titulo+' · '+document.title.split(' · ').pop();
-  return `<a class="vol" href="notas.html">← Todas las notas</a><div class="meta"><span class="ar">${E(a[0])}</span><span>${Notas.fecha(n.creado)}</span>${n.solo_premium?'<span class="nt-p">Premium</span>':''}</div>
+  let cb='';
+  if(n.curso&&LECS){const C=Notas.CURSOS[n.curso]||{titulo:'Curso'},i=LECS.findIndex(x=>x.id===n.id);cb=`<div class="cbar"><a href="curso.html?c=${encodeURIComponent(n.curso)}">📚 ${E(C.titulo)}</a><span>Lección ${i+1} de ${LECS.length}</span></div>`}
+  return `${cb||'<a class="vol" href="notas.html">← Todas las notas</a>'}<div class="meta"><span class="ar">${E(a[0])}</span>${n.creado?`<span>${Notas.fecha(n.creado)}</span>`:''}${n.solo_premium?'<span class="nt-p">Premium</span>':''}</div>
   <h1>${E(n.titulo)}</h1>${n.resumen?`<p class="res">${E(n.resumen)}</p>`:''}${n.imagen&&/^https:/.test(n.imagen)?`<img class="por" src="${E(n.imagen)}" alt="">`:''}`}
+function pie(n){if(!(n.curso&&LECS))return '';const i=LECS.findIndex(x=>x.id===n.id),ant=LECS[i-1],sig=LECS[i+1],hecho=Notas.progreso(n.curso).includes(n.id);
+  return `<div class="cnav"><label class="ckc"><input type="checkbox" id="hecho" ${hecho?'checked':''}> Marcar esta lección como completada</label>
+  <div class="cnb">${ant?`<a href="nota.html?id=${ant.id}">← ${E(ant.titulo)}</a>`:'<span></span>'}${sig?`<a class="sig" href="nota.html?id=${sig.id}">${E(sig.titulo)} →</a>`:`<a class="sig" href="curso.html?c=${encodeURIComponent(n.curso)}">Volver al curso →</a>`}</div></div>`}
 const comp=n=>{const u=location.href,t=n.titulo;return `<div class="comp">Compartir:<a href="https://wa.me/?text=${encodeURIComponent(t+' '+u)}" target="_blank" rel="noopener">WhatsApp</a><a href="https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(u)}" target="_blank" rel="noopener">LinkedIn</a><button type="button" id="cp">Copiar enlace</button></div>`};
-let hecho=false;
+const esAdmin=()=>!!(window.Cuenta&&Cuenta.estado&&Cuenta.estado.admin);
+function pintar(n){
+  art.innerHTML=cab(n)+`<div class="cuerpo" id="cu">${Notas.md(n.contenido)}</div>`+pie(n)+comp(n);Notas.formulas($('cu'));
+  if(n.estado!=='publicada')art.insertAdjacentHTML('afterbegin','<p class="lock" style="padding:10px"><b style="font-size:16px;margin:0">Borrador: solo tú lo ves</b></p>');
+  const adm=esAdmin();art.classList.toggle('ver-capturas',adm);
+  if(adm){
+    const nc=art.querySelectorAll('.captura').length;
+    art.insertAdjacentHTML('afterbegin',`<div class="admbar"><span>Modo administrador${nc?` · <b>${nc} captura${nc>1?'s':''} pendiente${nc>1?'s':''}</b> (solo tú las ves)`:''}</span><a href="editor.html#publicaciones">Editar en el editor</a></div>`);
+    art.querySelectorAll('.captura').forEach(c=>c.insertAdjacentHTML('beforeend','<button type="button" class="subcap">Subir captura aquí</button>'));
+  }
+}
 async function cargar(){
   if(!id){art.innerHTML='<a class="vol" href="notas.html">← Todas las notas</a><p>Esta nota no existe.</p>';return}
-  const L=await Notas.lista(200).catch(()=>[]),info=L.find(n=>n.id===id);
   const n=await Notas.una(id).catch(()=>null);
-  if(n){art.innerHTML=cab(n)+`<div class="cuerpo" id="cu">${Notas.md(n.contenido)}</div>`+comp(n);Notas.formulas($('cu'));
-    if(n.estado!=='publicada')art.insertAdjacentHTML('afterbegin','<p class="lock" style="padding:10px"><b style="font-size:16px;margin:0">Borrador: solo tú lo ves</b></p>');}
-  else if(info&&info.solo_premium){const st=window.Cuenta?Cuenta.estado:{};art.innerHTML=cab(info)+`<div class="lock"><b>🔒 Nota exclusiva para Premium</b>Activa Premium para leer la nota completa y usar todas las herramientas.<br>${st.user?'<button type="button" data-g="prem">Hazte Premium</button>':'<button type="button" data-g="reg">Crear cuenta</button><button type="button" class="o" data-g="log">Iniciar sesión</button>'}</div>`}
-  else {art.innerHTML='<a class="vol" href="notas.html">← Todas las notas</a><h1>Nota no encontrada</h1><p>Puede que se haya retirado. Revisa las demás notas.</p>';return}
-  hecho=true;
+  let info=null;
+  if(n&&n.curso)LECS=await Notas.lecciones(n.curso).catch(()=>null);
+  if(!n){
+    const L=await Notas.lista(200).catch(()=>[]);info=L.find(x=>x.id===id)||null;
+    if(!info)for(const c of Object.keys(Notas.CURSOS)){const ls=await Notas.lecciones(c).catch(()=>[]);const f=ls.find(x=>x.id===id);if(f){info={...f,curso:c,area:Notas.CURSOS[c].area};LECS=ls;break}}
+  }
+  N=n;
+  if(n)pintar(n);
+  else if(info&&info.solo_premium){const st=window.Cuenta?Cuenta.estado:{};art.innerHTML=cab(info)+`<div class="lock"><b>🔒 ${info.curso?'Lección':'Nota'} exclusiva para Premium</b>Activa Premium para ${info.curso?'seguir el curso completo':'leer la nota completa'} y usar todas las herramientas.<br>${st.user?'<button type="button" data-g="prem">Hazte Premium</button>':'<button type="button" data-g="reg">Crear cuenta</button><button type="button" class="o" data-g="log">Iniciar sesión</button>'}</div>`+pie(info)}
+  else {art.innerHTML='<a class="vol" href="notas.html">← Todas las notas</a><h1>Nota no encontrada</h1><p>Puede que se haya retirado. Revisa las demás notas.</p>'}
 }
+// Subir captura en el lugar del marcador (solo administrador)
+const fi=document.createElement('input');fi.type='file';fi.accept='image/png,image/jpeg,image/webp,image/gif';fi.hidden=true;document.body.appendChild(fi);
+let capIdx=-1,capBtn=null;
+fi.onchange=async()=>{const file=fi.files[0];fi.value='';if(!file||!N||capIdx<0)return;
+  if(file.size>2*1024*1024){alert('La imagen pesa más de 2 MB. Redúcela (por ejemplo, guardándola como JPG) e inténtalo de nuevo.');return}
+  capBtn.disabled=true;capBtn.textContent='Subiendo…';
+  const ext=(file.name.split('.').pop()||'png').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const ruta=`capturas/${N.id}-${Date.now()}.${ext}`;
+  const up=await Cuenta.sb.storage.from('medios').upload(ruta,file,{cacheControl:'31536000',upsert:false,contentType:file.type});
+  if(up.error){alert('No se pudo subir: '+up.error.message);capBtn.disabled=false;capBtn.textContent='Subir captura aquí';return}
+  const url=Cuenta.sb.storage.from('medios').getPublicUrl(ruta).data.publicUrl;
+  let k=-1;const lin=N.contenido.split('\n').map(l=>{const m=l.match(/^@captura\s*(.*)/);if(!m)return l;k++;return k===capIdx?`![${m[1].replace(/[\[\]]/g,'')}](${url})`:l});
+  const nuevo=lin.join('\n');
+  const {error}=await Cuenta.sb.from('publicaciones').update({contenido:nuevo}).eq('id',N.id);
+  if(error){alert('La imagen se subió pero no se pudo guardar en la lección: '+error.message);return}
+  N.contenido=nuevo;const y=scrollY;pintar(N);scrollTo(0,y)};
 art.addEventListener('click',e=>{const g=e.target.closest('[data-g]');if(g&&window.Cuenta){const k=g.dataset.g;k==='reg'?Cuenta.abrirRegistro():k==='log'?Cuenta.abrirLogin():Cuenta.abrirPremium()}
-  if(e.target.id==='cp'){navigator.clipboard&&navigator.clipboard.writeText(location.href);e.target.textContent='Enlace copiado ✓'}});
+  if(e.target.id==='cp'){navigator.clipboard&&navigator.clipboard.writeText(location.href);e.target.textContent='Enlace copiado ✓'}
+  const sb=e.target.closest('.subcap');if(sb){capBtn=sb;capIdx=+sb.closest('.captura').dataset.cap;fi.click()}});
+art.addEventListener('change',e=>{if(e.target.id==='hecho'&&N)Notas.marcar(N.curso,N.id,e.target.checked)});
 if(window.Cuenta&&Cuenta.listo)Cuenta.alCambiar(()=>cargar());else cargar();
 }
 </script>
