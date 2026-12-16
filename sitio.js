@@ -19,7 +19,7 @@
     "Merriweather": "Merriweather:wght@400;700;900",
   };
   const SECCIONES = [
-    ["cifras", "Cifras"], ["areas", "Áreas y buscador"], ["novedades", "Novedades"], ["cursos", "Curso de ETABS"],
+    ["cifras", "Cifras"], ["areas", "Áreas y buscador"], ["novedades", "Novedades"],
     ["estructuras", "Estructuras"], ["suelos-area", "Suelos y cimentaciones"], ["hidraulica-area", "Hidráulica"],
     ["gestion", "Gestión de proyectos"], ["ruta", "Ruta del proyecto"], ["planes", "Planes"], ["perfil", "Perfil"],
   ];

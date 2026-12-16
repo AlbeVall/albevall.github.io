@@ -147,7 +147,7 @@ label.f textarea{min-height:70px;resize:vertical}
     <h2 id="p-tit-form">Nueva nota</h2>
     <label class="f">Título<input id="p-tit" maxlength="160"></label>
     <div class="cols"><label class="f">Área<select id="p-area"></select></label><label class="f">Estado<select id="p-est"><option value="borrador">Borrador (solo tú la ves)</option><option value="publicada">Publicada</option></select></label></div>
-    <div class="cols"><label class="f">Curso<select id="p-curso"><option value="">Ninguno (nota normal)</option></select></label><label class="f">N.° de lección<input id="p-orden" type="number" min="0" step="1" inputmode="numeric" placeholder="0, 1, 2…"></label></div>
+    <div class="cols" hidden><label class="f">Curso<select id="p-curso"><option value="">Ninguno (nota normal)</option></select></label><label class="f">N.° de lección<input id="p-orden" type="number" min="0" step="1" inputmode="numeric" placeholder="0, 1, 2…"></label></div>
     <label class="f">Resumen (aparece en la tarjeta)<textarea id="p-res" maxlength="400" style="min-height:60px"></textarea></label>
     <label class="f">Imagen de portada (opcional)</label>
     <div class="up"><img id="p-img-v" alt="" hidden><button class="b" type="button" id="p-img-sub">Subir imagen</button><button class="b no" type="button" id="p-img-del" hidden>Quitar</button><input type="file" id="p-img-file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></div>
@@ -186,7 +186,7 @@ const DEF_COL={acc:'#e0412b',bp:'#123a63',c1:'#e0412b',c2:'#c58a3d',c3:'#3a9ad9'
 const PRESETS=[['Original',DEF_COL],['Verde obra',{acc:'#1f8a4c',bp:'#16302a',c1:'#d9482b',c2:'#b9862f',c3:'#2f8fc7',c4:'#1f8a4c'}],['Grafito',{acc:'#f59e0b',bp:'#1f2937',c1:'#ef4444',c2:'#d4a056',c3:'#38bdf8',c4:'#22c55e'}],['Vino',{acc:'#9f1239',bp:'#2b1d3a',c1:'#be123c',c2:'#b7791f',c3:'#2b6cb0',c4:'#2f855a'}],['Océano',{acc:'#0891b2',bp:'#0b3b4f',c1:'#e05a2b',c2:'#c58a3d',c3:'#0891b2',c4:'#16a34a'}]];
 const FUENTES=['Schibsted Grotesk','Inter','Poppins','Montserrat','Source Sans 3','Roboto Slab','Merriweather'];
 const TEXTOS=[['hero_k','Línea superior de la bienvenida',0],['hero_titulo','Título de bienvenida',0],['hero_lead','Párrafo principal',1],['hero_p2','Segundo párrafo',1],['hero_p3','Tercer párrafo',1],['areas_titulo','Título de la sección de áreas',0],['areas_sub','Descripción de las áreas',1],['ruta_titulo','Título de la ruta del proyecto',0],['ruta_sub','Descripción de la ruta',1]];
-const SECC=[['cifras','Cifras'],['areas','Áreas y buscador'],['novedades','Novedades (notas)'],['cursos','Curso de ETABS'],['estructuras','Estructuras'],['suelos-area','Suelos y cimentaciones'],['hidraulica-area','Hidráulica'],['gestion','Gestión de proyectos'],['ruta','Ruta del proyecto'],['planes','Planes'],['perfil','Perfil']];
+const SECC=[['cifras','Cifras'],['areas','Áreas y buscador'],['novedades','Novedades (notas)'],['estructuras','Estructuras'],['suelos-area','Suelos y cimentaciones'],['hidraulica-area','Hidráulica'],['gestion','Gestión de proyectos'],['ruta','Ruta del proyecto'],['planes','Planes'],['perfil','Perfil']];
 let A={},guardado={},mod=false,tab='dis',orig={};
 const est=(t,m)=>{$('st').textContent=t;$('st').className='st'+(m?' mod':'')};
 const aviso=t=>{$('aviso').textContent=t};
