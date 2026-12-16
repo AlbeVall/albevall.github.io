@@ -96,12 +96,16 @@ li.ck.ok::before{background:var(--ok,#1d6f42);border-color:var(--ok,#1d6f42)}
     return r.ok ? r.json() : [];
   }
   const CURSOS = {
+    "etabs-edificio": {
+      titulo: "ETABS: análisis y diseño sísmico de un edificio de departamentos de 8 pisos",
+      sub: "Del predimensionamiento al diseño: modela en ETABS un edificio de departamentos de 8 pisos con placas y comprueba que cumple la E.030-2026, la E.020 y la E.060.",
+      nivel: "Intermedio", area: "estructuras",
+      aprendes: ["Estructurar un edificio con placas, columnas y vigas, y predimensionarlo", "Configurar ETABS con 8 pisos, materiales, secciones, placas malladas y losas aligeradas", "Asignar cargas según la E.020 y definir la masa sísmica", "Hacer el análisis estático y el modal espectral con sismo en dos direcciones", "Verificar masa participativa, cortante mínimo, derivas, piso blando, torsión y sistema estructural", "Diseñar vigas, columnas y placas con las combinaciones y factores de la E.060"],
+      requisitos: ["ETABS 20 o posterior instalado", "Conocimientos básicos de concreto armado y análisis sísmico", "Normas E.020, E.030-2026 y E.060 a la mano"],
+    },
     "etabs-vivienda": {
       titulo: "ETABS: análisis y diseño sísmico de una vivienda",
-      sub: "Del predimensionamiento al diseño: modela en ETABS una vivienda de concreto armado y comprueba que cumple la E.030-2026, la E.020 y la E.060.",
-      nivel: "Intermedio", area: "estructuras",
-      aprendes: ["Configurar ETABS con unidades, ejes, pisos, materiales y secciones", "Modelar columnas, vigas, losas aligeradas y diafragmas rígidos", "Asignar cargas según la E.020 y definir la masa sísmica", "Hacer el análisis estático y el modal espectral con sismo en dos direcciones", "Verificar masa participativa, cortante mínimo, derivas e irregularidades", "Diseñar vigas y columnas con las combinaciones y factores de la E.060"],
-      requisitos: ["ETABS 20 o posterior instalado", "Conocimientos básicos de concreto armado", "Normas E.020, E.030-2026 y E.060 a la mano"],
+      sub: "Versión anterior del curso.", nivel: "Intermedio", area: "estructuras", aprendes: [], requisitos: [],
     },
   };
   async function lecciones(curso) {
