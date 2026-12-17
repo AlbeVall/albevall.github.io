@@ -191,70 +191,18 @@ dialog.zoom p{color:#fff;margin:0;padding:12px 16px}
 </dialog>
 
 <script src="config.js"></script>
-<script>
-// =====================================================================
-//  CATÁLOGO · edite solo este bloque para agregar o cambiar productos
-//  Capturas: suba las imágenes a la carpeta img/servicios/ con los
-//  nombres indicados. Si una imagen falta, simplemente no se muestra.
-// =====================================================================
-window.CATALOGO = {
-  // Correo para recibir pedidos (déjelo vacío "" para mostrar solo WhatsApp)
-  CORREO: (window.CONFIG && window.CONFIG.CORREO) || "",
-
-  PRODUCTOS: [
-    {
-      id: "acero-estructural",
-      nombre: "Acero Estructural para Revit",
-      version: "1.2",
-      precio: "Consultar",            // p. ej. "S/ 150"
-      precioNota: "pago único",
-      resumen: "Coloca el acero de refuerzo en vigas, columnas, zapatas, losas aligeradas y macizas con un clic, " +
-               "calcula la cuantía mínima y la distribución de estribos según la Norma E.060.",
-      revit: ["2023", "2024", "2025", "2026", "2027"],
-      requisitos: [
-        "Windows 10/11 y Autodesk Revit 2023 a 2027",
-        "Diámetros en pulgadas: 3/8\", 1/2\", 5/8\", 3/4\", 1\"…",
-        "Estribos E.060 por sistema estructural (muros, dual, pórticos)",
-        "Tabla de revisión editable antes de colocar el acero",
-        "Instalador y guía de uso en español",
-        "Licencia ligada a tu cuenta de Cálculo vivo"
-      ],
-      capturas: [
-        { src: "", nota: "<b>Esquema:</b> estribos con zonas de confinamiento en cada extremo (1@5, n@10, resto@20) y barras longitudinales." },
-        { src: "img/servicios/acero-cinta.png", nota: "<b>Pestaña Acero Estructural</b> en la cinta de Revit con un botón por elemento." },
-        { src: "img/servicios/acero-viga.png", nota: "<b>Vigas:</b> acero superior, inferior y estribos con distribución E.060 calculada por viga." },
-        { src: "img/servicios/acero-columna.png", nota: "<b>Columnas por tramo de niveles:</b> Lo por piso, estribos en el nudo y empalmes." },
-        { src: "img/servicios/acero-tabla.png", nota: "<b>Tabla editable:</b> propuesta por cuantía mínima; cambia Ø o N° y la cuantía se recalcula." },
-        { src: "img/servicios/acero-losa.png", nota: "<b>Losas:</b> viguetas, bastones y temperatura en aligeradas; mallas en losas macizas." },
-        { src: "img/servicios/acero-resumen.png", nota: "<b>Resumen final</b> con la distribución aplicada y las verificaciones E.060." }
-      ],
-      funciones: [
-        ["Vigas", "Barras superiores e inferiores por cuantía mínima y estribos con zona 2h, d/4, 10db/8db, 24dbe."],
-        ["Columnas", "Cuantía 1 % o la que indiques, de un nivel a otro, con Lo, nudo y empalmes por piso."],
-        ["Zapatas", "Parrilla inferior (y superior opcional) con espaciamiento para 0.0018·b·h."],
-        ["Losa aligerada", "Acero por vigueta, bastones en los extremos y acero de temperatura."],
-        ["Losa maciza", "Refuerzo por área con malla inferior y superior, para cualquier contorno."],
-        ["Verificación E.060", "Avisos de cuantías, diámetros mínimos de estribo y ganchos sísmicos."]
-      ]
-    }
-  ],
-
-  SERVICIOS: [
-    ["Complementos de Revit a medida", "Automatiza las tareas repetitivas de tu oficina: armado, metrados, planos o revisiones."],
-    ["Herramientas de cálculo a medida", "Hojas y calculadoras web con la normativa peruana para tu equipo o tu proyecto."]
-  ]
-};
-</script>
+<script src="servicios-datos.js"></script>
 <script src="sitio.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script src="cuenta.js"></script>
 <script>
 {
-const C = window.CONFIG || {}, K = window.CATALOGO;
+const C = window.CONFIG || {};
+let K = window.SERVICIOS_DEFECTO;
 const WA = (C.WHATSAPP || "51927871123").replace(/\D/g, "");
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const notaHtml = t => esc(t).replace(/&lt;(\/?)(b|em)&gt;/g, "<$1$2>");   // solo permite <b> y <em>
+const notaHtml = t => esc(t).replace(/&lt;(\/?)(b|em)&gt;/g, "<$1$2>").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");   // <b>, <em> o **negrita**
 $("yr").textContent = new Date().getFullYear();
 
 // Esquema dibujado (se muestra aunque aún no haya capturas)
@@ -270,33 +218,42 @@ const ESQUEMA = `<svg viewBox="0 0 640 400" role="img" aria-label="Esquema de vi
 <g fill="#e0412b"><circle cx="24" cy="24" r="6"/><circle cx="116" cy="24" r="6"/><circle cx="24" cy="66" r="6"/><circle cx="116" cy="66" r="6"/></g></g>
 <text x="400" y="340" font-family="Schibsted Grotesk,sans-serif" font-size="15" fill="#123a63" font-weight="700">Sección</text></svg>`;
 
-const media = src => src ? `<img src="${esc(src)}" alt="" loading="lazy">` : ESQUEMA;
+const srcOk = v => /^https:\/\/[^\s"'<>]+$/i.test(v || "") || /^img\/[\w\/.-]+$/.test(v || "");
+const media = src => srcOk(src) ? `<img src="${esc(src)}" alt="" loading="lazy">` : ESQUEMA;
 
+function pintarTodo() {
 // ---------- productos ----------
-$("productos").innerHTML = K.PRODUCTOS.map((p, i) => `
-<article class="prod" id="${esc(p.id)}" data-i="${i}">
-  <div class="gal">
-    <div class="main" role="button" tabindex="0" aria-label="Ver captura en grande">${media(p.capturas[0]?.src)}</div>
-    <p class="nota">${notaHtml(p.capturas[0]?.nota || "")}</p>
-    <div class="thumbs">${p.capturas.map((c, j) => `<button type="button" data-j="${j}" class="${j ? "" : "on"}" aria-label="Captura ${j + 1}">${media(c.src)}</button>`).join("")}</div>
-  </div>
-  <div class="info">
-    <h3>${esc(p.nombre)}</h3>
-    <div class="tags"><span class="tag n">v${esc(p.version)}</span>${p.revit.map(v => `<span class="tag">Revit ${esc(v)}</span>`).join("")}</div>
-    <p>${esc(p.resumen)}</p>
-    <ul class="req">${p.requisitos.map(r => `<li>${esc(r)}</li>`).join("")}</ul>
-    <div class="precio"><b>${esc(p.precio)}</b><span>${esc(p.precioNota)}</span></div>
-    <div class="btns"><button class="btn" type="button" data-comprar="${i}">Comprar complemento</button><a class="btn o" href="#f-${esc(p.id)}">Ver qué hace</a></div>
-  </div>
-</article>
-<div class="feats" id="f-${esc(p.id)}">${p.funciones.map(([t, d]) => `<div class="feat"><h4>${esc(t)}</h4><p>${esc(d)}</p></div>`).join("")}</div>`).join("");
-
-// capturas que no existan: se ocultan (y si falla la principal, se pasa a la siguiente)
-const revisarThumbs = t => { t.hidden = [...t.children].filter(b => !b.hidden).length < 2 };
-document.querySelectorAll(".thumbs img").forEach(img => img.addEventListener("error", () => {
-  const b = img.closest("button"); if (!b) return; b.hidden = true; revisarThumbs(b.parentElement);
-}));
-document.querySelectorAll(".thumbs").forEach(revisarThumbs);
+  $("productos").innerHTML = (K.PRODUCTOS || []).map((p, i) => `
+  <article class="prod" id="${esc(p.id)}" data-i="${i}">
+    <div class="gal">
+      <div class="main" role="button" tabindex="0" aria-label="Ver captura en grande">${p.capturas.length ? media(p.capturas[0].src) : ESQUEMA}</div>
+      <p class="nota">${notaHtml(p.capturas[0]?.nota || "")}</p>
+      <div class="thumbs">${p.capturas.map((c, j) => `<button type="button" data-j="${j}" class="${j ? "" : "on"}" aria-label="Captura ${j + 1}">${media(c.src)}</button>`).join("")}</div>
+    </div>
+    <div class="info">
+      <h3>${esc(p.nombre)}</h3>
+      <div class="tags"><span class="tag n">v${esc(p.version)}</span>${p.revit.map(v => `<span class="tag">Revit ${esc(v)}</span>`).join("")}</div>
+      <p>${esc(p.resumen)}</p>
+      <ul class="req">${p.requisitos.map(r => `<li>${esc(r)}</li>`).join("")}</ul>
+      <div class="precio"><b>${esc(p.precio)}</b><span>${esc(p.precioNota)}</span></div>
+      <div class="btns"><button class="btn" type="button" data-comprar="${i}">Comprar complemento</button><a class="btn o" href="#f-${esc(p.id)}">Ver qué hace</a></div>
+    </div>
+  </article>
+  <div class="feats" id="f-${esc(p.id)}">${p.funciones.map(([t, d]) => `<div class="feat"><h4>${esc(t)}</h4><p>${esc(d)}</p></div>`).join("")}</div>`).join("");
+  
+  // capturas que no existan: se ocultan (y si falla la principal, se pasa a la siguiente)
+  const revisarThumbs = t => { t.hidden = [...t.children].filter(b => !b.hidden).length < 2 };
+  document.querySelectorAll(".thumbs img").forEach(img => img.addEventListener("error", () => {
+    const b = img.closest("button"); if (!b) return; b.hidden = true; revisarThumbs(b.parentElement);
+  }));
+  document.querySelectorAll(".thumbs").forEach(revisarThumbs);
+  
+  // ---------- servicios ----------
+  $("serv").innerHTML = (K.SERVICIOS || []).map(([t, d]) => `<article><h3>${esc(t)}</h3><p>${esc(d)}</p>
+    <a class="btn o" href="https://wa.me/${WA}?text=${encodeURIComponent(`Hola Guilber, vi tu página Cálculo vivo y quiero cotizar: ${t}.`)}" target="_blank" rel="noopener">Solicitar cotización</a></article>`).join("");
+  $("servicios").hidden = !(K.SERVICIOS || []).length;
+  if (!K.CORREO && !C.CORREO) $("btnMail").hidden = true; else $("btnMail").hidden = false;
+}
 
 function mostrar(art, j) {
   const p = K.PRODUCTOS[+art.dataset.i], c = p.capturas[j];
@@ -316,17 +273,13 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches(".gal .main")) { e.preventDefault(); zoom(e.target.closest(".prod")) } });
 function zoom(art) {
-  const p = K.PRODUCTOS[+art.dataset.i], c = p.capturas[+(art.querySelector(".main").dataset.j || 0)];
+  const p = K.PRODUCTOS[+art.dataset.i], c = p.capturas[+(art.querySelector(".main").dataset.j || 0)] || { src: "", nota: "" };
   $("zoomImg").innerHTML = media(c.src); $("zoomNota").innerHTML = notaHtml(c.nota); $("dlgZoom").showModal();
 }
 
-// ---------- servicios ----------
-$("serv").innerHTML = K.SERVICIOS.map(([t, d]) => `<article><h3>${esc(t)}</h3><p>${esc(d)}</p>
-  <a class="btn o" href="https://wa.me/${WA}?text=${encodeURIComponent(`Hola Guilber, vi tu página Cálculo vivo y quiero cotizar: ${t}.`)}" target="_blank" rel="noopener">Solicitar cotización</a></article>`).join("");
-
 // ---------- compra ----------
 let prod = null;
-if (!K.CORREO) $("btnMail").hidden = true;
+const correo = () => K.CORREO || C.CORREO || "";
 function abrirCompra(i) {
   prod = K.PRODUCTOS[i];
   $("dcT").textContent = "Comprar · " + prod.nombre;
@@ -360,11 +313,21 @@ $("fCompra").addEventListener("click", e => {
   const t = mensaje(f);
   const url = b.dataset.via === "wa"
     ? `https://wa.me/${WA}?text=${encodeURIComponent(t)}`
-    : `mailto:${K.CORREO}?subject=${encodeURIComponent("Compra: " + prod.nombre)}&body=${encodeURIComponent(t.replace(/\*/g, ""))}`;
+    : `mailto:${correo()}?subject=${encodeURIComponent("Compra: " + prod.nombre)}&body=${encodeURIComponent(t.replace(/\*/g, ""))}`;
   window.open(url, b.dataset.via === "wa" ? "_blank" : "_self");
   $("dcOk").hidden = false;
 });
 $("fCompra").addEventListener("submit", e => e.preventDefault());
+
+// ---------- contenido guardado desde el panel (tabla ajustes, clave "servicios") ----------
+pintarTodo();
+if (C.SUPABASE_URL && C.SUPABASE_KEY) {
+  const ctl = new AbortController(); setTimeout(() => ctl.abort(), 6000);
+  fetch(`${C.SUPABASE_URL}/rest/v1/ajustes?clave=eq.servicios&select=valor`, { headers: { apikey: C.SUPABASE_KEY }, signal: ctl.signal })
+    .then(r => r.ok ? r.json() : [])
+    .then(d => { const v = d && d[0] && d[0].valor; if (v && Array.isArray(v.PRODUCTOS)) { K = v; pintarTodo(); } })
+    .catch(() => {});
+}
 }
 </script>
 </body>

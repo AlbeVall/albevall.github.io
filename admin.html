@@ -32,7 +32,7 @@ header{background:linear-gradient(rgba(255,255,255,.09) 1px,transparent 1px) 0 0
 header h1{font-size:clamp(28px,4.5vw,42px)}
 header p{margin:8px 0 0;color:rgba(255,255,255,.75)}
 </style>
-<nav><div class="wrap"><a href="index.html">← Volver al sitio</a><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><a href="editor.html" style="border:1.5px solid rgba(255,255,255,.6);border-radius:6px;padding:0 12px">Editor de contenido →</a><div data-cuenta style="display:flex;gap:8px"></div></div></div></nav>
+<nav><div class="wrap"><a href="index.html">← Volver al sitio</a><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><a href="servicios-editor.html" style="border:1.5px solid rgba(255,255,255,.6);border-radius:6px;padding:0 12px">Servicios y ventas →</a><a href="editor.html" style="border:1.5px solid rgba(255,255,255,.6);border-radius:6px;padding:0 12px">Editor de contenido →</a><div data-cuenta style="display:flex;gap:8px"></div></div></div></nav>
 <header><div class="wrap"><h1>Panel de administración</h1><p>Verifica los pagos por Yape o Plin, activa el plan Premium anual y las licencias de complementos.</p></div></header>
 
 <style>
@@ -79,6 +79,10 @@ input[type=search]{min-height:44px;padding:8px 12px;font:inherit;font-size:16px;
       <h2>Usuarios <input type="search" id="q" placeholder="Buscar por nombre o correo" aria-label="Buscar usuario"></h2>
       <div class="scroll"><table class="stack"><thead><tr><th>Nombre</th><th>Correo</th><th>Registro</th><th>Plan</th><th>Vence</th><th>Acción</th></tr></thead><tbody id="us"></tbody></table></div>
     </section>
+    <section class="card" style="margin-top:20px">
+      <h2>Página Servicios y ventas <a class="b ok" href="servicios-editor.html" style="text-decoration:none;display:inline-flex;align-items:center">Editar capturas, notas y precios →</a></h2>
+      <p class="vacio" style="margin:0">Sube las capturas de tus complementos, escribe sus notas y cambia precios, textos y servicios. Los cambios se publican al guardar.</p>
+    </section>
     <section class="card" style="margin-top:20px" id="licencias">
       <h2>Licencias de complementos</h2>
       <form id="flic" class="lic-f">
@@ -97,6 +101,7 @@ input[type=search]{min-height:44px;padding:8px 12px;font:inherit;font-size:16px;
 </main>
 
 <script src="config.js"></script>
+<script src="servicios-datos.js"></script>
 <script src="sitio.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script src="cuenta.js"></script>
@@ -105,6 +110,7 @@ input[type=search]{min-height:44px;padding:8px 12px;font:inherit;font-size:16px;
 const $=id=>document.getElementById(id);
 let U=[],S=[],LIC=[];
 const PRODUCTOS={'acero-estructural':'Acero Estructural para Revit'};
+(window.SERVICIOS_DEFECTO?.PRODUCTOS||[]).forEach(p=>PRODUCTOS[p.id]=p.nombre);
 const vig=u=>u.plan==='premium'&&u.premium_hasta&&new Date(u.premium_hasta)>new Date();
 const cel=(tr,t)=>{const td=document.createElement('td');if(t instanceof Node)td.append(t);else td.textContent=t??'';tr.appendChild(td);return td};
 const btn=(t,c,f)=>{const b=document.createElement('button');b.className='b '+c;b.textContent=t;b.onclick=f;return b};
@@ -116,7 +122,11 @@ async function cargar(){
   const [p,s,l]=await Promise.all([sb.from('perfiles').select('*').order('creado',{ascending:false}),sb.from('solicitudes_pago').select('*').eq('estado','pendiente').order('creado'),
     sb.from('licencias').select('*, licencia_pcs(*)').order('creado',{ascending:false})]);
   if(p.error)return err(p.error);if(s.error)return err(s.error);
-  U=p.data;S=s.data;LIC=l.error?null:l.data;pintar();
+  U=p.data;S=s.data;LIC=l.error?null:l.data;
+  const c=await sb.from('ajustes').select('valor').eq('clave','servicios').maybeSingle();
+  (c.data?.valor?.PRODUCTOS||[]).forEach(x=>{if(x&&/^[a-z0-9-]{2,40}$/.test(x.id))PRODUCTOS[x.id]=x.nombre||x.id});
+  const sel=$('licProd'),v=sel.value;sel.innerHTML='';Object.entries(PRODUCTOS).forEach(([k,n])=>{const o=document.createElement('option');o.value=k;o.textContent=n;sel.appendChild(o)});if(v&&PRODUCTOS[v])sel.value=v;
+  pintar();
 }
 function pintar(){
   const prem=U.filter(vig).length;
@@ -159,7 +169,7 @@ function pintarLicencias(){
       :btn('Reactivar','ok',async()=>{const {error}=await Cuenta.sb.rpc('admin_estado_licencia',{p_licencia:l.id,p_activa:true});if(error)return err(error);cargar()}));
     tb.appendChild(tr)});
 }
-$('licProd').innerHTML=Object.entries(PRODUCTOS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+
 $('flic').addEventListener('submit',async e=>{e.preventDefault();
   const mail=$('licMail').value.trim().toLowerCase();const u=U.find(x=>(x.email||'').toLowerCase()===mail);
   if(!u)return alertBox('No hay ninguna cuenta registrada con '+mail+'. El cliente debe crear su cuenta primero.');
