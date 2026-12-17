@@ -33,7 +33,7 @@ header h1{font-size:clamp(28px,4.5vw,42px)}
 header p{margin:8px 0 0;color:rgba(255,255,255,.75)}
 </style>
 <nav><div class="wrap"><a href="index.html">← Volver al sitio</a><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><a href="editor.html" style="border:1.5px solid rgba(255,255,255,.6);border-radius:6px;padding:0 12px">Editor de contenido →</a><div data-cuenta style="display:flex;gap:8px"></div></div></div></nav>
-<header><div class="wrap"><h1>Panel de administración</h1><p>Verifica los pagos por Yape o Plin y activa el plan Premium anual.</p></div></header>
+<header><div class="wrap"><h1>Panel de administración</h1><p>Verifica los pagos por Yape o Plin, activa el plan Premium anual y las licencias de complementos.</p></div></header>
 
 <style>
 main{padding:24px 16px 48px;display:grid;gap:20px}
@@ -57,6 +57,14 @@ input[type=search]{min-height:44px;padding:8px 12px;font:inherit;font-size:16px;
 .vacio{color:var(--mute);padding:12px 0}
 #aviso{padding:16px;border-radius:8px;background:var(--panel);border:1px solid var(--line)}
 #aviso:empty{display:none}
+.lic-f{display:grid;grid-template-columns:2fr 1.6fr .8fr 2fr auto;gap:10px;align-items:end;margin-bottom:8px}
+@media(max-width:900px){.lic-f{grid-template-columns:1fr 1fr}}
+.lic-f label{display:grid;gap:4px;font-size:13px;color:var(--mute);font-weight:600}
+.lic-f input,.lic-f select{min-height:44px;padding:8px 10px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink)}
+.pcs{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.pcs li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}
+.pcs small{color:var(--mute)}
+.tag.off{background:var(--acc);color:#fff}
 </style>
 <main class="wrap">
   <div id="aviso">Cargando…</div>
@@ -71,6 +79,20 @@ input[type=search]{min-height:44px;padding:8px 12px;font:inherit;font-size:16px;
       <h2>Usuarios <input type="search" id="q" placeholder="Buscar por nombre o correo" aria-label="Buscar usuario"></h2>
       <div class="scroll"><table class="stack"><thead><tr><th>Nombre</th><th>Correo</th><th>Registro</th><th>Plan</th><th>Vence</th><th>Acción</th></tr></thead><tbody id="us"></tbody></table></div>
     </section>
+    <section class="card" style="margin-top:20px" id="licencias">
+      <h2>Licencias de complementos</h2>
+      <form id="flic" class="lic-f">
+        <label>Correo del cliente<input type="email" id="licMail" list="licMails" required placeholder="cliente@correo.com" autocomplete="off"></label>
+        <datalist id="licMails"></datalist>
+        <label>Complemento<select id="licProd"></select></label>
+        <label>Computadoras<input type="number" id="licPcs" min="1" max="20" value="1"></label>
+        <label>Nota (opcional)<input id="licNota" maxlength="200" placeholder="Yape 12/12 · op. 123456"></label>
+        <button class="b ok" type="submit">Dar licencia</button>
+      </form>
+      <p class="vacio" style="margin:0 0 8px">El cliente debe tener una cuenta en el sitio. Si ya tiene la licencia, se actualiza el número de computadoras y se reactiva.</p>
+      <div class="scroll"><table class="stack"><thead><tr><th>Cliente</th><th>Complemento</th><th>Estado</th><th>Computadoras activadas</th><th>Acción</th></tr></thead><tbody id="lic"></tbody></table></div>
+      <p class="vacio" id="licv" hidden>Aún no hay licencias.</p>
+    </section>
   </div>
 </main>
 
@@ -81,7 +103,8 @@ input[type=search]{min-height:44px;padding:8px 12px;font:inherit;font-size:16px;
 <script>
 {
 const $=id=>document.getElementById(id);
-let U=[],S=[];
+let U=[],S=[],LIC=[];
+const PRODUCTOS={'acero-estructural':'Acero Estructural para Revit'};
 const vig=u=>u.plan==='premium'&&u.premium_hasta&&new Date(u.premium_hasta)>new Date();
 const cel=(tr,t)=>{const td=document.createElement('td');if(t instanceof Node)td.append(t);else td.textContent=t??'';tr.appendChild(td);return td};
 const btn=(t,c,f)=>{const b=document.createElement('button');b.className='b '+c;b.textContent=t;b.onclick=f;return b};
@@ -90,14 +113,15 @@ function alertBox(t){const a=$('aviso');a.textContent=t;setTimeout(()=>{if(a.tex
 
 async function cargar(){
   const sb=Cuenta.sb;
-  const [p,s]=await Promise.all([sb.from('perfiles').select('*').order('creado',{ascending:false}),sb.from('solicitudes_pago').select('*').eq('estado','pendiente').order('creado')]);
+  const [p,s,l]=await Promise.all([sb.from('perfiles').select('*').order('creado',{ascending:false}),sb.from('solicitudes_pago').select('*').eq('estado','pendiente').order('creado'),
+    sb.from('licencias').select('*, licencia_pcs(*)').order('creado',{ascending:false})]);
   if(p.error)return err(p.error);if(s.error)return err(s.error);
-  U=p.data;S=s.data;pintar();
+  U=p.data;S=s.data;LIC=l.error?null:l.data;pintar();
 }
 function pintar(){
   const prem=U.filter(vig).length;
   $('kp').innerHTML='';
-  [['Usuarios',U.length],['Premium vigentes',prem,'a'],['Gratis',U.length-prem],['Pagos por revisar',S.length,'a']].forEach(([l,v,c])=>{const d=document.createElement('div');if(c)d.className=c;const b=document.createElement('b');b.textContent=v;const sp=document.createElement('span');sp.textContent=l;d.append(b,sp);$('kp').appendChild(d)});
+  [['Usuarios',U.length],['Premium vigentes',prem,'a'],['Gratis',U.length-prem],['Pagos por revisar',S.length,'a'],['Licencias activas',(LIC||[]).filter(l=>l.activa).length]].forEach(([l,v,c])=>{const d=document.createElement('div');if(c)d.className=c;const b=document.createElement('b');b.textContent=v;const sp=document.createElement('span');sp.textContent=l;d.append(b,sp);$('kp').appendChild(d)});
   const byId=Object.fromEntries(U.map(u=>[u.id,u]));
   const sol=$('sol');sol.innerHTML='';$('solv').hidden=S.length>0;
   S.forEach(r=>{const tr=document.createElement('tr');const u=byId[r.user_id]||{};
@@ -108,7 +132,39 @@ function pintar(){
       btn('Rechazar','no',async e=>{const b=e.currentTarget;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='¿Rechazar?';return}const {error}=await Cuenta.sb.rpc('rechazar_solicitud',{p_solicitud:r.id});if(error)return err(error);cargar()}));
     sol.appendChild(tr)});
   pintarUsuarios();
+  pintarLicencias();
 }
+function pintarLicencias(){
+  const tb=$('lic');tb.innerHTML='';
+  if(LIC===null){$('licv').hidden=false;$('licv').textContent='Falta ejecutar licencias.sql en Supabase para usar esta sección.';return}
+  $('licv').hidden=LIC.length>0;
+  const byId=Object.fromEntries(U.map(u=>[u.id,u]));
+  $('licMails').innerHTML='';U.forEach(u=>{if(u.email){const o=document.createElement('option');o.value=u.email;o.label=u.nombre||'';$('licMails').appendChild(o)}});
+  LIC.forEach(l=>{const u=byId[l.user_id]||{};const tr=document.createElement('tr');const pcs=l.licencia_pcs||[];
+    cel(tr,(u.nombre||'—')+' · '+(u.email||l.user_id));
+    cel(tr,(PRODUCTOS[l.producto]||l.producto)+(l.nota?' — '+l.nota:''));
+    const t=document.createElement('span');t.className='tag'+(l.activa?' p':' off');t.textContent=l.activa?'ACTIVA':'DESACTIVADA';cel(tr,t);
+    const ul=document.createElement('ul');ul.className='pcs';
+    const h=document.createElement('li');h.innerHTML='<b></b>';h.firstChild.textContent=pcs.length+' de '+l.max_pcs;ul.appendChild(h);
+    pcs.forEach(pc=>{const li=document.createElement('li');const n=document.createElement('span');n.textContent=pc.pc_nombre||pc.pc_id;
+      const sm=document.createElement('small');sm.textContent='uso: '+new Date(pc.ultimo_uso).toLocaleDateString('es-PE');
+      li.append(n,sm,btn('Liberar','no',async e=>{const b=e.currentTarget;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='¿Liberar?';return}
+        const {error}=await Cuenta.sb.rpc('admin_liberar_pc',{p_pc:pc.id});if(error)return err(error);alertBox('Computadora liberada: '+(pc.pc_nombre||''));cargar()}));
+      ul.appendChild(li)});
+    cel(tr,ul);
+    const td=cel(tr,'');
+    td.append(btn('+1 PC','',async()=>{const {error}=await Cuenta.sb.rpc('admin_dar_licencia',{p_user:l.user_id,p_producto:l.producto,p_max_pcs:l.max_pcs+1,p_nota:null});if(error)return err(error);cargar()}));
+    td.append(l.activa
+      ?btn('Desactivar','no',async e=>{const b=e.currentTarget;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='¿Desactivar?';return}const {error}=await Cuenta.sb.rpc('admin_estado_licencia',{p_licencia:l.id,p_activa:false});if(error)return err(error);cargar()})
+      :btn('Reactivar','ok',async()=>{const {error}=await Cuenta.sb.rpc('admin_estado_licencia',{p_licencia:l.id,p_activa:true});if(error)return err(error);cargar()}));
+    tb.appendChild(tr)});
+}
+$('licProd').innerHTML=Object.entries(PRODUCTOS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+$('flic').addEventListener('submit',async e=>{e.preventDefault();
+  const mail=$('licMail').value.trim().toLowerCase();const u=U.find(x=>(x.email||'').toLowerCase()===mail);
+  if(!u)return alertBox('No hay ninguna cuenta registrada con '+mail+'. El cliente debe crear su cuenta primero.');
+  const {error}=await Cuenta.sb.rpc('admin_dar_licencia',{p_user:u.id,p_producto:$('licProd').value,p_max_pcs:Math.max(1,parseInt($('licPcs').value)||1),p_nota:$('licNota').value.trim()||null});
+  if(error)return err(error);alertBox('Licencia lista para '+mail+'. Ya puede iniciar sesión en el complemento.');$('licMail').value='';$('licNota').value='';cargar()});
 function pintarUsuarios(){
   const q=$('q').value.trim().toLowerCase(),us=$('us');us.innerHTML='';
   U.filter(u=>!q||(u.nombre||'').toLowerCase().includes(q)||(u.email||'').toLowerCase().includes(q)).forEach(u=>{

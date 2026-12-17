@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Servicios y ventas · Cálculo vivo</title>
+<meta name="description" content="Complementos para Revit y servicios de ingeniería civil de Cálculo vivo: capturas, características, precio y compra por WhatsApp o correo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eceae6,#14130f);--panel:light-dark(#fff,#1f1d19);--ink:light-dark(#121212,#eeeae4);--mute:light-dark(#57524c,#a8a198);--line:light-dark(#d3cec6,#38332d);--soft:light-dark(#f5f3ef,#26231f);--acc:#e0412b;--y:light-dark(#1d4e89,#7fb0ea);--ok:#1d6f42;--wa:#1f9d55}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0;font-weight:800}
+.wrap{max-width:1320px;margin:0 auto;padding:0 16px}
+button,input,select,textarea{font:inherit;color:var(--ink)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+nav.top{background:#0d2d4f;color:#fff}
+nav.top .wrap{display:flex;align-items:center;justify-content:space-between;min-height:56px;gap:12px;flex-wrap:wrap}
+nav.top a{color:#fff;text-decoration:none;font-weight:700;display:inline-flex;align-items:center;min-height:44px}
+header.hd{background:linear-gradient(rgba(255,255,255,.09) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(255,255,255,.09) 1px,transparent 1px) 0 0/24px 24px #123a63;color:#fff;padding:28px 0 30px}
+header.hd .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+@media(max-width:760px){header.hd .wrap{grid-template-columns:minmax(0,1fr)}}
+header.hd h1{font-size:clamp(30px,5vw,48px)}
+header.hd p{margin:10px 0 0;color:rgba(255,255,255,.78);max-width:66ch}
+.fx{border:2px solid rgba(255,255,255,.75);padding:12px 16px;font:600 clamp(15px,2vw,19px)/1.4 "JetBrains Mono",monospace;background:rgba(13,45,79,.55)}
+.fx b{color:#ff8a78}.fx small{display:block;font-size:12px;color:rgba(255,255,255,.7);font-weight:500;margin-top:4px}
+
+/* ---------- secciones ---------- */
+section.sec{padding:34px 0 8px}
+.kick{font:600 13px/1 "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:10px}
+.sec>h2{font-size:clamp(24px,3.2vw,34px);margin-bottom:6px}
+.sec>p.sub{color:var(--mute);margin:0 0 20px;max-width:70ch}
+
+/* ---------- producto ---------- */
+.prod{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:22px}
+@media(max-width:900px){.prod{grid-template-columns:minmax(0,1fr)}}
+.gal{display:flex;flex-direction:column;gap:10px}
+.gal .main{position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--soft);aspect-ratio:16/10;cursor:zoom-in}
+.gal .main img,.gal .main svg{width:100%;height:100%;object-fit:contain;display:block}
+.gal .nota{margin:0;font-size:14px;color:var(--mute);min-height:2.6em}
+.gal .nota b{color:var(--ink)}
+.thumbs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.thumbs button{flex:0 0 92px;height:60px;border:2px solid var(--line);border-radius:6px;background:var(--soft);padding:0;overflow:hidden;cursor:pointer}
+.thumbs button.on{border-color:var(--acc)}
+.thumbs img,.thumbs svg{width:100%;height:100%;object-fit:cover;display:block}
+.info h3{font-size:clamp(24px,3vw,32px)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
+.tag{font:600 12px/1 "JetBrains Mono",monospace;padding:6px 8px;border-radius:99px;border:1px solid var(--line);background:var(--soft)}
+.tag.n{background:var(--acc);border-color:var(--acc);color:#fff}
+.info p{margin:0 0 12px}
+.precio{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:14px 0 4px}
+.precio b{font-size:32px;font-weight:800}
+.precio span{color:var(--mute);font-size:14px}
+.req{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px;font-size:15px}
+.req li{display:flex;gap:8px}.req li::before{content:"✓";color:var(--ok);font-weight:800}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;background:var(--acc);color:#fff;text-decoration:none;font-weight:700;border-radius:6px;border:0;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.18)}
+.btn.o{background:none;color:var(--ink);border:2px solid var(--line)}
+.btn.wa{background:var(--wa)}
+.btn svg{width:20px;height:20px}
+
+.feats{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:10px}
+.feat{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:8px;padding:14px 16px}
+.feat h4{margin:0 0 6px;font-size:17px}
+.feat p{margin:0;font-size:15px;color:var(--mute)}
+
+/* ---------- cómo comprar ---------- */
+.pasos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;counter-reset:p;list-style:none;padding:0;margin:0}
+@media(max-width:760px){.pasos{grid-template-columns:minmax(0,1fr)}}
+.pasos li{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;position:relative}
+.pasos li::before{counter-increment:p;content:counter(p);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#123a63;color:#fff;font-weight:800;margin-bottom:10px}
+.pasos b{display:block;font-size:18px;margin-bottom:4px}
+.pasos p{margin:0;color:var(--mute);font-size:15px}
+
+/* ---------- servicios ---------- */
+.serv{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.serv article{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.serv h3{font-size:19px}
+.serv p{margin:0;color:var(--mute);font-size:15px;flex:1}
+
+.faq details{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin-bottom:8px}
+.faq summary{font-weight:700;cursor:pointer;min-height:28px}
+.faq p{margin:8px 0 0;color:var(--mute)}
+
+footer.pie{margin-top:40px;background:#0d2d4f;color:rgba(255,255,255,.8);padding:24px 0;font-size:14px}
+footer.pie a{color:#fff}
+
+/* ---------- diálogos ---------- */
+dialog{border:0;border-radius:12px;padding:0;background:var(--panel);color:var(--ink);width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 24px)}
+dialog::backdrop{background:rgba(10,20,35,.6)}
+dialog .dh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line)}
+dialog .dh h3{font-size:20px}
+dialog .x{border:0;background:none;font-size:26px;line-height:1;cursor:pointer;min-width:44px;min-height:44px;color:var(--ink)}
+dialog form{padding:16px 18px 18px;display:grid;gap:12px}
+dialog label{display:grid;gap:4px;font-weight:600;font-size:14px}
+dialog input,dialog select,dialog textarea{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--soft);font-size:16px;font-weight:400}
+dialog textarea{min-height:72px;resize:vertical}
+.fila{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.fila{grid-template-columns:1fr}}
+.aviso{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px;color:var(--mute)}
+.aviso b{color:var(--ink)}
+.err{color:var(--acc);font-size:14px;margin:0}
+dialog.zoom{width:min(1200px,calc(100vw - 24px));background:#0d1b2a}
+dialog.zoom img,dialog.zoom svg{display:block;width:100%;max-height:78vh;object-fit:contain;background:#fff}
+dialog.zoom p{color:#fff;margin:0;padding:12px 16px}
+</style>
+</head>
+<body>
+
+<nav class="top"><div class="wrap"><a href="index.html">← Cálculo vivo</a><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><div data-cuenta style="display:flex;gap:8px;flex-wrap:wrap"></div></div></div></nav>
+
+<header class="hd"><div class="wrap">
+  <div><h1>Servicios y ventas</h1><p>Complementos para Revit y servicios de ingeniería hechos con la normativa peruana. Mira qué hace cada uno, cómo se ve y pídelo por WhatsApp o correo.</p></div>
+  <div class="fx">Revit <b>2023–2027</b><br>E.060 · RNE<small>licencia de pago único</small></div>
+</div></header>
+
+<main class="wrap">
+  <section class="sec" id="complementos">
+    <div class="kick">Complementos para Revit</div>
+    <h2>Automatiza el armado de tu modelo</h2>
+    <p class="sub">Cada complemento se instala en tu Revit y agrega su propia pestaña en la cinta. Toca una captura para verla en grande.</p>
+    <div id="productos"></div>
+  </section>
+
+  <section class="sec" id="comprar">
+    <div class="kick">Cómo comprar</div>
+    <h2>Tres pasos</h2>
+    <p class="sub">La compra es directa conmigo, sin intermediarios.</p>
+    <ol class="pasos">
+      <li><b>Solicita</b><p><a href="index.html">Crea tu cuenta gratis</a> en Cálculo vivo, pulsa <em>Comprar complemento</em> y envía tu pedido por WhatsApp o correo con el correo de esa cuenta.</p></li>
+      <li><b>Transfiere</b><p>Te respondo con el monto y los datos de pago (Yape, Plin o transferencia). Envíame la captura del pago.</p></li>
+      <li><b>Recibe y activa</b><p>Confirmado el pago, activo la licencia en tu cuenta y te envío el instalador. En Revit inicias sesión una sola vez con tu correo y contraseña.</p></li>
+    </ol>
+  </section>
+
+  <section class="sec" id="servicios">
+    <div class="kick">Servicios</div>
+    <h2>¿Necesitas algo a medida?</h2>
+    <p class="sub">También desarrollo herramientas según lo que necesite tu oficina o tu proyecto.</p>
+    <div class="serv" id="serv"></div>
+  </section>
+
+  <section class="sec faq" id="preguntas">
+    <div class="kick">Preguntas frecuentes</div>
+    <h2>Antes de comprar</h2>
+    <p class="sub"></p>
+    <details><summary>¿Qué necesito para usar el complemento?</summary><p>Windows y Autodesk Revit (las versiones indicadas en cada complemento). Te envío un instalador que copia los archivos en la carpeta de complementos de Revit.</p></details>
+    <details><summary>¿Cómo funciona la licencia?</summary><p>Es de pago único y queda ligada a tu cuenta de Cálculo vivo y al número de computadoras que indiques en tu pedido. Inicias sesión una sola vez en cada computadora; el complemento se verifica por internet una vez al día y funciona hasta 15 días sin conexión. Si cambias de computadora, te libero la anterior.</p></details>
+    <details><summary>¿Incluye actualizaciones?</summary><p>Incluye las correcciones de la versión que compres. Las versiones nuevas con funciones adicionales se informan por WhatsApp.</p></details>
+    <details><summary>¿Reemplaza el diseño estructural?</summary><p>No. El complemento coloca el acero y revisa requisitos de la E.060, pero el diseño y la verificación final son responsabilidad del ingeniero a cargo del proyecto.</p></details>
+  </section>
+</main>
+
+<footer class="pie"><div class="wrap">© <span id="yr">2026</span> Guilber Alberca Vallejos · Cálculo vivo · <a href="index.html#contacto">Contacto</a></div></footer>
+
+<!-- Diálogo de compra -->
+<dialog id="dlgCompra" aria-labelledby="dcT">
+  <div class="dh"><h3 id="dcT">Comprar complemento</h3><button class="x" type="button" data-cerrar aria-label="Cerrar">×</button></div>
+  <form id="fCompra" novalidate>
+    <div class="aviso" id="dcProd"></div>
+    <label>Nombre completo<input name="nombre" autocomplete="name" required></label>
+    <div class="fila">
+      <label>Correo de tu cuenta en Cálculo vivo<input name="correo" type="email" autocomplete="email" required></label>
+      <label>Celular<input name="cel" type="tel" autocomplete="tel" inputmode="tel"></label>
+    </div>
+    <div class="fila">
+      <label>Versión de Revit<select name="revit"></select></label>
+      <label>N.° de computadoras<input name="pcs" type="number" min="1" max="50" value="1" inputmode="numeric"></label>
+    </div>
+    <label>Comentario (opcional)<textarea name="coment" placeholder="Empresa, RUC para factura, dudas…"></textarea></label>
+    <p class="err" id="dcErr" hidden></p>
+    <div class="btns">
+      <button class="btn wa" type="button" data-via="wa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 7.5c.3-.6.8-.6 1.1 0l.8 1.8c.1.3 0 .6-.2.8l-.6.6c.6 1.4 1.7 2.5 3.1 3.1l.6-.6c.2-.2.5-.3.8-.2l1.8.8c.6.3.6.8 0 1.1-1 .8-2.4 1-3.6.4a9 9 0 0 1-4.2-4.2c-.6-1.2-.4-2.6.4-3.6z" fill="currentColor"/></svg>Enviar por WhatsApp</button>
+      <button class="btn o" type="button" data-via="mail" id="btnMail"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m3 7 9 6 9-6" fill="none" stroke="currentColor" stroke-width="2"/></svg>Enviar por correo</button>
+    </div>
+    <p class="aviso" id="dcOk" hidden><b>¡Pedido listo!</b> Se abrió WhatsApp o tu correo con el mensaje: solo pulsa <em>Enviar</em>. Te responderé con el monto y los datos de pago; al confirmar la transferencia te envío el complemento.</p>
+  </form>
+</dialog>
+
+<!-- Visor de capturas -->
+<dialog id="dlgZoom" class="zoom" aria-label="Captura ampliada">
+  <div class="dh" style="border:0"><span></span><button class="x" type="button" data-cerrar aria-label="Cerrar" style="color:#fff">×</button></div>
+  <div id="zoomImg"></div><p id="zoomNota"></p>
+</dialog>
+
+<script src="config.js"></script>
+<script>
+// =====================================================================
+//  CATÁLOGO · edite solo este bloque para agregar o cambiar productos
+//  Capturas: suba las imágenes a la carpeta img/servicios/ con los
+//  nombres indicados. Si una imagen falta, simplemente no se muestra.
+// =====================================================================
+window.CATALOGO = {
+  // Correo para recibir pedidos (déjelo vacío "" para mostrar solo WhatsApp)
+  CORREO: (window.CONFIG && window.CONFIG.CORREO) || "",
+
+  PRODUCTOS: [
+    {
+      id: "acero-estructural",
+      nombre: "Acero Estructural para Revit",
+      version: "1.2",
+      precio: "Consultar",            // p. ej. "S/ 150"
+      precioNota: "pago único",
+      resumen: "Coloca el acero de refuerzo en vigas, columnas, zapatas, losas aligeradas y macizas con un clic, " +
+               "calcula la cuantía mínima y la distribución de estribos según la Norma E.060.",
+      revit: ["2023", "2024", "2025", "2026", "2027"],
+      requisitos: [
+        "Windows 10/11 y Autodesk Revit 2023 a 2027",
+        "Diámetros en pulgadas: 3/8\", 1/2\", 5/8\", 3/4\", 1\"…",
+        "Estribos E.060 por sistema estructural (muros, dual, pórticos)",
+        "Tabla de revisión editable antes de colocar el acero",
+        "Instalador y guía de uso en español",
+        "Licencia ligada a tu cuenta de Cálculo vivo"
+      ],
+      capturas: [
+        { src: "", nota: "<b>Esquema:</b> estribos con zonas de confinamiento en cada extremo (1@5, n@10, resto@20) y barras longitudinales." },
+        { src: "img/servicios/acero-cinta.png", nota: "<b>Pestaña Acero Estructural</b> en la cinta de Revit con un botón por elemento." },
+        { src: "img/servicios/acero-viga.png", nota: "<b>Vigas:</b> acero superior, inferior y estribos con distribución E.060 calculada por viga." },
+        { src: "img/servicios/acero-columna.png", nota: "<b>Columnas por tramo de niveles:</b> Lo por piso, estribos en el nudo y empalmes." },
+        { src: "img/servicios/acero-tabla.png", nota: "<b>Tabla editable:</b> propuesta por cuantía mínima; cambia Ø o N° y la cuantía se recalcula." },
+        { src: "img/servicios/acero-losa.png", nota: "<b>Losas:</b> viguetas, bastones y temperatura en aligeradas; mallas en losas macizas." },
+        { src: "img/servicios/acero-resumen.png", nota: "<b>Resumen final</b> con la distribución aplicada y las verificaciones E.060." }
+      ],
+      funciones: [
+        ["Vigas", "Barras superiores e inferiores por cuantía mínima y estribos con zona 2h, d/4, 10db/8db, 24dbe."],
+        ["Columnas", "Cuantía 1 % o la que indiques, de un nivel a otro, con Lo, nudo y empalmes por piso."],
+        ["Zapatas", "Parrilla inferior (y superior opcional) con espaciamiento para 0.0018·b·h."],
+        ["Losa aligerada", "Acero por vigueta, bastones en los extremos y acero de temperatura."],
+        ["Losa maciza", "Refuerzo por área con malla inferior y superior, para cualquier contorno."],
+        ["Verificación E.060", "Avisos de cuantías, diámetros mínimos de estribo y ganchos sísmicos."]
+      ]
+    }
+  ],
+
+  SERVICIOS: [
+    ["Complementos de Revit a medida", "Automatiza las tareas repetitivas de tu oficina: armado, metrados, planos o revisiones."],
+    ["Herramientas de cálculo a medida", "Hojas y calculadoras web con la normativa peruana para tu equipo o tu proyecto."]
+  ]
+};
+</script>
+<script src="sitio.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="cuenta.js"></script>
+<script>
+{
+const C = window.CONFIG || {}, K = window.CATALOGO;
+const WA = (C.WHATSAPP || "51927871123").replace(/\D/g, "");
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const notaHtml = t => esc(t).replace(/&lt;(\/?)(b|em)&gt;/g, "<$1$2>");   // solo permite <b> y <em>
+$("yr").textContent = new Date().getFullYear();
+
+// Esquema dibujado (se muestra aunque aún no haya capturas)
+const ESQUEMA = `<svg viewBox="0 0 640 400" role="img" aria-label="Esquema de viga con estribos y zonas de confinamiento"><rect width="640" height="400" fill="#f7f5f1"/>
+<g stroke="#123a63" stroke-width="2" fill="#dfe6ee"><rect x="30" y="70" width="60" height="280"/><rect x="550" y="70" width="60" height="280"/><rect x="90" y="120" width="460" height="90"/></g>
+<g stroke="#e0412b" stroke-width="3"><line x1="70" y1="132" x2="570" y2="132"/><line x1="70" y1="198" x2="570" y2="198"/></g>
+<g stroke="#1d6f42" stroke-width="2">${(() => { let s = "", xs = [95]; for (let i = 1; i <= 8; i++) xs.push(95 + i * 12); let x = xs[xs.length - 1]; while (x + 30 < 545 - 96) { x += 30; xs.push(x) } for (let i = 8; i >= 0; i--) xs.push(545 - i * 12); xs.forEach(v => s += `<line x1="${v}" y1="126" x2="${v}" y2="204"/>`); return s })()}</g>
+<g font-family="JetBrains Mono,monospace" font-size="14" fill="#123a63"><text x="95" y="235">1@5, 8@10</text><text x="262" y="235">resto @ 20</text><text x="440" y="235">8@10, 1@5</text>
+<text x="95" y="112">2Ø5/8" sup.</text><text x="420" y="112">ρ = 0.28 %</text></g>
+<g stroke="#123a63" stroke-width="1.5" fill="none"><path d="M95 250h96M449 250h96"/><path d="M95 245v10M191 245v10M449 245v10M545 245v10"/></g>
+<g font-family="JetBrains Mono,monospace" font-size="13" fill="#57524c"><text x="118" y="272">zona 2h</text><text x="472" y="272">zona 2h</text></g>
+<g transform="translate(250 290)"><rect width="140" height="90" fill="#dfe6ee" stroke="#123a63" stroke-width="2"/><rect x="12" y="12" width="116" height="66" fill="none" stroke="#1d6f42" stroke-width="3"/>
+<g fill="#e0412b"><circle cx="24" cy="24" r="6"/><circle cx="116" cy="24" r="6"/><circle cx="24" cy="66" r="6"/><circle cx="116" cy="66" r="6"/></g></g>
+<text x="400" y="340" font-family="Schibsted Grotesk,sans-serif" font-size="15" fill="#123a63" font-weight="700">Sección</text></svg>`;
+
+const media = src => src ? `<img src="${esc(src)}" alt="" loading="lazy">` : ESQUEMA;
+
+// ---------- productos ----------
+$("productos").innerHTML = K.PRODUCTOS.map((p, i) => `
+<article class="prod" id="${esc(p.id)}" data-i="${i}">
+  <div class="gal">
+    <div class="main" role="button" tabindex="0" aria-label="Ver captura en grande">${media(p.capturas[0]?.src)}</div>
+    <p class="nota">${notaHtml(p.capturas[0]?.nota || "")}</p>
+    <div class="thumbs">${p.capturas.map((c, j) => `<button type="button" data-j="${j}" class="${j ? "" : "on"}" aria-label="Captura ${j + 1}">${media(c.src)}</button>`).join("")}</div>
+  </div>
+  <div class="info">
+    <h3>${esc(p.nombre)}</h3>
+    <div class="tags"><span class="tag n">v${esc(p.version)}</span>${p.revit.map(v => `<span class="tag">Revit ${esc(v)}</span>`).join("")}</div>
+    <p>${esc(p.resumen)}</p>
+    <ul class="req">${p.requisitos.map(r => `<li>${esc(r)}</li>`).join("")}</ul>
+    <div class="precio"><b>${esc(p.precio)}</b><span>${esc(p.precioNota)}</span></div>
+    <div class="btns"><button class="btn" type="button" data-comprar="${i}">Comprar complemento</button><a class="btn o" href="#f-${esc(p.id)}">Ver qué hace</a></div>
+  </div>
+</article>
+<div class="feats" id="f-${esc(p.id)}">${p.funciones.map(([t, d]) => `<div class="feat"><h4>${esc(t)}</h4><p>${esc(d)}</p></div>`).join("")}</div>`).join("");
+
+// capturas que no existan: se ocultan (y si falla la principal, se pasa a la siguiente)
+const revisarThumbs = t => { t.hidden = [...t.children].filter(b => !b.hidden).length < 2 };
+document.querySelectorAll(".thumbs img").forEach(img => img.addEventListener("error", () => {
+  const b = img.closest("button"); if (!b) return; b.hidden = true; revisarThumbs(b.parentElement);
+}));
+document.querySelectorAll(".thumbs").forEach(revisarThumbs);
+
+function mostrar(art, j) {
+  const p = K.PRODUCTOS[+art.dataset.i], c = p.capturas[j];
+  art.querySelector(".main").innerHTML = media(c.src);
+  art.querySelector(".main").dataset.j = j;
+  art.querySelector(".nota").innerHTML = notaHtml(c.nota);
+  art.querySelectorAll(".thumbs button").forEach(b => b.classList.toggle("on", +b.dataset.j === j));
+}
+document.addEventListener("click", e => {
+  const th = e.target.closest(".thumbs button");
+  if (th) return mostrar(th.closest(".prod"), +th.dataset.j);
+  const mn = e.target.closest(".gal .main");
+  if (mn) return zoom(mn.closest(".prod"));
+  const cb = e.target.closest("[data-comprar]");
+  if (cb) return abrirCompra(+cb.dataset.comprar);
+  if (e.target.closest("[data-cerrar]")) e.target.closest("dialog").close();
+});
+document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches(".gal .main")) { e.preventDefault(); zoom(e.target.closest(".prod")) } });
+function zoom(art) {
+  const p = K.PRODUCTOS[+art.dataset.i], c = p.capturas[+(art.querySelector(".main").dataset.j || 0)];
+  $("zoomImg").innerHTML = media(c.src); $("zoomNota").innerHTML = notaHtml(c.nota); $("dlgZoom").showModal();
+}
+
+// ---------- servicios ----------
+$("serv").innerHTML = K.SERVICIOS.map(([t, d]) => `<article><h3>${esc(t)}</h3><p>${esc(d)}</p>
+  <a class="btn o" href="https://wa.me/${WA}?text=${encodeURIComponent(`Hola Guilber, vi tu página Cálculo vivo y quiero cotizar: ${t}.`)}" target="_blank" rel="noopener">Solicitar cotización</a></article>`).join("");
+
+// ---------- compra ----------
+let prod = null;
+if (!K.CORREO) $("btnMail").hidden = true;
+function abrirCompra(i) {
+  prod = K.PRODUCTOS[i];
+  $("dcT").textContent = "Comprar · " + prod.nombre;
+  $("dcProd").innerHTML = `<b>${esc(prod.nombre)} v${esc(prod.version)}</b> · ${esc(prod.precio)} (${esc(prod.precioNota)})`;
+  const f = $("fCompra"); f.revit.innerHTML = prod.revit.map(v => `<option>${esc(v)}</option>`).join("");
+  f.revit.value = prod.revit[prod.revit.length - 1];
+  $("dcErr").hidden = true; $("dcOk").hidden = true;
+  $("dlgCompra").showModal();
+}
+function mensaje(f) {
+  const v = n => f[n].value.trim();
+  return [
+    `Hola Guilber, quiero comprar el complemento *${prod.nombre}* (v${prod.version}).`,
+    "",
+    `• Nombre: ${v("nombre")}`,
+    `• Correo de mi cuenta: ${v("correo")}`,
+    v("cel") ? `• Celular: ${v("cel")}` : null,
+    `• Revit: ${v("revit")}`,
+    `• Computadoras: ${Math.max(1, parseInt(v("pcs")) || 1)}`,
+    v("coment") ? `• Comentario: ${v("coment")}` : null,
+    "",
+    "Quedo atento a los datos para la transferencia."
+  ].filter(x => x !== null).join("\n");
+}
+$("fCompra").addEventListener("click", e => {
+  const b = e.target.closest("[data-via]"); if (!b) return;
+  const f = $("fCompra");
+  if (!f.nombre.value.trim()) { $("dcErr").textContent = "Escribe tu nombre."; $("dcErr").hidden = false; f.nombre.focus(); return }
+  if (!f.correo.value.trim() || !f.correo.checkValidity()) { $("dcErr").textContent = "Escribe el correo de tu cuenta de Cálculo vivo (con él se activa la licencia)."; $("dcErr").hidden = false; f.correo.focus(); return }
+  $("dcErr").hidden = true;
+  const t = mensaje(f);
+  const url = b.dataset.via === "wa"
+    ? `https://wa.me/${WA}?text=${encodeURIComponent(t)}`
+    : `mailto:${K.CORREO}?subject=${encodeURIComponent("Compra: " + prod.nombre)}&body=${encodeURIComponent(t.replace(/\*/g, ""))}`;
+  window.open(url, b.dataset.via === "wa" ? "_blank" : "_self");
+  $("dcOk").hidden = false;
+});
+$("fCompra").addEventListener("submit", e => e.preventDefault());
+}
+</script>
+</body>
+</html>

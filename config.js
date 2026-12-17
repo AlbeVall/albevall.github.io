@@ -16,5 +16,8 @@ window.CONFIG = {
   PLIN: "927 871 123",
 
   // WhatsApp para recibir la captura del pago (código de país + número, sin espacios)
-  WHATSAPP: "51927871123"
+  WHATSAPP: "51927871123",
+
+  // Correo para recibir pedidos de la página Servicios y ventas ("" = solo WhatsApp)
+  CORREO: ""
 };
