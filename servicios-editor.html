@@ -29,8 +29,11 @@ main{padding:20px 16px 60px;display:grid;gap:18px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px}
 .card h2{font-size:21px;margin-bottom:4px}
 .card>p.h{margin:0 0 14px;color:var(--mute);font-size:14px}
+.paso{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#123a63;color:#fff;font-size:14px;margin-right:8px;vertical-align:2px}
 .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 label{display:grid;gap:4px;font-size:13px;color:var(--mute);font-weight:600}
+label.ck{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--ink);font-size:14px}
+label.ck input{min-height:auto;width:20px;height:20px}
 input,select,textarea{font:inherit;font-size:16px;color:var(--ink);min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--soft);font-weight:400}
 textarea{min-height:80px;resize:vertical}
 .full{grid-column:1/-1}
@@ -41,6 +44,19 @@ textarea{min-height:80px;resize:vertical}
 .b.sm{min-height:34px;padding:0 10px;font-size:13px}
 .b:disabled{opacity:.5;cursor:default}
 .fila{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+/* pestañas */
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.catc{border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:12px;display:grid;gap:10px}
+.catc.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.catc .top{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center}
+.catc .ic{width:64px;height:64px;border-radius:12px;background:var(--acc);color:#fff;display:grid;place-items:center;overflow:hidden;cursor:pointer;border:0;padding:0;position:relative}
+.catc .ic img{width:100%;height:100%;object-fit:cover}.catc .ic svg{width:30px;height:30px}
+.catc .ic::after{content:"Cambiar";position:absolute;inset:auto 0 0 0;font-size:10px;font-weight:700;background:rgba(0,0,0,.45);padding:2px 0;opacity:0;transition:opacity .15s}
+.catc .ic:hover::after{opacity:1}
+.catc .n{font:600 12px "JetBrains Mono",monospace;color:var(--mute)}
+.catc details summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--mute)}
+.catc details .g{margin-top:8px;grid-template-columns:1fr}
+/* capturas */
 .caps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:12px}
 .cap{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--soft);display:flex;flex-direction:column}
 .cap .im{aspect-ratio:16/10;background:#fff;display:grid;place-items:center;border-bottom:1px solid var(--line)}
@@ -57,11 +73,12 @@ textarea{min-height:80px;resize:vertical}
 #aviso{padding:14px 16px;border-radius:8px;background:var(--panel);border:1px solid var(--line)}
 #aviso:empty{display:none}
 .tip{font-size:13px;color:var(--mute);margin:6px 0 0}
+.pill{font:600 12px/1 "JetBrains Mono",monospace;padding:5px 8px;border-radius:99px;background:var(--line)}
 </style>
 </head>
 <body>
 <nav><div class="wrap"><a href="admin.html">← Panel de administración</a><div data-cuenta style="display:flex;gap:8px"></div></div></nav>
-<header><div class="wrap"><h1>Editar Servicios y ventas</h1><p>Sube capturas, escribe sus notas y cambia precios y textos. Al guardar, la página se actualiza para todos.</p></div></header>
+<header><div class="wrap"><h1>Editar Servicios y ventas</h1><p>Organiza las pestañas del menú Servicios y agrega complementos o servicios con imágenes. Al guardar, el menú y la página se actualizan para todos.</p></div></header>
 
 <div class="barra" id="barra" hidden><div class="wrap">
   <span class="st" id="st">Cargando…</span>
@@ -77,36 +94,52 @@ textarea{min-height:80px;resize:vertical}
   <div id="ed" hidden style="display:grid;gap:18px">
 
     <section class="card">
-      <h2>Complemento</h2>
-      <p class="h">Elige el complemento a editar o crea uno nuevo.</p>
-      <div class="fila">
-        <select id="selProd" aria-label="Complemento" style="min-width:260px"></select>
-        <button class="b sm" type="button" id="nuevoProd">+ Nuevo complemento</button>
-        <button class="b sm no" type="button" id="borrarProd">Eliminar</button>
-        <button class="b sm" type="button" id="subirProd">▲ Subir</button>
-      </div>
-    </section>
-
-    <section class="card" id="cProd">
-      <h2>Datos y precio</h2>
-      <p class="h">El código interno identifica al complemento en las licencias; no lo cambies después de vender.</p>
-      <div class="g">
-        <label>Nombre<input id="p-nombre" maxlength="80"></label>
-        <label>Código interno (licencias)<input id="p-id" maxlength="40" pattern="[a-z0-9-]+"></label>
-        <label>Versión<input id="p-version" maxlength="12"></label>
-        <label>Precio<input id="p-precio" maxlength="30" placeholder="S/ 150 o Consultar"></label>
-        <label>Nota del precio<input id="p-precioNota" maxlength="40" placeholder="pago único"></label>
-        <label>Versiones de Revit (separadas por coma)<input id="p-revit" placeholder="2025, 2026, 2027"></label>
-        <label class="full">Resumen<textarea id="p-resumen" maxlength="600"></textarea></label>
-        <label class="full">Características destacadas (una por línea)<textarea id="p-requisitos" style="min-height:120px"></textarea></label>
-      </div>
+      <h2><span class="paso">1</span>Pestañas del menú Servicios</h2>
+      <p class="h">Son las opciones que se despliegan al pulsar «Servicios» en la barra y las pestañas de la página. Toca el icono para subir una imagen propia. La «plataforma» se usa en las etiquetas de versión (p. ej. «Revit 2027»); déjala vacía en servicios que no son complementos.</p>
+      <div class="cats" id="cats"></div>
+      <button class="b sm" type="button" id="addCat" style="margin-top:12px">+ Nueva pestaña</button>
+      <input type="file" id="fileCat" accept="image/png,image/jpeg,image/webp" hidden>
     </section>
 
     <section class="card">
-      <h2>Capturas y notas</h2>
-      <p class="h">La primera es la portada. Escribe una nota corta bajo cada captura; usa **doble asterisco** para resaltar en negrita. PNG, JPG o WebP de hasta 2 MB.</p>
+      <h2><span class="paso">2</span>Elementos de cada pestaña</h2>
+      <p class="h">Elige el complemento o servicio a editar, o crea uno nuevo en la pestaña que quieras.</p>
+      <div class="fila">
+        <select id="selProd" aria-label="Elemento" style="min-width:280px"></select>
+        <select id="nuevoEn" aria-label="Pestaña del nuevo elemento"></select>
+        <button class="b sm ok" type="button" id="nuevoProd">+ Nuevo elemento</button>
+        <button class="b sm" type="button" id="subirProd">▲ Subir</button>
+        <button class="b sm no" type="button" id="borrarProd">Eliminar</button>
+      </div>
+    </section>
+
+    <div id="cProd" style="display:grid;gap:18px">
+    <section class="card">
+      <h2>Datos y precio</h2>
+      <p class="h">El código interno identifica al elemento en las licencias y en los enlaces; no lo cambies después de vender.</p>
+      <div class="g">
+        <label>Nombre<input id="p-nombre" maxlength="80"></label>
+        <label>Pestaña<select id="p-cat"></select></label>
+        <label>Botón principal<select id="p-accion">
+          <option value="comprar">Comprar / pedir (formulario de pedido)</option>
+          <option value="cotizar">Solicitar cotización por WhatsApp</option></select></label>
+        <label class="ck"><input type="checkbox" id="p-licencia"> Licencia ligada a la cuenta de Cálculo vivo</label>
+        <label>Código interno<input id="p-id" maxlength="40" pattern="[a-z0-9-]+"></label>
+        <label>Versión<input id="p-version" maxlength="12" placeholder="1.0 (vacío = sin versión)"></label>
+        <label>Precio<input id="p-precio" maxlength="30" placeholder="S/ 150, Consultar o vacío"></label>
+        <label>Nota del precio<input id="p-precioNota" maxlength="40" placeholder="pago único"></label>
+        <label class="full">Versiones compatibles del programa (separadas por coma)<input id="p-versiones" placeholder="2025, 2026, 2027"></label>
+        <label class="full">Resumen<textarea id="p-resumen" maxlength="600"></textarea></label>
+        <label class="full">Características destacadas (una por línea)<textarea id="p-requisitos" style="min-height:120px"></textarea></label>
+      </div>
+      <p class="tip">Si un elemento no tiene capturas, características ni tarjetas, se muestra como tarjeta compacta (ideal para servicios).</p>
+    </section>
+
+    <section class="card">
+      <h2>Imágenes y notas</h2>
+      <p class="h">La primera es la portada. Escribe una nota corta bajo cada imagen; usa **doble asterisco** para resaltar en negrita. PNG, JPG o WebP de hasta 2 MB.</p>
       <div class="caps" id="caps"></div>
-      <div class="drop" id="drop">Arrastra aquí las capturas o <button class="b sm" type="button" id="subirCap">Elegir imágenes…</button>
+      <div class="drop" id="drop">Arrastra aquí las imágenes o <button class="b sm" type="button" id="subirCap">Elegir imágenes…</button>
         <input type="file" id="fileCap" accept="image/png,image/jpeg,image/webp" multiple hidden>
         <p class="tip">Recomendado: horizontales (16:10), por ejemplo 1600 × 1000 px.</p>
       </div>
@@ -115,17 +148,11 @@ textarea{min-height:80px;resize:vertical}
 
     <section class="card">
       <h2>Qué hace (tarjetas)</h2>
-      <p class="h">Aparecen bajo la ficha del complemento.</p>
+      <p class="h">Aparecen bajo la ficha del elemento.</p>
       <div class="lista" id="funs"></div>
       <button class="b sm" type="button" id="addFun" style="margin-top:10px">+ Agregar tarjeta</button>
     </section>
-
-    <section class="card">
-      <h2>Servicios a medida</h2>
-      <p class="h">Cada servicio muestra un botón «Solicitar cotización» por WhatsApp. Si no hay ninguno, la sección se oculta.</p>
-      <div class="lista" id="servs"></div>
-      <button class="b sm" type="button" id="addServ" style="margin-top:10px">+ Agregar servicio</button>
-    </section>
+    </div>
 
     <section class="card">
       <h2>Contacto para pedidos</h2>
@@ -136,7 +163,7 @@ textarea{min-height:80px;resize:vertical}
 
 <script src="config.js"></script>
 <script src="sitio.js"></script>
-<script src="servicios-datos.js"></script>
+<script src="servicios-datos.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script src="cuenta.js"></script>
 <script>
@@ -145,91 +172,185 @@ const $ = id => document.getElementById(id);
 const clon = o => JSON.parse(JSON.stringify(o));
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const srcOk = v => /^https:\/\/[^\s"'<>]+$/i.test(v || "") || /^img\/[\w\/.-]+$/.test(v || "");
-let K = null, guardado = null, cur = 0;
+const slug = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30);
+const ICONOS = {
+  revit: '<path d="M12 2 3 7v10l9 5 9-5V7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m3 7 9 5 9-5M12 12v10" fill="none" stroke="currentColor" stroke-width="2"/>',
+  excel: '<rect x="3" y="3" width="18" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 9h18M3 15h18M9 3v18" stroke="currentColor" stroke-width="2"/>',
+  otros: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+  def: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 12h8M12 8v8" stroke="currentColor" stroke-width="2"/>'
+};
+let K = null, guardado = null, cur = 0, catFoto = -1;
 
 const est = (t, m) => { $("st").textContent = t; $("st").className = "st" + (m ? " mod" : "") };
 const modificado = () => JSON.stringify(K) !== JSON.stringify(guardado);
 const marcar = () => est(modificado() ? "Cambios sin guardar" : "Todo guardado", modificado());
 window.addEventListener("beforeunload", e => { if (K && modificado()) { e.preventDefault(); e.returnValue = "" } });
+const nCat = id => K.PRODUCTOS.filter(p => p.cat === id).length;
+const P = () => K.PRODUCTOS[cur];
 
-function normalizar(v) {
-  const k = clon(v || window.SERVICIOS_DEFECTO);
-  k.CORREO = k.CORREO || "";
-  k.PRODUCTOS = Array.isArray(k.PRODUCTOS) ? k.PRODUCTOS : [];
-  k.SERVICIOS = Array.isArray(k.SERVICIOS) ? k.SERVICIOS : [];
-  k.PRODUCTOS.forEach(p => {
-    p.capturas = Array.isArray(p.capturas) ? p.capturas : [];
-    p.funciones = Array.isArray(p.funciones) ? p.funciones : [];
-    p.requisitos = Array.isArray(p.requisitos) ? p.requisitos : [];
-    p.revit = Array.isArray(p.revit) ? p.revit : [];
-    // notas antiguas con <b>…</b> → **…**
-    p.capturas.forEach(c => { c.nota = String(c.nota || "").replace(/<\/?b>/g, "**").replace(/<\/?em>/g, "") });
-  });
-  return k;
+// ------------------------------------------------------------ 1. pestañas
+function pintarCats() {
+  $("cats").innerHTML = K.CATEGORIAS.map((c, i) => `
+  <div class="catc${P() && P().cat === c.id ? " on" : ""}" data-i="${i}">
+    <div class="top">
+      <button class="ic" type="button" data-a="foto" aria-label="Cambiar imagen de ${esc(c.nombre)}">${srcOk(c.imagen) ? `<img src="${esc(c.imagen)}" alt="">` : `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONOS[c.id] || ICONOS.def}</svg>`}</button>
+      <div style="display:grid;gap:6px">
+        <input data-k="nombre" value="${esc(c.nombre)}" maxlength="40" placeholder="Nombre de la pestaña" aria-label="Nombre de la pestaña">
+        <input data-k="corto" value="${esc(c.corto)}" maxlength="70" placeholder="Texto corto para el menú" aria-label="Texto corto">
+      </div>
+    </div>
+    <details><summary>Más opciones</summary><div class="g">
+      <label>Código (enlace #cat-…)<input data-k="id" value="${esc(c.id)}" maxlength="30"></label>
+      <label>Plataforma (Revit, Excel, Civil 3D…)<input data-k="plataforma" value="${esc(c.plataforma)}" maxlength="30"></label>
+      <label>Título de la sección<input data-k="titulo" value="${esc(c.titulo)}" maxlength="80"></label>
+      <label>Subtítulo<textarea data-k="subtitulo" maxlength="300">${esc(c.subtitulo)}</textarea></label>
+      ${srcOk(c.imagen) ? `<button class="b sm" type="button" data-a="sinfoto">Quitar imagen (usar icono)</button>` : ""}
+    </div></details>
+    <div class="fila" style="justify-content:space-between">
+      <span class="n">${i + 1}. ${nCat(c.id)} elemento(s)</span>
+      <span class="fila">
+        <button class="b sm" type="button" data-a="izq" ${i ? "" : "disabled"} aria-label="Mover antes">◀</button>
+        <button class="b sm" type="button" data-a="der" ${i < K.CATEGORIAS.length - 1 ? "" : "disabled"} aria-label="Mover después">▶</button>
+        <button class="b sm no" type="button" data-a="del">Eliminar</button>
+      </span>
+    </div>
+  </div>`).join("") || `<p class="tip">No hay pestañas. Crea al menos una.</p>`;
 }
+$("cats").addEventListener("input", e => {
+  const card = e.target.closest(".catc"), k = e.target.dataset.k; if (!card || !k) return;
+  const c = K.CATEGORIAS[+card.dataset.i];
+  if (k === "id") {
+    delete c.__auto;
+    const nuevo = slug(e.target.value); e.target.value = nuevo;
+    K.PRODUCTOS.forEach(p => { if (p.cat === c.id) p.cat = nuevo }); c.id = nuevo;
+  } else {
+    c[k] = e.target.value;
+    // pestaña nueva: el código sigue al nombre hasta que lo cambies a mano
+    if (k === "nombre" && /^nueva(-\d+)?$/.test(c.id) && slug(e.target.value).length >= 2 && !K.CATEGORIAS.some(x => x !== c && x.id === slug(e.target.value))) {
+      const nuevo = slug(e.target.value); K.PRODUCTOS.forEach(p => { if (p.cat === c.id) p.cat = nuevo }); c.id = nuevo;
+      c.__auto = true; const inp = card.querySelector('[data-k="id"]'); if (inp) inp.value = nuevo;
+    } else if (k === "nombre" && c.__auto && slug(e.target.value).length >= 2 && !K.CATEGORIAS.some(x => x !== c && x.id === slug(e.target.value))) {
+      const nuevo = slug(e.target.value); K.PRODUCTOS.forEach(p => { if (p.cat === c.id) p.cat = nuevo }); c.id = nuevo;
+      const inp = card.querySelector('[data-k="id"]'); if (inp) inp.value = nuevo;
+    }
+  }
+  pintarSel(); pintarDatosCat(); marcar();
+});
+$("cats").addEventListener("click", e => {
+  const b = e.target.closest("[data-a]"); if (!b) return;
+  const i = +b.closest(".catc").dataset.i, a = K.CATEGORIAS;
+  if (b.dataset.a === "foto") { catFoto = i; $("fileCat").click(); return }
+  if (b.dataset.a === "sinfoto") a[i].imagen = "";
+  if (b.dataset.a === "izq" && i > 0) [a[i - 1], a[i]] = [a[i], a[i - 1]];
+  if (b.dataset.a === "der" && i < a.length - 1) [a[i + 1], a[i]] = [a[i], a[i + 1]];
+  if (b.dataset.a === "del") {
+    const n = nCat(a[i].id);
+    if (n) { alert(`La pestaña «${a[i].nombre}» tiene ${n} elemento(s). Muévelos a otra pestaña o elimínalos primero.`); return }
+    if (b.dataset.c !== "1") { b.dataset.c = "1"; b.textContent = "¿Eliminar?"; setTimeout(() => { b.dataset.c = ""; b.textContent = "Eliminar" }, 4000); return }
+    a.splice(i, 1);
+  }
+  pintar();
+});
+$("addCat").onclick = () => {
+  let id = "nueva", n = 2; while (K.CATEGORIAS.some(c => c.id === id)) id = "nueva-" + n++;
+  K.CATEGORIAS.push({ id, nombre: "Nueva pestaña", corto: "", titulo: "", subtitulo: "", plataforma: "", imagen: "" });
+  pintar(); const ins = $("cats").lastElementChild.querySelector("input"); ins.focus(); ins.select();
+};
+$("fileCat").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f || catFoto < 0) return;
+  est("Subiendo imagen…", true);
+  const url = await subir(f, "servicios/pestanas");
+  if (url) K.CATEGORIAS[catFoto].imagen = url;
+  pintar();
+};
 
-// ------------------------------------------------------------ pintar
+// ------------------------------------------------------------ 2. selector de elementos
+function pintarSel() {
+  const cats = K.CATEGORIAS;
+  $("selProd").innerHTML = cats.map(c => {
+    const its = K.PRODUCTOS.map((p, i) => [p, i]).filter(([p]) => p.cat === c.id);
+    return its.length ? `<optgroup label="${esc(c.nombre || c.id)}">${its.map(([p, i]) => `<option value="${i}">${esc(p.nombre || "(sin nombre)")}</option>`).join("")}</optgroup>` : "";
+  }).join("");
+  if (K.PRODUCTOS.length) $("selProd").value = cur;
+  const v = $("nuevoEn").value;
+  $("nuevoEn").innerHTML = cats.map(c => `<option value="${esc(c.id)}">en ${esc(c.nombre || c.id)}</option>`).join("");
+  if (v && cats.some(c => c.id === v)) $("nuevoEn").value = v; else if (P()) $("nuevoEn").value = P().cat;
+  $("p-cat").innerHTML = cats.map(c => `<option value="${esc(c.id)}">${esc(c.nombre || c.id)}</option>`).join("");
+  if (P()) $("p-cat").value = P().cat;
+  $("nuevoProd").disabled = !cats.length;
+}
+function pintarDatosCat() { if (P()) $("p-cat").value = P().cat }
+
+// ------------------------------------------------------------ pintar todo
 function pintar() {
-  const P = K.PRODUCTOS;
-  $("selProd").innerHTML = P.map((p, i) => `<option value="${i}">${esc(p.nombre || "(sin nombre)")}</option>`).join("");
-  $("cProd").hidden = !P.length;
-  $("borrarProd").disabled = !P.length; $("subirProd").disabled = cur <= 0;
-  if (!P.length) { $("caps").innerHTML = ""; $("funs").innerHTML = ""; } else {
-    cur = Math.min(cur, P.length - 1); $("selProd").value = cur;
-    const p = P[cur];
+  if (cur >= K.PRODUCTOS.length) cur = Math.max(0, K.PRODUCTOS.length - 1);
+  pintarCats(); pintarSel();
+  const hay = !!P();
+  $("cProd").hidden = !hay; $("borrarProd").disabled = !hay; $("subirProd").disabled = !hay || !anterior();
+  if (hay) {
+    const p = P();
     ["nombre", "id", "version", "precio", "precioNota", "resumen"].forEach(k => $("p-" + k).value = p[k] || "");
-    $("p-revit").value = p.revit.join(", ");
+    $("p-accion").value = p.accion; $("p-licencia").checked = !!p.licencia;
+    $("p-versiones").value = p.versiones.join(", ");
     $("p-requisitos").value = p.requisitos.join("\n");
     pintarCaps(); pintarFuns();
   }
-  pintarServs();
   $("g-correo").value = K.CORREO || "";
   marcar();
 }
+const anterior = () => { for (let i = cur - 1; i >= 0; i--) if (K.PRODUCTOS[i].cat === P().cat) return i; return -1 };
 
 function pintarCaps() {
-  const p = K.PRODUCTOS[cur];
+  const p = P();
   $("caps").innerHTML = p.capturas.map((c, i) => `
     <div class="cap" data-i="${i}">
       <div class="im">${srcOk(c.src) ? `<img src="${esc(c.src)}" alt="">` : `<span>Esquema dibujado de vigas<br>(se genera en la página)</span>`}</div>
-      <textarea data-k="nota" aria-label="Nota de la captura ${i + 1}" placeholder="Nota: qué muestra esta captura…">${esc(c.nota)}</textarea>
+      <textarea data-k="nota" aria-label="Nota de la imagen ${i + 1}" placeholder="Nota: qué muestra esta imagen…">${esc(c.nota)}</textarea>
       <div class="fila"><span class="n">${i === 0 ? "PORTADA" : "#" + (i + 1)}</span>
         <span class="fila"><button class="b sm" type="button" data-a="izq" ${i ? "" : "disabled"} aria-label="Mover antes">◀</button>
         <button class="b sm" type="button" data-a="der" ${i < p.capturas.length - 1 ? "" : "disabled"} aria-label="Mover después">▶</button>
         <button class="b sm no" type="button" data-a="del">Quitar</button></span></div>
-    </div>`).join("") || `<p class="tip">Aún no hay capturas para este complemento.</p>`;
+    </div>`).join("") || `<p class="tip">Aún no hay imágenes para este elemento.</p>`;
 }
-
-// imágenes que ya no existen
 document.addEventListener("error", ev => {
   const im = ev.target; if (!(im instanceof HTMLImageElement) || !im.closest(".cap")) return;
   const sp = document.createElement("span"); sp.textContent = "Imagen no encontrada: " + im.getAttribute("src").split("/").pop() + " (quítala o sube otra)";
   im.replaceWith(sp);
 }, true);
 
-function filaLista(arr, cont, ph) {
-  cont.innerHTML = arr.map(([t, d], i) => `<div class="it" data-i="${i}">
-    <input data-k="0" value="${esc(t)}" placeholder="${ph[0]}" maxlength="60" aria-label="${ph[0]}">
-    <input data-k="1" value="${esc(d)}" placeholder="${ph[1]}" maxlength="240" aria-label="${ph[1]}">
+const pintarFuns = () => {
+  $("funs").innerHTML = P().funciones.map(([t, d], i) => `<div class="it" data-i="${i}">
+    <input data-k="0" value="${esc(t)}" placeholder="Título (p. ej. Vigas)" maxlength="60" aria-label="Título">
+    <input data-k="1" value="${esc(d)}" placeholder="Descripción corta" maxlength="240" aria-label="Descripción">
     <button class="b sm no" type="button" data-a="del">Quitar</button></div>`).join("");
-}
-const pintarFuns = () => filaLista(K.PRODUCTOS[cur].funciones, $("funs"), ["Título (p. ej. Vigas)", "Descripción corta"]);
-const pintarServs = () => filaLista(K.SERVICIOS, $("servs"), ["Servicio", "Descripción corta"]);
+};
 
-// ------------------------------------------------------------ edición
-const P = () => K.PRODUCTOS[cur];
+// ------------------------------------------------------------ edición del elemento
 ["nombre", "version", "precio", "precioNota", "resumen"].forEach(k => $("p-" + k).addEventListener("input", e => {
-  P()[k] = e.target.value; if (k === "nombre") $("selProd").options[cur].textContent = e.target.value || "(sin nombre)"; marcar();
+  P()[k] = e.target.value;
+  if (k === "nombre" && (P().__auto || /^nuevo-/.test(P().id))) {
+    // elemento nuevo: el código interno sigue al nombre hasta que lo cambies a mano
+    let id = slug(e.target.value).slice(0, 40), n = 2, base = id;
+    if (id.length >= 2) { while (K.PRODUCTOS.some(p => p !== P() && p.id === id)) id = base + "-" + n++; P().id = id; P().__auto = true; $("p-id").value = id }
+  }
+  if (k === "nombre") { const o = $("selProd").querySelector(`option[value="${cur}"]`); if (o) o.textContent = e.target.value || "(sin nombre)" }
+  marcar();
 }));
-$("p-id").addEventListener("input", e => { e.target.value = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""); P().id = e.target.value; marcar() });
-$("p-revit").addEventListener("input", e => { P().revit = e.target.value.split(/[,;\s]+/).map(x => x.trim()).filter(Boolean); marcar() });
+$("p-id").addEventListener("input", e => { delete P().__auto; e.target.value = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""); P().id = e.target.value; marcar() });
+$("p-versiones").addEventListener("input", e => { P().versiones = e.target.value.split(/[,;]+/).map(x => x.trim()).filter(Boolean); marcar() });
 $("p-requisitos").addEventListener("input", e => { P().requisitos = e.target.value.split("\n").map(x => x.trim()).filter(Boolean); marcar() });
+$("p-cat").addEventListener("change", e => { P().cat = e.target.value; pintar() });
+$("p-accion").addEventListener("change", e => { P().accion = e.target.value; marcar() });
+$("p-licencia").addEventListener("change", e => { P().licencia = e.target.checked; marcar() });
 $("g-correo").addEventListener("input", e => { K.CORREO = e.target.value.trim(); marcar() });
 
 $("selProd").addEventListener("change", e => { cur = +e.target.value; pintar() });
 $("nuevoProd").onclick = () => {
-  K.PRODUCTOS.push({ id: "complemento-" + (K.PRODUCTOS.length + 1), nombre: "Nuevo complemento", version: "1.0", precio: "Consultar",
-    precioNota: "pago único", resumen: "", revit: ["2025", "2026", "2027"], requisitos: [], capturas: [], funciones: [] });
+  const c = K.CATEGORIAS.find(x => x.id === $("nuevoEn").value) || K.CATEGORIAS[0]; if (!c) return;
+  const esServ = !c.plataforma;
+  let id = slug("nuevo-" + c.id), n = 2; while (K.PRODUCTOS.some(p => p.id === id)) id = slug("nuevo-" + c.id) + "-" + n++;
+  K.PRODUCTOS.push({ id, cat: c.id, accion: esServ ? "cotizar" : "comprar", licencia: c.id === "revit", nombre: esServ ? "Nuevo servicio" : "Nuevo complemento",
+    version: esServ ? "" : "1.0", precio: esServ ? "" : "Consultar", precioNota: esServ ? "" : "pago único", resumen: "", versiones: [], requisitos: [], capturas: [], funciones: [] });
   cur = K.PRODUCTOS.length - 1; pintar(); $("p-nombre").focus(); $("p-nombre").select();
 };
 $("borrarProd").onclick = e => {
@@ -237,9 +358,9 @@ $("borrarProd").onclick = e => {
   if (b.dataset.c !== "1") { b.dataset.c = "1"; b.textContent = "¿Eliminar «" + (P().nombre || "") + "»?"; setTimeout(() => { b.dataset.c = ""; b.textContent = "Eliminar" }, 4000); return }
   b.dataset.c = ""; b.textContent = "Eliminar"; K.PRODUCTOS.splice(cur, 1); cur = Math.max(0, cur - 1); pintar();
 };
-$("subirProd").onclick = () => { if (cur <= 0) return; const a = K.PRODUCTOS; [a[cur - 1], a[cur]] = [a[cur], a[cur - 1]]; cur--; pintar() };
+$("subirProd").onclick = () => { const j = anterior(); if (j < 0) return; const a = K.PRODUCTOS; [a[j], a[cur]] = [a[cur], a[j]]; cur = j; pintar() };
 
-// capturas
+// imágenes
 $("caps").addEventListener("input", e => { const c = e.target.closest(".cap"); if (!c) return; P().capturas[+c.dataset.i].nota = e.target.value; marcar() });
 $("caps").addEventListener("click", e => {
   const b = e.target.closest("[data-a]"); if (!b) return; const i = +b.closest(".cap").dataset.i, a = P().capturas;
@@ -250,17 +371,17 @@ $("caps").addEventListener("click", e => {
 });
 $("addEsq").onclick = () => { P().capturas.push({ src: "", nota: "**Esquema:** estribos con zonas de confinamiento en cada extremo y barras longitudinales." }); pintarCaps(); marcar() };
 
-async function subir(file) {
+async function subir(file, carpeta = "servicios") {
   if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { alert(`«${file.name}» no es PNG, JPG ni WebP.`); return null }
   if (file.size > 2 * 1024 * 1024) { alert(`«${file.name}» pesa más de 2 MB. Redúcela e inténtalo de nuevo.`); return null }
   const ext = file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g, "") || "png";
-  const ruta = `servicios/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const ruta = `${carpeta}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
   const { error } = await Cuenta.sb.storage.from("medios").upload(ruta, file, { cacheControl: "31536000", upsert: false, contentType: file.type });
   if (error) { alert("No se pudo subir la imagen: " + (error.message || error)); return null }
   return Cuenta.sb.storage.from("medios").getPublicUrl(ruta).data.publicUrl;
 }
 async function subirVarias(files) {
-  if (!K.PRODUCTOS.length) return alert("Primero crea un complemento.");
+  if (!P()) return alert("Primero crea un elemento.");
   const lista = [...files]; let n = 0;
   for (const f of lista) {
     est(`Subiendo ${++n} de ${lista.length}…`, true);
@@ -277,21 +398,24 @@ const dr = $("drop");
 ["dragleave", "drop"].forEach(t => dr.addEventListener(t, e => { e.preventDefault(); dr.classList.remove("sobre") }));
 dr.addEventListener("drop", e => subirVarias(e.dataTransfer.files));
 
-// listas (funciones y servicios)
-function listaEventos(cont, arr) {
-  cont.addEventListener("input", e => { const it = e.target.closest(".it"); if (!it) return; arr()[+it.dataset.i][+e.target.dataset.k] = e.target.value; marcar() });
-  cont.addEventListener("click", e => { const b = e.target.closest("[data-a=del]"); if (!b) return; arr().splice(+b.closest(".it").dataset.i, 1); cont === $("funs") ? pintarFuns() : pintarServs(); marcar() });
-}
-listaEventos($("funs"), () => P().funciones);
-listaEventos($("servs"), () => K.SERVICIOS);
-$("addFun").onclick = () => { if (!K.PRODUCTOS.length) return; P().funciones.push(["", ""]); pintarFuns(); marcar(); $("funs").lastElementChild.querySelector("input").focus() };
-$("addServ").onclick = () => { K.SERVICIOS.push(["", ""]); pintarServs(); marcar(); $("servs").lastElementChild.querySelector("input").focus() };
+// tarjetas "qué hace"
+$("funs").addEventListener("input", e => { const it = e.target.closest(".it"); if (!it) return; P().funciones[+it.dataset.i][+e.target.dataset.k] = e.target.value; marcar() });
+$("funs").addEventListener("click", e => { const b = e.target.closest("[data-a=del]"); if (!b) return; P().funciones.splice(+b.closest(".it").dataset.i, 1); pintarFuns(); marcar() });
+$("addFun").onclick = () => { if (!P()) return; P().funciones.push(["", ""]); pintarFuns(); marcar(); $("funs").lastElementChild.querySelector("input").focus() };
 
 // ------------------------------------------------------------ guardar
 function validar() {
+  if (!K.CATEGORIAS.length) return "Crea al menos una pestaña.";
+  const cids = new Set();
+  for (const c of K.CATEGORIAS) {
+    if (!c.nombre.trim()) return "Hay una pestaña sin nombre.";
+    if (!/^[a-z0-9-]{2,30}$/.test(c.id)) return `El código de la pestaña «${c.nombre}» debe tener solo minúsculas, números y guiones (2 a 30).`;
+    if (cids.has(c.id)) return `El código de pestaña «${c.id}» está repetido.`;
+    cids.add(c.id);
+  }
   const ids = new Set();
   for (const p of K.PRODUCTOS) {
-    if (!p.nombre.trim()) return "Hay un complemento sin nombre.";
+    if (!p.nombre.trim()) return "Hay un elemento sin nombre.";
     if (!/^[a-z0-9-]{2,40}$/.test(p.id)) return `El código interno de «${p.nombre}» debe tener solo minúsculas, números y guiones.`;
     if (ids.has(p.id)) return `El código «${p.id}» está repetido.`;
     ids.add(p.id);
@@ -302,23 +426,28 @@ function validar() {
 $("guardar").onclick = async () => {
   const m = validar(); if (m) { est(m, true); return }
   const limpio = clon(K);
-  limpio.PRODUCTOS.forEach(p => p.funciones = p.funciones.filter(([t, d]) => (t || "").trim() || (d || "").trim()));
-  limpio.SERVICIOS = limpio.SERVICIOS.filter(([t, d]) => (t || "").trim() || (d || "").trim());
+  limpio.PRODUCTOS.forEach(p => { delete p.__auto; p.funciones = p.funciones.filter(([t, d]) => (t || "").trim() || (d || "").trim()) });
+  limpio.CATEGORIAS.forEach(c => delete c.__auto);
   const b = $("guardar"); b.disabled = true; est("Guardando…");
   const { error } = await Cuenta.sb.from("ajustes").upsert({ clave: "servicios", valor: limpio, actualizado: new Date().toISOString() });
   b.disabled = false;
   if (error) { est("No se pudo guardar", true); $("aviso").textContent = "Error al guardar: " + (error.message || error) + ". ¿Ejecutaste servicios.sql en Supabase?"; return }
   $("aviso").textContent = "";
+  try { localStorage.setItem("servicios-cache", JSON.stringify(limpio)) } catch (e) {}
   K = limpio; guardado = clon(K); pintar(); est("Guardado y publicado ✓");
 };
-$("deshacer").onclick = () => { K = clon(guardado); pintar() };
+$("deshacer").onclick = () => { if (!guardado) return; K = clon(guardado); pintar() };
 
 // ------------------------------------------------------------ inicio (solo administrador)
 async function cargar() {
   const { data, error } = await Cuenta.sb.from("ajustes").select("valor").eq("clave", "servicios").maybeSingle();
+  const v = data && data.valor;
   if (error) $("aviso").textContent = "No se pudo leer el contenido guardado (" + (error.message || error) + "). Se muestra el contenido por defecto.";
-  else $("aviso").textContent = data ? "" : "Aún no has guardado cambios: se muestra el contenido por defecto de la página.";
-  K = normalizar(data && data.valor); guardado = clon(K); cur = 0;
+  else if (!v) $("aviso").textContent = "Aún no has guardado cambios: se muestra el contenido por defecto de la página.";
+  else if (!Array.isArray(v.CATEGORIAS)) $("aviso").textContent = "Se convirtió tu contenido al nuevo formato con pestañas (se agregó «Estructuras PE» en Complementos Excel y tus servicios a medida pasaron a «Otros servicios»). Revisa y pulsa «Guardar y publicar».";
+  else $("aviso").textContent = "";
+  K = window.SERVICIOS_NORMALIZAR(v); guardado = clon(K); cur = 0;
+  if (v && !Array.isArray(v.CATEGORIAS)) guardado = null;   // obliga a guardar la conversión
   $("barra").hidden = false; $("ed").hidden = false; pintar();
 }
 Cuenta.alCambiar(st => {

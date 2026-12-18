@@ -21,3 +21,18 @@ window.CONFIG = {
   // Correo para recibir pedidos de la página Servicios y ventas ("" = solo WhatsApp)
   CORREO: ""
 };
+
+// ---------------------------------------------------------------------
+//  Menú desplegable de Servicios en la barra de todas las páginas
+//  (no hace falta editar esto)
+// ---------------------------------------------------------------------
+(function () {
+  const carga = src => new Promise(ok => { const s = document.createElement("script"); s.src = src; s.onload = s.onerror = ok; document.head.appendChild(s) });
+  const v = "?v=2";
+  const ir = async () => {
+    if (!document.querySelector('nav a[href="servicios.html"]')) return;
+    if (!window.SERVICIOS_NORMALIZAR) await carga("servicios-datos.js" + v);
+    await carga("servicios-menu.js" + v);
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ir); else ir();
+})();

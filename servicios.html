@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Servicios y ventas · Cálculo vivo</title>
-<meta name="description" content="Complementos para Revit y servicios de ingeniería civil de Cálculo vivo: capturas, características, precio y compra por WhatsApp o correo.">
+<meta name="description" content="Complementos para Revit y Excel, y servicios de ingeniería civil de Cálculo vivo: capturas, características, precio y pedido por WhatsApp o correo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
@@ -18,6 +18,7 @@ h1,h2,h3{line-height:1.08;margin:0;font-weight:800}
 button,input,select,textarea{font:inherit;color:var(--ink)}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+html{scroll-padding-top:76px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 nav.top{background:#0d2d4f;color:#fff}
@@ -31,6 +32,21 @@ header.hd p{margin:10px 0 0;color:rgba(255,255,255,.78);max-width:66ch}
 .fx{border:2px solid rgba(255,255,255,.75);padding:12px 16px;font:600 clamp(15px,2vw,19px)/1.4 "JetBrains Mono",monospace;background:rgba(13,45,79,.55)}
 .fx b{color:#ff8a78}.fx small{display:block;font-size:12px;color:rgba(255,255,255,.7);font-weight:500;margin-top:4px}
 
+/* ---------- pestañas ---------- */
+.tabsbar{position:sticky;top:0;z-index:8;background:var(--panel);border-bottom:1px solid var(--line);box-shadow:0 6px 16px rgba(0,0,0,.06)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 16px;scrollbar-width:thin}
+.tab{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:6px 16px 6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--soft);
+  cursor:pointer;font-weight:700;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+.tab .ic{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;background:var(--line);color:var(--ink);overflow:hidden;flex:none}
+.tab .ic svg{width:20px;height:20px}.tab .ic img{width:100%;height:100%;object-fit:cover}
+.tab .cnt{font:600 12px/1 "JetBrains Mono",monospace;padding:4px 7px;border-radius:99px;background:var(--panel);border:1px solid var(--line)}
+.tab:hover{border-color:var(--acc)}
+.tab[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.tab[aria-selected=true] .ic{background:rgba(255,255,255,.2);color:#fff}
+.tab[aria-selected=true] .cnt{background:rgba(255,255,255,.2);border-color:transparent;color:#fff}
+.panel{animation:entra .25s ease}
+@keyframes entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
 /* ---------- secciones ---------- */
 section.sec{padding:34px 0 8px}
 .kick{font:600 13px/1 "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:10px}
@@ -42,7 +58,13 @@ section.sec{padding:34px 0 8px}
 @media(max-width:900px){.prod{grid-template-columns:minmax(0,1fr)}}
 .gal{display:flex;flex-direction:column;gap:10px}
 .gal .main{position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--soft);aspect-ratio:16/10;cursor:zoom-in}
+.gal .main.ph{cursor:default}
 .gal .main img,.gal .main svg{width:100%;height:100%;object-fit:contain;display:block}
+.phc{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:12px;text-align:center;padding:20px;
+  background:linear-gradient(rgba(127,127,127,.12) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,rgba(127,127,127,.12) 1px,transparent 1px) 0 0/22px 22px}
+.phc .ic{width:84px;height:84px;border-radius:18px;background:var(--acc);color:#fff;display:grid;place-items:center;overflow:hidden}
+.phc .ic svg{width:46px!important;height:46px!important}.phc .ic img{object-fit:cover}
+.phc b{font-size:clamp(18px,2.4vw,24px)}
 .gal .nota{margin:0;font-size:14px;color:var(--mute);min-height:2.6em}
 .gal .nota b{color:var(--ink)}
 .thumbs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
@@ -66,10 +88,20 @@ section.sec{padding:34px 0 8px}
 .btn.wa{background:var(--wa)}
 .btn svg{width:20px;height:20px}
 
-.feats{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:10px}
+.feats{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:26px}
 .feat{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:8px;padding:14px 16px}
 .feat h4{margin:0 0 6px;font-size:17px}
 .feat p{margin:0;font-size:15px;color:var(--mute)}
+
+/* ---------- tarjetas compactas (servicios) ---------- */
+.serv{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-bottom:22px}
+.serv article{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:8px;scroll-margin-top:90px}
+.serv .im{margin:-18px -18px 6px;aspect-ratio:16/9;overflow:hidden;border-radius:10px 10px 0 0;background:var(--soft);border-bottom:1px solid var(--line);cursor:zoom-in}
+.serv .im img{width:100%;height:100%;object-fit:cover;display:block}
+.serv h3{font-size:19px}
+.serv p{margin:0;color:var(--mute);font-size:15px;flex:1}
+.serv .pr{font-weight:800}
+.vacio{background:var(--panel);border:1px dashed var(--line);border-radius:10px;padding:24px;color:var(--mute);text-align:center}
 
 /* ---------- cómo comprar ---------- */
 .pasos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;counter-reset:p;list-style:none;padding:0;margin:0}
@@ -78,12 +110,6 @@ section.sec{padding:34px 0 8px}
 .pasos li::before{counter-increment:p;content:counter(p);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#123a63;color:#fff;font-weight:800;margin-bottom:10px}
 .pasos b{display:block;font-size:18px;margin-bottom:4px}
 .pasos p{margin:0;color:var(--mute);font-size:15px}
-
-/* ---------- servicios ---------- */
-.serv{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
-.serv article{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:8px}
-.serv h3{font-size:19px}
-.serv p{margin:0;color:var(--mute);font-size:15px;flex:1}
 
 .faq details{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin-bottom:8px}
 .faq summary{font-weight:700;cursor:pointer;min-height:28px}
@@ -117,61 +143,51 @@ dialog.zoom p{color:#fff;margin:0;padding:12px 16px}
 <nav class="top"><div class="wrap"><a href="index.html">← Cálculo vivo</a><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><div data-cuenta style="display:flex;gap:8px;flex-wrap:wrap"></div></div></div></nav>
 
 <header class="hd"><div class="wrap">
-  <div><h1>Servicios y ventas</h1><p>Complementos para Revit y servicios de ingeniería hechos con la normativa peruana. Mira qué hace cada uno, cómo se ve y pídelo por WhatsApp o correo.</p></div>
-  <div class="fx">Revit <b>2023–2027</b><br>E.060 · RNE<small>licencia de pago único</small></div>
+  <div><h1>Servicios y ventas</h1><p>Complementos para Revit y Excel, y servicios de ingeniería hechos con la normativa peruana. Elige una pestaña, mira qué hace cada uno y pídelo por WhatsApp o correo.</p></div>
+  <div class="fx">Revit · Excel<br><b>E.030 · E.060</b> · RNE<small>compra directa, sin intermediarios</small></div>
 </div></header>
 
+<div class="tabsbar"><div class="wrap" style="padding:0"><div class="tabs" id="tabs" role="tablist" aria-label="Tipos de servicio"></div></div></div>
+
 <main class="wrap">
-  <section class="sec" id="complementos">
-    <div class="kick">Complementos para Revit</div>
-    <h2>Automatiza el armado de tu modelo</h2>
-    <p class="sub">Cada complemento se instala en tu Revit y agrega su propia pestaña en la cinta. Toca una captura para verla en grande.</p>
-    <div id="productos"></div>
-  </section>
+  <div id="paneles"></div>
 
   <section class="sec" id="comprar">
     <div class="kick">Cómo comprar</div>
     <h2>Tres pasos</h2>
     <p class="sub">La compra es directa conmigo, sin intermediarios.</p>
     <ol class="pasos">
-      <li><b>Solicita</b><p><a href="index.html">Crea tu cuenta gratis</a> en Cálculo vivo, pulsa <em>Comprar complemento</em> y envía tu pedido por WhatsApp o correo con el correo de esa cuenta.</p></li>
+      <li><b>Solicita</b><p><a href="index.html">Crea tu cuenta gratis</a> en Cálculo vivo, elige el complemento o servicio y envía tu pedido por WhatsApp o correo.</p></li>
       <li><b>Transfiere</b><p>Te respondo con el monto y los datos de pago (Yape, Plin o transferencia). Envíame la captura del pago.</p></li>
-      <li><b>Recibe y activa</b><p>Confirmado el pago, activo la licencia en tu cuenta y te envío el instalador. En Revit inicias sesión una sola vez con tu correo y contraseña.</p></li>
+      <li><b>Recibe y activa</b><p>Confirmado el pago, te envío el instalador y su manual. En los complementos con licencia la activo en tu cuenta y en el programa inicias sesión una sola vez.</p></li>
     </ol>
-  </section>
-
-  <section class="sec" id="servicios">
-    <div class="kick">Servicios</div>
-    <h2>¿Necesitas algo a medida?</h2>
-    <p class="sub">También desarrollo herramientas según lo que necesite tu oficina o tu proyecto.</p>
-    <div class="serv" id="serv"></div>
   </section>
 
   <section class="sec faq" id="preguntas">
     <div class="kick">Preguntas frecuentes</div>
     <h2>Antes de comprar</h2>
     <p class="sub"></p>
-    <details><summary>¿Qué necesito para usar el complemento?</summary><p>Windows y Autodesk Revit (las versiones indicadas en cada complemento). Te envío un instalador que copia los archivos en la carpeta de complementos de Revit.</p></details>
-    <details><summary>¿Cómo funciona la licencia?</summary><p>Es de pago único y queda ligada a tu cuenta de Cálculo vivo y al número de computadoras que indiques en tu pedido. Inicias sesión una sola vez en cada computadora; el complemento se verifica por internet una vez al día y funciona hasta 15 días sin conexión. Si cambias de computadora, te libero la anterior.</p></details>
+    <details><summary>¿Qué necesito para usar un complemento?</summary><p>Windows y el programa indicado en cada complemento: Autodesk Revit en las versiones señaladas, o Excel de escritorio (no funciona en Excel web ni en el celular). Te envío el instalador o el archivo con su guía paso a paso.</p></details>
+    <details><summary>¿Cómo funciona la licencia?</summary><p>Los complementos con licencia son de pago único y quedan ligados a tu cuenta de Cálculo vivo y al número de computadoras que indiques. Inicias sesión una sola vez en cada computadora; se verifican por internet una vez al día y funcionan hasta 15 días sin conexión. Si cambias de computadora, te libero la anterior.</p></details>
     <details><summary>¿Incluye actualizaciones?</summary><p>Incluye las correcciones de la versión que compres. Las versiones nuevas con funciones adicionales se informan por WhatsApp.</p></details>
-    <details><summary>¿Reemplaza el diseño estructural?</summary><p>No. El complemento coloca el acero y revisa requisitos de la E.060, pero el diseño y la verificación final son responsabilidad del ingeniero a cargo del proyecto.</p></details>
+    <details><summary>¿Reemplaza el diseño estructural?</summary><p>No. Los complementos automatizan cálculos y revisan requisitos de la normativa, pero el diseño y la verificación final son responsabilidad del ingeniero a cargo del proyecto.</p></details>
   </section>
 </main>
 
 <footer class="pie"><div class="wrap">© <span id="yr">2026</span> Guilber Alberca Vallejos · Cálculo vivo · <a href="index.html#contacto">Contacto</a></div></footer>
 
-<!-- Diálogo de compra -->
+<!-- Diálogo de pedido -->
 <dialog id="dlgCompra" aria-labelledby="dcT">
-  <div class="dh"><h3 id="dcT">Comprar complemento</h3><button class="x" type="button" data-cerrar aria-label="Cerrar">×</button></div>
+  <div class="dh"><h3 id="dcT">Comprar</h3><button class="x" type="button" data-cerrar aria-label="Cerrar">×</button></div>
   <form id="fCompra" novalidate>
     <div class="aviso" id="dcProd"></div>
     <label>Nombre completo<input name="nombre" autocomplete="name" required></label>
     <div class="fila">
-      <label>Correo de tu cuenta en Cálculo vivo<input name="correo" type="email" autocomplete="email" required></label>
+      <label><span id="dcCorreoL">Correo de tu cuenta en Cálculo vivo</span><input name="correo" type="email" autocomplete="email" required></label>
       <label>Celular<input name="cel" type="tel" autocomplete="tel" inputmode="tel"></label>
     </div>
-    <div class="fila">
-      <label>Versión de Revit<select name="revit"></select></label>
+    <div class="fila" id="dcFilaVer">
+      <label id="dcVerL"><span id="dcVerT">Versión</span><select name="ver"></select></label>
       <label>N.° de computadoras<input name="pcs" type="number" min="1" max="50" value="1" inputmode="numeric"></label>
     </div>
     <label>Comentario (opcional)<textarea name="coment" placeholder="Empresa, RUC para factura, dudas…"></textarea></label>
@@ -191,21 +207,34 @@ dialog.zoom p{color:#fff;margin:0;padding:12px 16px}
 </dialog>
 
 <script src="config.js"></script>
-<script src="servicios-datos.js"></script>
+<script src="servicios-datos.js?v=2"></script>
 <script src="sitio.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script src="cuenta.js"></script>
 <script>
 {
 const C = window.CONFIG || {};
-let K = window.SERVICIOS_DEFECTO;
+const CACHE = "servicios-cache";
 const WA = (C.WHATSAPP || "51927871123").replace(/\D/g, "");
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const notaHtml = t => esc(t).replace(/&lt;(\/?)(b|em)&gt;/g, "<$1$2>").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");   // <b>, <em> o **negrita**
+const notaHtml = t => esc(t).replace(/&lt;(\/?)(b|em)&gt;/g, "<$1$2>").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
 $("yr").textContent = new Date().getFullYear();
 
-// Esquema dibujado (se muestra aunque aún no haya capturas)
+let K = window.SERVICIOS_NORMALIZAR(null);
+try { const c = JSON.parse(localStorage.getItem(CACHE) || "null"); if (c) K = window.SERVICIOS_NORMALIZAR(c) } catch (e) {}
+let sel = 0;
+
+const ICONOS = {
+  revit: '<path d="M12 2 3 7v10l9 5 9-5V7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m3 7 9 5 9-5M12 12v10" fill="none" stroke="currentColor" stroke-width="2"/>',
+  excel: '<rect x="3" y="3" width="18" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 9h18M3 15h18M9 3v18" stroke="currentColor" stroke-width="2"/>',
+  otros: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+  def: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 12h8M12 8v8" stroke="currentColor" stroke-width="2"/>'
+};
+const srcOk = v => /^https:\/\/[^\s"'<>]+$/i.test(v || "") || /^img\/[\w\/.-]+$/.test(v || "");
+const icono = c => srcOk(c.imagen) ? `<img src="${esc(c.imagen)}" alt="">` : `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONOS[c.id] || ICONOS.def}</svg>`;
+
+// Esquema dibujado (captura sin imagen en el complemento de acero)
 const ESQUEMA = `<svg viewBox="0 0 640 400" role="img" aria-label="Esquema de viga con estribos y zonas de confinamiento"><rect width="640" height="400" fill="#f7f5f1"/>
 <g stroke="#123a63" stroke-width="2" fill="#dfe6ee"><rect x="30" y="70" width="60" height="280"/><rect x="550" y="70" width="60" height="280"/><rect x="90" y="120" width="460" height="90"/></g>
 <g stroke="#e0412b" stroke-width="3"><line x1="70" y1="132" x2="570" y2="132"/><line x1="70" y1="198" x2="570" y2="198"/></g>
@@ -217,44 +246,105 @@ const ESQUEMA = `<svg viewBox="0 0 640 400" role="img" aria-label="Esquema de vi
 <g transform="translate(250 290)"><rect width="140" height="90" fill="#dfe6ee" stroke="#123a63" stroke-width="2"/><rect x="12" y="12" width="116" height="66" fill="none" stroke="#1d6f42" stroke-width="3"/>
 <g fill="#e0412b"><circle cx="24" cy="24" r="6"/><circle cx="116" cy="24" r="6"/><circle cx="24" cy="66" r="6"/><circle cx="116" cy="66" r="6"/></g></g>
 <text x="400" y="340" font-family="Schibsted Grotesk,sans-serif" font-size="15" fill="#123a63" font-weight="700">Sección</text></svg>`;
-
-const srcOk = v => /^https:\/\/[^\s"'<>]+$/i.test(v || "") || /^img\/[\w\/.-]+$/.test(v || "");
 const media = src => srcOk(src) ? `<img src="${esc(src)}" alt="" loading="lazy">` : ESQUEMA;
 
-function pintarTodo() {
-// ---------- productos ----------
-  $("productos").innerHTML = (K.PRODUCTOS || []).map((p, i) => `
-  <article class="prod" id="${esc(p.id)}" data-i="${i}">
-    <div class="gal">
-      <div class="main" role="button" tabindex="0" aria-label="Ver captura en grande">${p.capturas.length ? media(p.capturas[0].src) : ESQUEMA}</div>
-      <p class="nota">${notaHtml(p.capturas[0]?.nota || "")}</p>
-      <div class="thumbs">${p.capturas.map((c, j) => `<button type="button" data-j="${j}" class="${j ? "" : "on"}" aria-label="Captura ${j + 1}">${media(c.src)}</button>`).join("")}</div>
-    </div>
-    <div class="info">
-      <h3>${esc(p.nombre)}</h3>
-      <div class="tags"><span class="tag n">v${esc(p.version)}</span>${p.revit.map(v => `<span class="tag">Revit ${esc(v)}</span>`).join("")}</div>
-      <p>${esc(p.resumen)}</p>
-      <ul class="req">${p.requisitos.map(r => `<li>${esc(r)}</li>`).join("")}</ul>
-      <div class="precio"><b>${esc(p.precio)}</b><span>${esc(p.precioNota)}</span></div>
-      <div class="btns"><button class="btn" type="button" data-comprar="${i}">Comprar complemento</button><a class="btn o" href="#f-${esc(p.id)}">Ver qué hace</a></div>
-    </div>
-  </article>
-  <div class="feats" id="f-${esc(p.id)}">${p.funciones.map(([t, d]) => `<div class="feat"><h4>${esc(t)}</h4><p>${esc(d)}</p></div>`).join("")}</div>`).join("");
-  
-  // capturas que no existan: se ocultan (y si falla la principal, se pasa a la siguiente)
+const cat = id => K.CATEGORIAS.find(c => c.id === id) || {};
+const prodIdx = p => K.PRODUCTOS.indexOf(p);
+const completo = p => p.capturas.length || p.requisitos.length || p.funciones.length;
+const waCot = p => `https://wa.me/${WA}?text=${encodeURIComponent(`Hola Guilber, vi tu página Cálculo vivo y quiero cotizar: ${p.nombre}.`)}`;
+function botones(p) {
+  const i = prodIdx(p);
+  const b1 = p.accion === "cotizar"
+    ? `<a class="btn wa" href="${waCot(p)}" target="_blank" rel="noopener">Solicitar cotización</a>`
+    : `<button class="btn" type="button" data-comprar="${i}">${cat(p.cat).plataforma ? "Comprar complemento" : "Solicitar"}</button>`;
+  return b1 + (p.funciones.length ? `<a class="btn o" href="#f-${esc(p.id)}">Ver qué hace</a>` : "");
+}
+
+// ------------------------------------------------------------ pintar
+function pintarTabs() {
+  $("tabs").innerHTML = K.CATEGORIAS.map((c, i) => `
+    <button class="tab" type="button" role="tab" id="tab-${esc(c.id)}" aria-controls="cat-${esc(c.id)}" aria-selected="${i === sel}" tabindex="${i === sel ? 0 : -1}" data-i="${i}">
+      <span class="ic">${icono(c)}</span>${esc(c.nombre)}<span class="cnt">${K.PRODUCTOS.filter(p => p.cat === c.id).length}</span></button>`).join("");
+}
+function pintarPanel() {
+  const c = K.CATEGORIAS[sel];
+  if (!c) { $("paneles").innerHTML = `<section class="sec"><p class="vacio">Pronto publicaré mis servicios aquí.</p></section>`; return }
+  const items = K.PRODUCTOS.filter(p => p.cat === c.id);
+  const grandes = items.filter(completo), chicos = items.filter(p => !completo(p));
+  const plat = c.plataforma;
+  $("paneles").innerHTML = `
+  <section class="sec panel" id="cat-${esc(c.id)}" role="tabpanel" aria-labelledby="tab-${esc(c.id)}">
+    <div class="kick">${esc(c.nombre)}</div>
+    ${c.titulo ? `<h2>${esc(c.titulo)}</h2>` : ""}
+    ${c.subtitulo ? `<p class="sub">${esc(c.subtitulo)}</p>` : ""}
+    ${grandes.map(p => `
+    <article class="prod" id="${esc(p.id)}" data-i="${prodIdx(p)}">
+      <div class="gal">
+        ${p.capturas.length
+          ? `<div class="main" role="button" tabindex="0" aria-label="Ver captura en grande">${media(p.capturas[0].src)}</div>`
+          : `<div class="main ph"><div class="phc"><span class="ic">${icono(c)}</span><b>${esc(p.nombre)}</b></div></div>`}
+        <p class="nota">${notaHtml(p.capturas[0]?.nota || "")}</p>
+        <div class="thumbs">${p.capturas.map((k, j) => `<button type="button" data-j="${j}" class="${j ? "" : "on"}" aria-label="Captura ${j + 1}">${media(k.src)}</button>`).join("")}</div>
+      </div>
+      <div class="info">
+        <h3>${esc(p.nombre)}</h3>
+        <div class="tags">${p.version ? `<span class="tag n">v${esc(p.version)}</span>` : ""}${p.versiones.map(v => `<span class="tag">${esc(plat ? plat + " " + v : v)}</span>`).join("")}</div>
+        <p>${esc(p.resumen)}</p>
+        ${p.requisitos.length ? `<ul class="req">${p.requisitos.map(r => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}
+        ${p.precio ? `<div class="precio"><b>${esc(p.precio)}</b><span>${esc(p.precioNota)}</span></div>` : ""}
+        <div class="btns">${botones(p)}</div>
+      </div>
+    </article>
+    ${p.funciones.length ? `<div class="feats" id="f-${esc(p.id)}">${p.funciones.map(([t, d]) => `<div class="feat"><h4>${esc(t)}</h4><p>${esc(d)}</p></div>`).join("")}</div>` : ""}`).join("")}
+    ${chicos.length ? `<div class="serv">${chicos.map(p => {
+      const cap = p.capturas.find(k => srcOk(k.src));
+      return `<article id="${esc(p.id)}" data-i="${prodIdx(p)}">${cap ? `<div class="im">${media(cap.src)}</div>` : ""}
+        <h3>${esc(p.nombre)}</h3><p>${esc(p.resumen)}</p>${p.precio ? `<div class="pr">${esc(p.precio)} <small style="color:var(--mute);font-weight:400">${esc(p.precioNota)}</small></div>` : ""}
+        <div class="btns" style="margin-top:6px">${botones(p)}</div></article>`;
+    }).join("")}</div>` : ""}
+    ${items.length ? "" : `<p class="vacio">Pronto habrá novedades en esta sección.</p>`}
+  </section>`;
+  // capturas que no existan: se ocultan
   const revisarThumbs = t => { t.hidden = [...t.children].filter(b => !b.hidden).length < 2 };
   document.querySelectorAll(".thumbs img").forEach(img => img.addEventListener("error", () => {
     const b = img.closest("button"); if (!b) return; b.hidden = true; revisarThumbs(b.parentElement);
   }));
   document.querySelectorAll(".thumbs").forEach(revisarThumbs);
-  
-  // ---------- servicios ----------
-  $("serv").innerHTML = (K.SERVICIOS || []).map(([t, d]) => `<article><h3>${esc(t)}</h3><p>${esc(d)}</p>
-    <a class="btn o" href="https://wa.me/${WA}?text=${encodeURIComponent(`Hola Guilber, vi tu página Cálculo vivo y quiero cotizar: ${t}.`)}" target="_blank" rel="noopener">Solicitar cotización</a></article>`).join("");
-  $("servicios").hidden = !(K.SERVICIOS || []).length;
-  if (!K.CORREO && !C.CORREO) $("btnMail").hidden = true; else $("btnMail").hidden = false;
+  $("btnMail").hidden = !(K.CORREO || C.CORREO);
 }
+function pintarTodo() { if (sel >= K.CATEGORIAS.length) sel = 0; pintarTabs(); pintarPanel() }
 
+// ------------------------------------------------------------ navegación por pestañas y enlaces
+function elegir(i, foco) {
+  sel = i; pintarTodo();
+  const c = K.CATEGORIAS[sel]; if (c) history.replaceState(null, "", "#cat-" + c.id);
+  if (foco) $("tab-" + c.id)?.focus();
+  const bar = document.querySelector(".tabsbar");
+  if (bar.getBoundingClientRect().top < 0 || scrollY > bar.offsetTop) scrollTo({ top: bar.offsetTop, behavior: "smooth" });
+}
+function desdeHash() {
+  const h = decodeURIComponent(location.hash.slice(1)); if (!h) return;
+  let i = -1, destino = null;
+  if (h.startsWith("cat-")) i = K.CATEGORIAS.findIndex(c => c.id === h.slice(4));
+  else {
+    const p = K.PRODUCTOS.find(x => x.id === h || "f-" + x.id === h);
+    if (p) { i = K.CATEGORIAS.findIndex(c => c.id === p.cat); destino = h }
+  }
+  if (i < 0) return;
+  sel = i; pintarTodo();
+  requestAnimationFrame(() => (destino ? $(destino) : document.querySelector(".tabsbar"))?.scrollIntoView({ behavior: "smooth", block: "start" }));
+}
+$("tabs").addEventListener("click", e => { const b = e.target.closest(".tab"); if (b) elegir(+b.dataset.i) });
+$("tabs").addEventListener("keydown", e => {
+  const n = K.CATEGORIAS.length; if (!n) return;
+  if (e.key === "ArrowRight") { e.preventDefault(); elegir((sel + 1) % n, true) }
+  if (e.key === "ArrowLeft") { e.preventDefault(); elegir((sel + n - 1) % n, true) }
+  if (e.key === "Home") { e.preventDefault(); elegir(0, true) }
+  if (e.key === "End") { e.preventDefault(); elegir(n - 1, true) }
+});
+addEventListener("hashchange", desdeHash);
+
+// ------------------------------------------------------------ capturas
 function mostrar(art, j) {
   const p = K.PRODUCTOS[+art.dataset.i], c = p.capturas[j];
   art.querySelector(".main").innerHTML = media(c.src);
@@ -265,40 +355,50 @@ function mostrar(art, j) {
 document.addEventListener("click", e => {
   const th = e.target.closest(".thumbs button");
   if (th) return mostrar(th.closest(".prod"), +th.dataset.j);
-  const mn = e.target.closest(".gal .main");
-  if (mn) return zoom(mn.closest(".prod"));
+  const mn = e.target.closest(".gal .main:not(.ph), .serv .im");
+  if (mn) return zoom(mn.closest("[data-i]"));
   const cb = e.target.closest("[data-comprar]");
   if (cb) return abrirCompra(+cb.dataset.comprar);
   if (e.target.closest("[data-cerrar]")) e.target.closest("dialog").close();
 });
-document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches(".gal .main")) { e.preventDefault(); zoom(e.target.closest(".prod")) } });
+document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches(".gal .main:not(.ph)")) { e.preventDefault(); zoom(e.target.closest("[data-i]")) } });
 function zoom(art) {
-  const p = K.PRODUCTOS[+art.dataset.i], c = p.capturas[+(art.querySelector(".main").dataset.j || 0)] || { src: "", nota: "" };
+  const p = K.PRODUCTOS[+art.dataset.i]; if (!p) return;
+  const m = art.querySelector(".main");
+  const c = (m ? p.capturas[+(m.dataset.j || 0)] : p.capturas.find(k => srcOk(k.src))) || { src: "", nota: "" };
   $("zoomImg").innerHTML = media(c.src); $("zoomNota").innerHTML = notaHtml(c.nota); $("dlgZoom").showModal();
 }
 
-// ---------- compra ----------
+// ------------------------------------------------------------ pedido
 let prod = null;
 const correo = () => K.CORREO || C.CORREO || "";
 function abrirCompra(i) {
-  prod = K.PRODUCTOS[i];
-  $("dcT").textContent = "Comprar · " + prod.nombre;
-  $("dcProd").innerHTML = `<b>${esc(prod.nombre)} v${esc(prod.version)}</b> · ${esc(prod.precio)} (${esc(prod.precioNota)})`;
-  const f = $("fCompra"); f.revit.innerHTML = prod.revit.map(v => `<option>${esc(v)}</option>`).join("");
-  f.revit.value = prod.revit[prod.revit.length - 1];
+  prod = K.PRODUCTOS[i]; if (!prod) return;
+  const c = cat(prod.cat), plat = c.plataforma || "";
+  $("dcT").textContent = (plat ? "Comprar · " : "Solicitar · ") + prod.nombre;
+  $("dcProd").innerHTML = `<b>${esc(prod.nombre)}${prod.version ? " v" + esc(prod.version) : ""}</b>${prod.precio ? ` · ${esc(prod.precio)}${prod.precioNota ? ` (${esc(prod.precioNota)})` : ""}` : ""}`;
+  $("dcCorreoL").textContent = prod.licencia ? "Correo de tu cuenta en Cálculo vivo" : "Correo";
+  const f = $("fCompra");
+  $("dcVerT").textContent = plat ? `Versión de ${plat}` : "Versión";
+  f.ver.innerHTML = prod.versiones.map(v => `<option>${esc(v)}</option>`).join("");
+  if (prod.versiones.length) f.ver.value = prod.versiones[prod.versiones.length - 1];
+  $("dcVerL").hidden = !prod.versiones.length;
+  $("dcFilaVer").hidden = !plat;
   $("dcErr").hidden = true; $("dcOk").hidden = true;
   $("dlgCompra").showModal();
 }
 function mensaje(f) {
   const v = n => f[n].value.trim();
+  const plat = cat(prod.cat).plataforma || "";
   return [
-    `Hola Guilber, quiero comprar el complemento *${prod.nombre}* (v${prod.version}).`,
+    plat ? `Hola Guilber, quiero comprar el complemento *${prod.nombre}*${prod.version ? ` (v${prod.version})` : ""}.`
+         : `Hola Guilber, quiero solicitar *${prod.nombre}*.`,
     "",
     `• Nombre: ${v("nombre")}`,
-    `• Correo de mi cuenta: ${v("correo")}`,
+    `• ${prod.licencia ? "Correo de mi cuenta" : "Correo"}: ${v("correo")}`,
     v("cel") ? `• Celular: ${v("cel")}` : null,
-    `• Revit: ${v("revit")}`,
-    `• Computadoras: ${Math.max(1, parseInt(v("pcs")) || 1)}`,
+    plat && prod.versiones.length ? `• ${plat}: ${v("ver")}` : null,
+    plat ? `• Computadoras: ${Math.max(1, parseInt(v("pcs")) || 1)}` : null,
     v("coment") ? `• Comentario: ${v("coment")}` : null,
     "",
     "Quedo atento a los datos para la transferencia."
@@ -308,24 +408,34 @@ $("fCompra").addEventListener("click", e => {
   const b = e.target.closest("[data-via]"); if (!b) return;
   const f = $("fCompra");
   if (!f.nombre.value.trim()) { $("dcErr").textContent = "Escribe tu nombre."; $("dcErr").hidden = false; f.nombre.focus(); return }
-  if (!f.correo.value.trim() || !f.correo.checkValidity()) { $("dcErr").textContent = "Escribe el correo de tu cuenta de Cálculo vivo (con él se activa la licencia)."; $("dcErr").hidden = false; f.correo.focus(); return }
+  if (!f.correo.value.trim() || !f.correo.checkValidity()) {
+    $("dcErr").textContent = prod.licencia ? "Escribe el correo de tu cuenta de Cálculo vivo (con él se activa la licencia)." : "Escribe un correo válido.";
+    $("dcErr").hidden = false; f.correo.focus(); return
+  }
   $("dcErr").hidden = true;
   const t = mensaje(f);
   const url = b.dataset.via === "wa"
     ? `https://wa.me/${WA}?text=${encodeURIComponent(t)}`
-    : `mailto:${correo()}?subject=${encodeURIComponent("Compra: " + prod.nombre)}&body=${encodeURIComponent(t.replace(/\*/g, ""))}`;
+    : `mailto:${correo()}?subject=${encodeURIComponent("Pedido: " + prod.nombre)}&body=${encodeURIComponent(t.replace(/\*/g, ""))}`;
   window.open(url, b.dataset.via === "wa" ? "_blank" : "_self");
   $("dcOk").hidden = false;
 });
 $("fCompra").addEventListener("submit", e => e.preventDefault());
 
-// ---------- contenido guardado desde el panel (tabla ajustes, clave "servicios") ----------
-pintarTodo();
+// ------------------------------------------------------------ inicio: contenido guardado desde el panel
+pintarTodo(); desdeHash();
 if (C.SUPABASE_URL && C.SUPABASE_KEY) {
   const ctl = new AbortController(); setTimeout(() => ctl.abort(), 6000);
   fetch(`${C.SUPABASE_URL}/rest/v1/ajustes?clave=eq.servicios&select=valor`, { headers: { apikey: C.SUPABASE_KEY }, signal: ctl.signal })
     .then(r => r.ok ? r.json() : [])
-    .then(d => { const v = d && d[0] && d[0].valor; if (v && Array.isArray(v.PRODUCTOS)) { K = v; pintarTodo(); } })
+    .then(d => {
+      const v = d && d[0] && d[0].valor; if (!v) return;
+      try { localStorage.setItem(CACHE, JSON.stringify(v)) } catch (e) {}
+      const id = K.CATEGORIAS[sel]?.id;
+      K = window.SERVICIOS_NORMALIZAR(v);
+      const i = K.CATEGORIAS.findIndex(c => c.id === id); sel = i < 0 ? 0 : i;
+      pintarTodo(); if (location.hash) desdeHash();
+    })
     .catch(() => {});
 }
 }
