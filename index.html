@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cálculo vivo · Guilber Alberca Vallejos</title>
 <meta name="claude:search" content="Cálculo vivo: sitio de herramientas de ingeniería civil en línea organizadas en cuatro áreas: Estructuras (espectro E.030-2026, metrado de cargas, predimensionamiento de columnas y vigas), Suelos y cimentaciones (clasificación SUCS y AASHTO, capacidad portante, asentamientos, Proctor), Hidráulica (canales, tuberías, IS.010, drenaje pluvial OS.060) y Gestión de proyectos (presupuesto con APU y valorizaciones de obra). Incluye un buscador de cálculos, la ruta del proyecto, manual de uso y planes gratis y Premium.">
+<script src="vista.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -34,9 +35,11 @@ nav ul a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;t
 nav ul a:hover{opacity:1;color:#ffb3a6}
 nav .cta{display:flex;gap:8px;flex-wrap:wrap}
 </style>
-<nav><div class="wrap">
+<div id="cvp" aria-hidden="true"></div>
+<nav id="nav"><div class="wrap">
   <a class="logo" href="#inicio"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 27V5h22v22M4 16h22M15 5v22" fill="none" stroke="#fff" stroke-width="3"/><path d="M1 27h28" stroke="#e0412b" stroke-width="3"/></svg>Cálculo vivo</a>
-  <ul><li><a href="#areas">Áreas</a></li><li><a href="notas.html">Notas</a></li><li><a href="manual.html">Manual</a></li><li><a href="servicios.html">Servicios</a></li><li><a href="#planes">Planes</a></li><li><a href="#perfil">Perfil</a></li><li><a href="#contacto">Contacto</a></li></ul>
+  <button class="hamb" type="button" aria-expanded="false" aria-controls="menu-pr" aria-label="Abrir el menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <ul id="menu-pr"><li><a href="#areas">Áreas</a></li><li><a href="notas.html">Notas</a></li><li><a href="manual.html">Manual</a></li><li><a href="servicios.html">Servicios</a></li><li><a href="#planes">Planes</a></li><li><a href="#perfil">Perfil</a></li><li><a href="#contacto">Contacto</a></li></ul>
   <div data-cuenta class="cta"></div>
 </div></nav>
 
@@ -179,6 +182,48 @@ nav .cta{display:flex;gap:8px;flex-wrap:wrap}
 .rt .ab{font:700 11px "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--c);filter:brightness(1.35)}
 </style>
 
+<style>
+/* ---- Portada dinámica ---- */
+#cvp{position:fixed;top:0;left:0;right:0;height:3px;transform-origin:left;transform:scaleX(0);background:var(--acc);z-index:30;pointer-events:none}
+nav ul a.on{opacity:1;box-shadow:inset 0 -3px 0 var(--acc)}
+.hamb{display:none;width:44px;height:44px;border:1.5px solid rgba(255,255,255,.5);border-radius:8px;background:none;color:#fff;cursor:pointer;place-items:center;margin-left:auto}
+.hamb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+@media(max-width:860px){.hamb{display:grid}nav ul{display:none;order:9;width:100%;flex-direction:column;padding:4px 0 10px}nav.abierto ul{display:flex}nav ul a{width:100%}nav .logo{flex:1}}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1)}.rv.in{opacity:1;transform:none}
+:root[data-vanim=off] .rv{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}}
+.tc::before,.at::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--c,var(--acc)) 16%,transparent),transparent 65%);opacity:0;transition:opacity .25s;pointer-events:none}
+.tc:hover::before,.at:hover::before{opacity:1}
+.tc .top>:nth-child(2){margin-left:auto}
+.fav{position:relative;z-index:2;flex:none;width:36px;height:36px;border:1px solid var(--line);border-radius:50%;background:var(--panel);color:var(--mute);display:grid;place-items:center;cursor:pointer;transition:transform .15s,color .15s}
+.fav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.fav:hover{transform:scale(1.12);color:var(--ink)}.fav[aria-pressed=true]{color:#e9a400;border-color:#e9a400}.fav[aria-pressed=true] svg{fill:currentColor}
+.tc.tip .fav{display:none}
+.tag.nv{background:var(--c4);animation:nvp 2.4s ease-in-out infinite}
+@keyframes nvp{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--c4) 25%,transparent)}}
+.mine{padding-top:26px}
+.mi-c{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:0 10px 30px rgba(0,0,0,.06)}
+.mi-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.mi-h b{font-size:18px}.mi-h span{font-size:13px;color:var(--mute)}
+.mi-h button{margin-left:auto;min-height:36px;border:0;background:none;color:var(--mute);font:inherit;font-size:14px;font-weight:700;cursor:pointer;text-decoration:underline}
+.mi-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px}@media(max-width:760px){.mi-g{grid-template-columns:minmax(0,1fr)}}
+.mi-l{display:block;font-size:13px;font-weight:800;color:var(--mute);margin-bottom:6px}
+.mi-r{display:flex;flex-wrap:wrap;gap:6px}.mi-r em{font-style:normal;font-size:14px;color:var(--mute)}
+.mi-r a{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:8px;background:var(--bg);text-decoration:none;font-weight:700;font-size:14px;transition:transform .15s}
+.mi-r a:hover{transform:translateY(-2px);border-color:var(--c)}.mi-r a small{font-weight:600;color:var(--mute);font-size:12px}
+.finder kbd{font:700 12px "JetBrains Mono",monospace;border:1px solid var(--line);border-bottom-width:3px;border-radius:5px;padding:1px 7px;margin-left:6px;color:var(--mute);vertical-align:middle}
+.fres a.sel{background:var(--bg);outline:2px solid var(--c);outline-offset:-2px}
+#cvtop{position:fixed;right:16px;bottom:16px;z-index:40;width:50px;height:50px;border-radius:50%;border:0;background:var(--acc);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transform:translateY(12px);transition:opacity .2s,transform .2s}
+#cvtop.on{opacity:1;pointer-events:auto;transform:none}#cvtop svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+/* preferencias del visitante (vista.js) */
+:root[data-vx~=cifras] #cifras,:root[data-vx~=mine] #mine,:root[data-vx~=novedades] #novedades,:root[data-vx~=ruta] #ruta,:root[data-vx~=planes] #planes,:root[data-vx~=perfil] #perfil{display:none!important}
+:root[data-vdens=compacto] .sec{padding-block:34px}:root[data-vdens=compacto] .hero{padding-block:28px 24px}:root[data-vdens=compacto] .tc,:root[data-vdens=compacto] .at{padding:14px;gap:6px}:root[data-vdens=compacto] .ahd{margin-bottom:14px}
+:root[data-vplan=gratis] .tc:not(.tip):not([data-plan~=free]),:root[data-vplan=premium] .tc:not(.tip):not([data-plan~=premium]){display:none}
+:root[data-vlist=on] .tg,:root[data-vlist=on] .tg.est{grid-template-columns:minmax(0,1fr)!important;gap:8px}
+:root[data-vlist=on] .tc{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:12px 16px}
+:root[data-vlist=on] .tc.big{grid-column:auto}:root[data-vlist=on] .tc h3{font-size:18px;flex:1 1 240px;order:1}
+:root[data-vlist=on] .tc .top{order:2;gap:10px}:root[data-vlist=on] .tc .top .ic,:root[data-vlist=on] .tc .top .mono{display:none}
+:root[data-vlist=on] .tc .bot{order:3;margin:0;padding:0;gap:14px}:root[data-vlist=on] .tc .spec,:root[data-vlist=on] .tc>p,:root[data-vlist=on] .tc .feat,:root[data-vlist=on] .tc.tip{display:none}
+</style>
 <header class="bp" id="inicio">
 <div class="wrap hero">
   <div>
@@ -241,11 +286,16 @@ nav .cta{display:flex;gap:8px;flex-wrap:wrap}
 </header>
 
 <section class="stats" id="cifras"><div class="wrap">
-  <div><b>4</b><span>áreas de la ingeniería civil</span></div>
-  <div><b>8</b><span>herramientas en línea</span></div>
-  <div><b>20+</b><span>cálculos con su verificación</span></div>
+  <div><b data-n="4">4</b><span>áreas de la ingeniería civil</span></div>
+  <div><b data-n="herr">15</b><span>herramientas en línea</span></div>
+  <div><b data-n="calc">26</b><span>cálculos con su verificación</span></div>
   <div><b>RNE</b><span>cada dato con su norma peruana e internacional</span></div>
 </div></section>
+
+<section class="wrap mine" id="mine" hidden aria-label="Tu espacio">
+  <div class="mi-c"><div class="mi-h"><b>Tu espacio</b><span>Solo en este navegador</span><button type="button" id="mi-clr">Borrar recientes</button></div>
+  <div class="mi-g"><div><span class="mi-l">★ Favoritas</span><div class="mi-r" id="mi-fav"></div></div><div><span class="mi-l">Usadas hace poco</span><div class="mi-r" id="mi-rec"></div></div></div></div>
+</section>
 
 <section class="sec wrap" id="areas">
   <div class="kick">Un proyecto, cuatro áreas</div>
@@ -275,7 +325,7 @@ nav .cta{display:flex;gap:8px;flex-wrap:wrap}
   </div>
 
   <div class="finder" id="buscar">
-    <label for="q">¿Qué quieres calcular hoy?</label>
+    <label for="q">¿Qué quieres calcular hoy? <kbd title="Atajo de teclado">/</kbd></label>
     <div class="fbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="2.4"/></svg>
       <input id="q" type="search" autocomplete="off" placeholder="Ej.: zapata, cisterna, peralte, valorización, espectro…"></div>
     <div class="chips" id="chips"></div>
@@ -395,7 +445,7 @@ nav .cta{display:flex;gap:8px;flex-wrap:wrap}
     <li style="--c:var(--c1)"><span class="dot">3</span><span class="ab">Estructuras</span><b>Predimensionamiento</b><p>Secciones de columnas y vigas para el modelo.</p><a href="columnas.html">Columnas</a> · <a href="vigas.html">Vigas</a></li>
     <li style="--c:var(--c1)"><span class="dot">4</span><span class="ab">Estructuras</span><b>Análisis sísmico</b><p>Espectro de diseño listo para ETABS.</p><a href="espectro.html">Espectro E.030</a></li>
     <li style="--c:var(--c3)"><span class="dot">5</span><span class="ab">Hidráulica</span><b>Instalaciones</b><p>Agua, almacenamiento y drenaje pluvial.</p><a href="hidraulica.html">Hidráulica</a></li>
-    <li style="--c:var(--c4)"><span class="dot">6</span><span class="ab">Gestión</span><b>Costo y control</b><p>Presupuesto y valorizaciones mensuales.</p><a href="presupuesto.html">Presupuesto</a> · <a href="valorizaciones.html">Valorizaciones</a></li>
+    <li style="--c:var(--c4)"><span class="dot">6</span><span class="ab">Gestión</span><b>Costo y control</b><p>Presupuesto y valorizaciones mensuales.</p><a href="presupuesto.html">Presupuesto</a> · <a href="presupuestos/">Partida Cero</a> · <a href="valorizaciones.html">Valorizaciones</a></li>
   </ol>
 </div></section>
 
@@ -485,6 +535,8 @@ footer small{color:rgba(255,255,255,.6);width:100%}
   <small>© <span id="yr">2026</span> Guilber Alberca Vallejos · Ingeniería Civil · Herramientas basadas en el RNE del Perú</small>
 </div></footer>
 
+<button id="cvtop" type="button" aria-label="Volver arriba"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+
 <script src="config.js"></script>
 <script src="sitio.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
@@ -529,6 +581,79 @@ document.getElementById('chips').innerHTML=['zapata','espectro','cisterna','pera
 document.getElementById('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;qi.value=b.textContent;busca();qi.focus()});
 if(window.Notas)Notas.lista(3).then(L=>{const el=document.getElementById('novedades');if(!L||!L.length)return;document.getElementById('nv-g').innerHTML=L.map(Notas.tarjeta).join('');el.dataset.lleno='1';el.hidden=el.dataset.oculta==='1'}).catch(()=>{});
 document.getElementById('yr').textContent=new Date().getFullYear();
+
+/* ---------- Portada dinámica ---------- */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const LS={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const anima=()=>!(window.CVVista&&CVVista.get().anim===false)&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+TK.push(['Programa de costos y presupuestos','Partida Cero · tipo S10','presupuestos/','c4','Gestión','s10 partida cero programa costos presupuesto subpresupuesto apu biblioteca reporte pdf'],
+ ['Cronograma con ruta crítica','Gantt · CPM · curva S','presupuestos/','c4','Gestión','cronograma gantt ruta critica cpm programacion plazo'],
+ ['Planilla de acero por diámetro','kg/m · varillas de 9 m','presupuestos/','c4','Gestión','acero varilla diametro kg metrado fierro'],
+ ['Costo de la hora-hombre','Construcción civil · leyes sociales','presupuestos/','c4','Gestión','hora hombre jornal mano obra leyes sociales buc costo']);
+
+// Herramientas, favoritas y conteos a partir de las tarjetas
+const AR={estructuras:['Estructuras','c1'],'suelos-area':['Suelos','c2'],'hidraulica-area':['Hidráulica','c3'],gestion:['Gestión','c4']}, TL={};
+let nT=0;
+$$('section.area').forEach(sc=>{const A=AR[sc.id];if(!A)return;let n=0;
+  sc.querySelectorAll('.tc').forEach(c=>{const a=c.querySelector('a.main');if(!a)return;n++;nT++;const h=a.getAttribute('href');TL[h]={t:a.textContent.trim(),a:A[0],c:A[1]};
+    const tg=c.querySelector('.tag');c.dataset.plan=tg&&tg.classList.contains('free')?'free':(tg&&/nuevo/i.test(tg.textContent)?(tg.classList.add('nv'),'free premium'):'premium');
+    const f=document.createElement('button');f.type='button';f.className='fav';f.dataset.h=h;f.setAttribute('aria-label','Favorita: '+TL[h].t);f.title='Agregar a favoritas';
+    f.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>';c.querySelector('.top')?.appendChild(f)});
+  const b=$(`.at[href="#${sc.id}"] .nr b`);if(b)b.textContent=b.textContent.replace(/^\d+/,n)});
+TK.forEach(t=>{TL[t[2]]??={t:t[0],a:t[4],c:t[3]}});
+const nh=$('[data-n=herr]'), nc=$('[data-n=calc]');if(nh)nh.dataset.n=nT;if(nc)nc.dataset.n=TK.length;
+$$('.stats b[data-n]').forEach(b=>{if(/^\d+$/.test(b.dataset.n))b.textContent=b.dataset.n});
+
+let FAV=LS.get('cv-fav',[]), REC=LS.get('cv-rec',[]);
+const hace=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'ahora':m<60?`hace ${m} min`:m<1440?`hace ${Math.round(m/60)} h`:`hace ${Math.round(m/1440)} d`};
+const chip=(h,x)=>{const T=TL[h];return T?`<a href="${esc(h)}" style="--c:var(--${T.c})">${esc(T.t)}${x?`<small>${x}</small>`:''}</a>`:''};
+function pintaMine(){
+  FAV=FAV.filter(h=>TL[h]);REC=REC.filter(r=>TL[r.h]);
+  $('#mi-fav').innerHTML=FAV.map(h=>chip(h)).join('')||'<em>Marca la estrella de una herramienta para tenerla aquí.</em>';
+  $('#mi-rec').innerHTML=REC.slice(0,6).map(r=>chip(r.h,hace(r.t))).join('')||'<em>Aún no abres herramientas en este navegador.</em>';
+  $('#mine').hidden=!FAV.length&&!REC.length;
+  $$('.fav').forEach(b=>{const on=FAV.includes(b.dataset.h);b.setAttribute('aria-pressed',on);b.title=on?'Quitar de favoritas':'Agregar a favoritas'});
+}
+pintaMine();
+document.addEventListener('click',e=>{
+  const f=e.target.closest('.fav');
+  if(f){e.preventDefault();e.stopPropagation();const h=f.dataset.h;FAV=FAV.includes(h)?FAV.filter(x=>x!==h):[h,...FAV].slice(0,12);LS.set('cv-fav',FAV);pintaMine();return}
+  if(e.target.closest('#mi-clr')){REC=[];LS.set('cv-rec',REC);pintaMine();return}
+  const a=e.target.closest('a[href]');if(a){const h=a.getAttribute('href');if(TL[h]){REC=[{h,t:Date.now()},...REC.filter(r=>r.h!==h)].slice(0,8);LS.set('cv-rec',REC)}}
+},true);
+$$('.tc a.main').forEach(a=>a.closest('.tc').addEventListener('click',e=>{if(e.target.closest('.fav'))e.preventDefault()},true));
+
+// Aparición al desplazarse y contadores
+const cuenta=b=>{const n=+b.dataset.n;if(!(n>0))return;if(!anima()){b.textContent=n;return}const t0=performance.now();
+  const f=t=>{const k=Math.min(1,(t-t0)/900);b.textContent=Math.round(n*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
+const RV=$$('.at,.tc,.rt li,.pl,.addon,.ahd,.finder,.areas li,.mi-c');
+if('IntersectionObserver' in window){
+  const io=new IntersectionObserver(es=>es.forEach(x=>{if(!x.isIntersecting)return;x.target.classList.add('in');io.unobserve(x.target)}),{rootMargin:'0px 0px -8% 0px'});
+  RV.forEach(el=>{const i=[...el.parentElement.children].indexOf(el);el.classList.add('rv');el.style.transitionDelay=(i%4)*70+'ms';io.observe(el)});
+  const st=$('#cifras');if(st){const io2=new IntersectionObserver(es=>{if(es[0].isIntersecting){$$('.stats b[data-n]').forEach(cuenta);io2.disconnect()}},{threshold:.4});io2.observe(st)}
+  const links=$$('nav ul a[href^="#"]'), tg=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+  const io3=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+x.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
+  tg.forEach(t=>io3.observe(t));
+}
+// Brillo que sigue al cursor en las tarjetas
+document.addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.closest('.tc,.at');if(!c||e.pointerType!=='mouse')return;const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')},{passive:true});
+// Barra de progreso y botón «volver arriba»
+const pb=$('#cvp'), up=$('#cvtop');let tk=false;
+addEventListener('scroll',()=>{if(tk)return;tk=true;requestAnimationFrame(()=>{const h=document.documentElement, k=h.scrollTop/((h.scrollHeight-h.clientHeight)||1);pb.style.transform=`scaleX(${k})`;up.classList.toggle('on',h.scrollTop>900);tk=false})},{passive:true});
+up.addEventListener('click',()=>scrollTo({top:0,behavior:anima()?'smooth':'auto'}));
+// Menú en el celular
+const nav=$('#nav'), hb=$('.hamb');
+hb.addEventListener('click',()=>{const o=nav.classList.toggle('abierto');hb.setAttribute('aria-expanded',o);hb.setAttribute('aria-label',o?'Cerrar el menú':'Abrir el menú')});
+nav.querySelectorAll('ul a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('abierto');hb.setAttribute('aria-expanded','false')}));
+// Buscador: atajo «/», flechas y ejemplos que rotan
+let si=-1;
+const selR=d=>{const L=$$('#fres a');if(!L.length)return;si=(si+d+L.length)%L.length;L.forEach((a,i)=>a.classList.toggle('sel',i===si));L[si].scrollIntoView({block:'nearest'})};
+qi.addEventListener('input',()=>{si=-1});
+qi.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();selR(1)}else if(e.key==='ArrowUp'){e.preventDefault();selR(-1)}else if(e.key==='Enter'){const L=$$('#fres a');const a=L[si>=0?si:0];if(a){e.preventDefault();a.click()}}else if(e.key==='Escape'){qi.value='';busca();qi.blur()}});
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!e.ctrlKey&&!e.metaKey){e.preventDefault();qi.focus({preventScroll:true});$('#buscar').scrollIntoView({block:'center',behavior:anima()?'smooth':'auto'})}});
+const EJ=['zapata','espectro sísmico','cisterna','peralte de vigas','valorización','canal','Proctor','cronograma','fórmula polinómica'];let ej=0;
+setInterval(()=>{if(document.activeElement===qi||qi.value||!anima())return;ej=(ej+1)%EJ.length;qi.placeholder=`Ej.: ${EJ[ej]}…`},2600);
+document.addEventListener('cv-vista',()=>{});
 const C=window.CONFIG||{},pz=document.getElementById('precio');
 if(C.PRECIO_TEXTO&&pz){const m=C.PRECIO_TEXTO.match(/^(S\/\s*[\d.,]+)\s*(.*)$/);if(m)pz.innerHTML='';if(m){pz.append(m[1]+' ');const sm=document.createElement('small');sm.textContent=m[2];pz.append(sm)}}
 document.querySelectorAll('[data-plan]').forEach(b=>b.addEventListener('click',()=>{if(!window.Cuenta)return;const k=b.dataset.plan;k=='prem'?Cuenta.abrirPremium():(Cuenta.estado.user?Cuenta.abrirCuenta():Cuenta.abrirRegistro())}));
