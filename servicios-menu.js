@@ -18,6 +18,7 @@
     revit: '<path d="M12 2 3 7v10l9 5 9-5V7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m3 7 9 5 9-5M12 12v10" fill="none" stroke="currentColor" stroke-width="2"/>',
     excel: '<rect x="3" y="3" width="18" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 9h18M3 15h18M9 3v18" stroke="currentColor" stroke-width="2"/>',
     otros: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+  "base-viva": '<path d="M12 3v7" stroke="currentColor" stroke-width="2.4"/><path d="M8 10h8v4H8z" fill="currentColor"/><path d="M3 14h18v4H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5 21h2M11 21h2M17 21h2" stroke="currentColor" stroke-width="2"/>',
     def: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 12h8M12 8v8" stroke="currentColor" stroke-width="2"/>'
   };
   const icono = c => srcOk(c.imagen) ? `<img src="${esc(c.imagen)}" alt="" loading="lazy">`
@@ -104,7 +105,7 @@
             <h4>${esc(c.nombre)}</h4>${c.subtitulo ? `<p>${esc(c.subtitulo)}</p>` : ""}
             ${items.map(p => {
               const cap = p.capturas.find(k => srcOk(k.src));
-              return `<a class="svm-it" href="${href}#${esc(p.id)}"><span class="svm-th">${cap ? `<img src="${esc(cap.src)}" alt="" loading="lazy">` : `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONOS[c.id] || ICONOS.def}</svg>`}</span>
+              return `<a class="svm-it" href="${p.accion === "abrir" && p.enlace ? esc(p.enlace) : `${href}#${esc(p.id)}`}"><span class="svm-th">${cap ? `<img src="${esc(cap.src)}" alt="" loading="lazy">` : `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONOS[c.id] || ICONOS.def}</svg>`}</span>
                 <span class="svm-tx"><b>${esc(p.nombre)}${p.version ? `<em>v${esc(p.version)}</em>` : ""}</b><small>${esc(p.resumen)}</small></span></a>`;
             }).join("") || `<p class="svm-vacio">Pronto habrá novedades en esta sección.</p>`}
             <div class="svm-pie"><a href="${href}#cat-${esc(c.id)}">Ver ${esc(c.nombre.toLowerCase())} →</a><a href="${href}">Todos los servicios</a></div>` : `<p class="svm-vacio">Sin servicios publicados.</p>`}

@@ -229,6 +229,7 @@ const ICONOS = {
   revit: '<path d="M12 2 3 7v10l9 5 9-5V7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m3 7 9 5 9-5M12 12v10" fill="none" stroke="currentColor" stroke-width="2"/>',
   excel: '<rect x="3" y="3" width="18" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 9h18M3 15h18M9 3v18" stroke="currentColor" stroke-width="2"/>',
   otros: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+  "base-viva": '<path d="M12 3v7" stroke="currentColor" stroke-width="2.4"/><path d="M8 10h8v4H8z" fill="currentColor"/><path d="M3 14h18v4H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5 21h2M11 21h2M17 21h2" stroke="currentColor" stroke-width="2"/>',
   def: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 12h8M12 8v8" stroke="currentColor" stroke-width="2"/>'
 };
 const srcOk = v => /^https:\/\/[^\s"'<>]+$/i.test(v || "") || /^img\/[\w\/.-]+$/.test(v || "");
@@ -254,7 +255,9 @@ const completo = p => p.capturas.length || p.requisitos.length || p.funciones.le
 const waCot = p => `https://wa.me/${WA}?text=${encodeURIComponent(`Hola Guilber, vi tu página Cálculo vivo y quiero cotizar: ${p.nombre}.`)}`;
 function botones(p) {
   const i = prodIdx(p);
-  const b1 = p.accion === "cotizar"
+  const b1 = p.accion === "abrir"
+    ? `<a class="btn" href="${esc(p.enlace || "#")}">Abrir ${esc(p.nombre.split("·")[0].trim())}</a>`
+    : p.accion === "cotizar"
     ? `<a class="btn wa" href="${waCot(p)}" target="_blank" rel="noopener">Solicitar cotización</a>`
     : `<button class="btn" type="button" data-comprar="${i}">${cat(p.cat).plataforma ? "Comprar complemento" : "Solicitar"}</button>`;
   return b1 + (p.funciones.length ? `<a class="btn o" href="#f-${esc(p.id)}">Ver qué hace</a>` : "");

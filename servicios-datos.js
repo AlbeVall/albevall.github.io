@@ -26,6 +26,10 @@ window.SERVICIOS_DEFECTO = {
     { id: "otros", nombre: "Otros servicios", corto: "Desarrollos y asesorías a medida",
       titulo: "¿Necesitas algo a medida?",
       subtitulo: "También desarrollo herramientas según lo que necesite tu oficina o tu proyecto.",
+      plataforma: "", imagen: "" },
+    { id: "base-viva", nombre: "Base Viva", corto: "Diseño de cimentaciones en línea",
+      titulo: "Base Viva: diseña tus cimentaciones en el navegador",
+      subtitulo: "Plataforma web, sin instalar nada: zapatas aisladas, combinadas, conectadas y cimientos corridos según E.060 y E.050.",
       plataforma: "", imagen: "" }
   ],
 
@@ -86,6 +90,31 @@ window.SERVICIOS_DEFECTO = {
         ["Normas internacionales", "Comparación del cortante y del espectro con ASCE 7-22 y Eurocódigo 8."]
       ]
     },
+    {
+      id: "base-viva", cat: "base-viva", accion: "abrir", enlace: "/cimentaciones/", licencia: false,
+      nombre: "Base Viva · Cimentaciones",
+      version: "1.0",
+      precio: "",
+      precioNota: "",
+      resumen: "Diseña zapatas aisladas con momentos biaxiales, zapatas combinadas, conectadas y cimientos corridos. " +
+               "Calcula dimensiones, peralte y acero, con planta, corte y memoria de cálculo imprimible.",
+      versiones: [],
+      requisitos: [
+        "Funciona en el navegador, sin instalar nada",
+        "Presión de contacto real con momentos en X e Y (sin tracción)",
+        "Punzonamiento, cortante, flexión, anclaje y aplastamiento (E.060)",
+        "Combinaciones de servicio y últimas con sismo (E.030)",
+        "Capacidad portante preliminar (Meyerhof y Vesić)",
+        "Planos en planta y corte, y memoria de cálculo imprimible"
+      ],
+      capturas: [],
+      funciones: [
+        ["Zapata aislada", "Dimensiona B, L y h, y diseña el acero en ambas direcciones con momentos biaxiales."],
+        ["Zapata combinada", "Longitud para presión uniforme, diagramas de cortante y momento, y vigas transversales."],
+        ["Zapata conectada", "Zapata exterior en el límite de propiedad, viga de conexión y zapata interior."],
+        ["Cimiento corrido", "Concreto ciclópeo o armado, para muros de albañilería o de concreto."]
+      ]
+    },
     { id: "revit-a-medida", cat: "otros", accion: "cotizar", licencia: false,
       nombre: "Complementos de Revit a medida", version: "", precio: "", precioNota: "", versiones: [],
       resumen: "Automatiza las tareas repetitivas de tu oficina: armado, metrados, planos o revisiones.",
@@ -126,6 +155,12 @@ window.SERVICIOS_NORMALIZAR = function (v) {
     });
   }
   delete k.SERVICIOS;
+  // Base Viva: se agrega una sola vez a lo ya guardado; si luego se elimina desde el editor, no vuelve a aparecer
+  if (!k.BASE_VIVA) {
+    if (!k.CATEGORIAS.some(c => c.id === "base-viva")) k.CATEGORIAS.push(clon(D.CATEGORIAS.find(c => c.id === "base-viva")));
+    if (!k.PRODUCTOS.some(p => p.id === "base-viva")) k.PRODUCTOS.push(clon(D.PRODUCTOS.find(p => p.id === "base-viva")));
+    k.BASE_VIVA = 1;
+  }
   k.VERSION = 2;
 
   const catIds = new Set(k.CATEGORIAS.map(c => c.id));
@@ -134,7 +169,8 @@ window.SERVICIOS_NORMALIZAR = function (v) {
   });
   k.PRODUCTOS.forEach(p => {
     if (!catIds.has(p.cat)) p.cat = k.CATEGORIAS[0] ? k.CATEGORIAS[0].id : "revit";
-    p.accion = p.accion === "cotizar" ? "cotizar" : "comprar";
+    p.accion = ["cotizar", "abrir"].includes(p.accion) ? p.accion : "comprar";
+    p.enlace = String(p.enlace || "");
     p.licencia = p.licencia === true;
     // "revit" era el nombre antiguo de la lista de versiones compatibles
     p.versiones = Array.isArray(p.versiones) ? p.versiones : (Array.isArray(p.revit) ? p.revit : []);

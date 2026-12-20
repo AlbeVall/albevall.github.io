@@ -122,7 +122,9 @@ textarea{min-height:80px;resize:vertical}
         <label>Pestaña<select id="p-cat"></select></label>
         <label>Botón principal<select id="p-accion">
           <option value="comprar">Comprar / pedir (formulario de pedido)</option>
-          <option value="cotizar">Solicitar cotización por WhatsApp</option></select></label>
+          <option value="cotizar">Solicitar cotización por WhatsApp</option>
+          <option value="abrir">Abrir herramienta web (enlace)</option></select></label>
+        <label>Enlace de la herramienta<input id="p-enlace" maxlength="200" placeholder="/cimentaciones/ (solo para «Abrir herramienta web»)"></label>
         <label class="ck"><input type="checkbox" id="p-licencia"> Licencia ligada a la cuenta de Cálculo vivo</label>
         <label>Código interno<input id="p-id" maxlength="40" pattern="[a-z0-9-]+"></label>
         <label>Versión<input id="p-version" maxlength="12" placeholder="1.0 (vacío = sin versión)"></label>
@@ -177,6 +179,7 @@ const ICONOS = {
   revit: '<path d="M12 2 3 7v10l9 5 9-5V7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m3 7 9 5 9-5M12 12v10" fill="none" stroke="currentColor" stroke-width="2"/>',
   excel: '<rect x="3" y="3" width="18" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 9h18M3 15h18M9 3v18" stroke="currentColor" stroke-width="2"/>',
   otros: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+  "base-viva": '<path d="M12 3v7" stroke="currentColor" stroke-width="2.4"/><path d="M8 10h8v4H8z" fill="currentColor"/><path d="M3 14h18v4H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5 21h2M11 21h2M17 21h2" stroke="currentColor" stroke-width="2"/>',
   def: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 12h8M12 8v8" stroke="currentColor" stroke-width="2"/>'
 };
 let K = null, guardado = null, cur = 0, catFoto = -1;
@@ -289,7 +292,7 @@ function pintar() {
   $("cProd").hidden = !hay; $("borrarProd").disabled = !hay; $("subirProd").disabled = !hay || !anterior();
   if (hay) {
     const p = P();
-    ["nombre", "id", "version", "precio", "precioNota", "resumen"].forEach(k => $("p-" + k).value = p[k] || "");
+    ["nombre", "id", "version", "precio", "precioNota", "resumen", "enlace"].forEach(k => $("p-" + k).value = p[k] || "");
     $("p-accion").value = p.accion; $("p-licencia").checked = !!p.licencia;
     $("p-versiones").value = p.versiones.join(", ");
     $("p-requisitos").value = p.requisitos.join("\n");
@@ -341,6 +344,7 @@ $("p-versiones").addEventListener("input", e => { P().versiones = e.target.value
 $("p-requisitos").addEventListener("input", e => { P().requisitos = e.target.value.split("\n").map(x => x.trim()).filter(Boolean); marcar() });
 $("p-cat").addEventListener("change", e => { P().cat = e.target.value; pintar() });
 $("p-accion").addEventListener("change", e => { P().accion = e.target.value; marcar() });
+$("p-enlace").addEventListener("input", e => { P().enlace = e.target.value.trim(); marcar() });
 $("p-licencia").addEventListener("change", e => { P().licencia = e.target.checked; marcar() });
 $("g-correo").addEventListener("input", e => { K.CORREO = e.target.value.trim(); marcar() });
 
