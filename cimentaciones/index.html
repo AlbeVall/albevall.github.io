@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Base Viva — Diseño de cimentaciones superficiales</title>
-<meta name="claude:search" content="Base Viva es una herramienta web para diseñar cimentaciones superficiales de concreto armado: zapatas aisladas con momentos biaxiales, combinadas, conectadas, cimientos corridos y capacidad portante. Se ingresan cargas y datos del suelo y se obtienen dimensiones, peralte, acero, planos en planta y corte, y memoria de cálculo. Similar a un módulo simplificado de SAP 2000 o SAFE para cimentaciones.">
+<meta name="claude:search" content="Base Viva es una herramienta web para diseñar cimentaciones superficiales de concreto armado, con planta general de toda la cimentación tipo CYPECAD: zapatas aisladas con momentos biaxiales, combinadas, conectadas, cimientos corridos y capacidad portante. Se ingresan cargas y datos del suelo y se obtienen dimensiones, peralte, acero, planos en planta y corte, y memoria de cálculo. Similar a un módulo simplificado de SAP 2000 o SAFE para cimentaciones.">
 <style>
 :root{--bg:#f3f4f1;--pan:#fff;--ink:#1d2327;--mut:#5f6b70;--ln:#d9ddd8;--ac:#0f5e66;--ac2:#e6f0f0;--ok:#1e7d45;--okb:#e5f3ea;--bad:#b3261e;--badb:#fbe9e7;--warn:#8a5a00;--warnb:#fff4d6;--steel:#7a4a1e}
 *{box-sizing:border-box}
@@ -71,6 +71,11 @@ ol.mc .eq{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;color:#2c
 .wl{background:var(--warnb);color:var(--warn);border:1px solid #ecd593;border-radius:8px;padding:8px 12px;margin-bottom:12px;font-size:13px}
 .wl li{margin:2px 0}
 select.cmb{font:inherit;font-size:12.5px;padding:3px 6px;border:1px solid var(--ln);border-radius:5px;margin-bottom:6px;max-width:100%}
+.cv{height:640px;border-radius:8px;background:#fbfbf9;overflow:hidden;touch-action:none;user-select:none;position:relative}
+.tools{display:flex;flex-wrap:wrap;gap:6px}.tb{font-size:13px;padding:6px 9px}.tb.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+button.pri{background:var(--ac);color:#fff;border-color:var(--ac)}button.sm{font-size:12.5px;padding:4px 9px}
+.leg{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mut);padding:8px 6px 2px}.leg i{display:inline-block;width:14px;height:10px;border:1.5px solid;margin-right:5px;vertical-align:-1px}
+#t_pla.on{grid-template-columns:320px minmax(0,1fr)}
 footer{padding:16px 22px;color:var(--mut);font-size:11.5px;border-top:1px solid var(--ln)}
 @media print{header .act,nav,.gen,.tab.on>aside,footer{display:none!important}.tab.on{display:block}details.memo{display:block}details.memo>*{display:block}body{background:#fff}.card,.sum div{break-inside:avoid}}
 </style>
@@ -88,14 +93,16 @@ footer{padding:16px 22px;color:var(--mut);font-size:11.5px;border-top:1px solid 
 </header>
 <section class="gen" id="gen"></section>
 <nav id="nav">
-  <button data-t="ais" class="on">Zapata aislada</button>
+  <button data-t="pla" class="on">Planta general</button>
+  <button data-t="ais">Zapata aislada</button>
   <button data-t="com">Zapata combinada</button>
   <button data-t="con">Zapata conectada</button>
   <button data-t="cor">Cimiento corrido</button>
   <button data-t="sue">Capacidad portante</button>
 </nav>
 <main>
-  <section class="tab on" id="t_ais"><aside id="i_ais"></aside><div id="r_ais"></div></section>
+  <section class="tab on" id="t_pla"><aside id="i_pla"></aside><div id="r_pla"></div></section>
+  <section class="tab" id="t_ais"><aside id="i_ais"></aside><div id="r_ais"></div></section>
   <section class="tab" id="t_com"><aside id="i_com"></aside><div id="r_com"></div></section>
   <section class="tab" id="t_con"><aside id="i_con"></aside><div id="r_con"></div></section>
   <section class="tab" id="t_cor"><aside id="i_cor"></aside><div id="r_cor"></div></section>
@@ -582,18 +589,356 @@ function renderSue(){const p={c:num('s_c'),phi:num('s_phi'),g:num('s_g'),Df:num(
   ${li('Capacidad última y admisible',`qu = c·Nc·sc·dc + q·Nq·sq·dq + ½·γ·B·Nγ·sγ·dγ\n   = ${F(r.tc,1)} + ${F(r.tq,1)} + ${F(r.tg,1)} = ${F(r.qu,1)} t/m²   (q = γ·Df = ${F(r.q,2)} t/m²)\nqadm = qu/FS = ${F(r.qa,1)} t/m² = ${F(r.qa/10,2)} kg/cm²`)}</ol></details>`;
   el.innerHTML=h;$('s_use').onclick=()=>{$('g_st').value=(Math.floor(r.qa/10*100)/100).toFixed(2);renderAll();};}
 
+/* ===================== PLANTA GENERAL (tipo CYPECAD) ===================== */
+const PLK='basevivaPlanta_v1';
+const r1=x=>Math.round(x*10)/10;
+function plDef(){return{gx:'4.50, 5.00, 4.50',gy:'5.00, 5.50',ccx:0.40,ccy:0.40,cm:0.90,cv:0.25,np:4,hmin:0.50,
+  lind:{izq:true,der:false,inf:true,sup:false},ejesX:[],ejesY:[],cols:[],man:[],nid:1};}
+let PL=null;try{PL=JSON.parse(localStorage.getItem(PLK)||'null');}catch(e){}
+if(PL&&!Array.isArray(PL.cols))PL=null;
+const plSave=()=>{try{localStorage.setItem(PLK,JSON.stringify(PL));}catch(e){}};
+const parseList=s=>String(s).split(/[,;\s]+/).map(Number).filter(v=>v>0);
+const letra=i=>{let s='';i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26);}return s;};
+function plGenerar(){
+  const sx=parseList(PL.gx),sy=parseList(PL.gy);let p=0;
+  PL.ejesX=[{n:'A',p:0}];sx.forEach((d,i)=>{p+=d;PL.ejesX.push({n:letra(i+1),p:r2(p)});});
+  p=0;PL.ejesY=[{n:'1',p:0}];sy.forEach((d,i)=>{p+=d;PL.ejesY.push({n:String(i+2),p:r2(p)});});
+  PL.cols=[];PL.man=[];PL.nid=1;
+  const X=PL.ejesX.map(e=>e.p),Y=PL.ejesY.map(e=>e.p);
+  const trib=(a,i)=>((i>0?a[i]-a[i-1]:0)+(i<a.length-1?a[i+1]-a[i]:0))/2||1;
+  PL.ejesY.forEach((ey,j)=>PL.ejesX.forEach((ex,i)=>{const A=trib(X,i)*trib(Y,j);
+    PL.cols.push({id:PL.nid++,n:ex.n+'-'+ey.n,x:ex.p,y:ey.p,cx:PL.ccx,cy:PL.ccy,D:r1(A*PL.cm*PL.np),L:r1(A*PL.cv*PL.np),Mx:0,My:0});}));}
+function plEjesDeColumnas(){
+  const ux=[...new Set(PL.cols.map(c=>r2(c.x)))].sort((a,b)=>a-b),uy=[...new Set(PL.cols.map(c=>r2(c.y)))].sort((a,b)=>a-b);
+  PL.ejesX=ux.map((p,i)=>({n:letra(i),p}));PL.ejesY=uy.map((p,i)=>({n:String(i+1),p}));}
+
+/* ---------- Diseño de toda la planta ---------- */
+let ZP=[],VG=[],WR=[],LN={};
+const rOv=(a,b,gap)=>a.x0<b.x1+gap&&b.x0<a.x1+gap&&a.y0<b.y1+gap&&b.y0<a.y1+gap;
+const RW=R=>R.x1-R.x0,RH=R=>R.y1-R.y0;
+function plDisenar(g){
+  ZP=[];VG=[];WR=[];LN={};
+  if(!(g.sn>0)){WR.push('La presión neta σn es ≤ 0: revisa σt, Df, γm y s/c.');return;}
+  const cols=PL.cols.filter(c=>c.D+c.L>0);if(!cols.length)return;
+  const byId=Object.fromEntries(PL.cols.map(c=>[c.id,c]));
+  const xs=cols.map(c=>c.x),ys=cols.map(c=>c.y),xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=Math.min(...ys),ymax=Math.max(...ys);
+  const on=(c,k)=>k==='izq'?Math.abs(c.x-xmin)<.01:k==='der'?Math.abs(c.x-xmax)<.01:k==='inf'?Math.abs(c.y-ymin)<.01:Math.abs(c.y-ymax)<.01;
+  const L=PL.lind;
+  if(L.izq)LN.izq=Math.min(...cols.filter(c=>on(c,'izq')).map(c=>c.x-c.cx/2));
+  if(L.der)LN.der=Math.max(...cols.filter(c=>on(c,'der')).map(c=>c.x+c.cx/2));
+  if(L.inf)LN.inf=Math.min(...cols.filter(c=>on(c,'inf')).map(c=>c.y-c.cy/2));
+  if(L.sup)LN.sup=Math.max(...cols.filter(c=>on(c,'sup')).map(c=>c.y+c.cy/2));
+  const cruza=(R)=>{const o=[];if(LN.izq!=null&&R.x0<LN.izq-1e-6)o.push('izq');if(LN.der!=null&&R.x1>LN.der+1e-6)o.push('der');if(LN.inf!=null&&R.y0<LN.inf-1e-6)o.push('inf');if(LN.sup!=null&&R.y1>LN.sup+1e-6)o.push('sup');return o;};
+  const meter=R=>{let dx=0,dy=0;if(LN.izq!=null&&R.x0<LN.izq)dx=LN.izq-R.x0;if(LN.der!=null&&R.x1>LN.der)dx=LN.der-R.x1;if(LN.inf!=null&&R.y0<LN.inf)dy=LN.inf-R.y0;if(LN.sup!=null&&R.y1>LN.sup)dy=LN.sup-R.y1;return{x0:R.x0+dx,x1:R.x1+dx,y0:R.y0+dy,y1:R.y1+dy};};
+  const hmin=PL.hmin||0.5;
+  const inMan=new Set(PL.man.flatMap(m=>m.cols));
+  const auto=cols.filter(c=>!inMan.has(c.id));
+  // 1) aisladas
+  const iso=new Map();
+  for(const c of auto){
+    const r=aisladaCore({cx:c.cx,cy:c.cy,fcc:g.fc,colbar:3,D:[c.D,0,0],L:[c.L,0,0],Sx:[0,c.Mx||0,0],Sy:[0,0,c.My||0],hmin,hfix:0,barX:-1,barY:-1},g);
+    if(r.err){WR.push(`Columna ${c.n}: ${r.err}`);continue;}
+    iso.set(c.id,{c,r,R:{x0:c.x-r.B/2,x1:c.x+r.B/2,y0:c.y-r.L/2,y1:c.y+r.L/2}});}
+  // 2) combinadas por traslape (columnas alineadas)
+  const usados=new Set();const ids=[...iso.keys()];
+  for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){
+    const A=iso.get(ids[i]),B=iso.get(ids[j]);if(usados.has(A.c.id)||usados.has(B.c.id))continue;
+    if(!rOv(meter(A.R),meter(B.R),0.10))continue;
+    const ax=Math.abs(A.c.y-B.c.y)<.01?'x':Math.abs(A.c.x-B.c.x)<.01?'y':null;
+    if(!ax){WR.push(`Las zapatas de ${A.c.n} y ${B.c.n} se traslapan y las columnas no están alineadas: dibuja una zapata manual que las cubra.`);continue;}
+    const pos=c=>ax==='x'?c.x:c.y,sz=(c,al)=>ax==='x'?(al?c.cx:c.cy):(al?c.cy:c.cx);
+    let c1=pos(A.c)<=pos(B.c)?A.c:B.c,c2=c1===A.c?B.c:A.c,dir=1;
+    const ini=ax==='x'?'izq':'inf',fin=ax==='x'?'der':'sup';
+    let lim=LN[ini]!=null&&on(c1,ini);
+    if(!lim&&LN[fin]!=null&&on(c2,fin)){[c1,c2]=[c2,c1];dir=-1;lim=true;}
+    const i1=iso.get(c1.id).r;
+    const r=combinadaCore({c1x:sz(c1,1),c1y:sz(c1,0),c2x:sz(c2,1),c2y:sz(c2,0),l:Math.abs(pos(c2)-pos(c1)),lim,v1:Math.max(0.3,ceilTo(((ax==='x'?i1.B:i1.L)-sz(c1,1))/2)),
+      D1:c1.D,L1:c1.L,D2:c2.D,L2:c2.L,hmin:Math.max(hmin,0.6),hfix:0,barL:-1,barT:-1},g);
+    if(r.err){WR.push(`Combinada ${c1.n}–${c2.n}: ${r.err}`);continue;}
+    const s0=pos(c1)+dir*r.xL,s1=pos(c1)+dir*(r.xL+r.L),a0=Math.min(s0,s1),a1=Math.max(s0,s1);
+    let R=ax==='x'?{x0:a0,x1:a1,y0:c1.y-r.B/2,y1:c1.y+r.B/2}:{x0:c1.x-r.B/2,x1:c1.x+r.B/2,y0:a0,y1:a1};
+    const cr=cruza(R);if(cr.length){R=meter(R);WR.push(`Combinada ${c1.n}–${c2.n}: se desplazó para no cruzar el lindero; queda excéntrica en sentido transversal (verificar).`);}
+    usados.add(c1.id);usados.add(c2.id);
+    ZP.push({tipo:'Combinada',cols:[c1.id,c2.id],R,h:r.h,r,ok:r.okSuelo&&r.okPunz&&r.okCorte&&r.okFlex&&!cr.length,
+      acero:`inf ${barTxt(r.inf.bar)} · sup ${barTxt(r.sup.bar)} · transv ${barTxt(r.t2.bar)}`});}
+  // 3) conectadas en linderos  4) aisladas restantes
+  for(const [id,A] of iso){if(usados.has(id))continue;const c=A.c;const cr=cruza(A.R);
+    if(!cr.length){const r=A.r;ZP.push({tipo:'Aislada',cols:[id],R:A.R,h:r.h,r,ok:r.okSuelo&&r.okPunz&&r.okCorte&&r.okFlex&&r.okAnc,acero:`${barTxt(r.fX.bar)} ∥X · ${barTxt(r.fY.bar)} ∥Y`});continue;}
+    const vecino=(k)=>{const hor=k==='izq'||k==='der',sg=(k==='izq'||k==='inf')?1:-1;
+      return PL.cols.filter(n=>n.id!==id&&n.D+n.L>0&&(hor?Math.abs(n.y-c.y)<.01&&sg*(n.x-c.x)>0:Math.abs(n.x-c.x)<.01&&sg*(n.y-c.y)>0))
+        .sort((a,b)=>Math.abs(hor?a.x-c.x:a.y-c.y)-Math.abs(hor?b.x-c.x:b.y-c.y))[0];};
+    const conec=(k,nb)=>{const hor=k==='izq'||k==='der';const l=Math.abs(hor?nb.x-c.x:nb.y-c.y);
+      return conectadaCore({c1x:hor?c.cx:c.cy,c1y:hor?c.cy:c.cx,c2x:hor?nb.cx:nb.cy,c2y:hor?nb.cy:nb.cx,l,ratio:2,D1:c.D,L1:c.L,D2:nb.D,L2:nb.L,alivio:false,bv:0,hv:0,hmin,hfix:0,barE:-1},g);};
+    const viga=(k,nb,r)=>{const hor=k==='izq'||k==='der',v=r.viga;
+      VG.push({cols:[id,nb.id],R:hor?{x0:Math.min(c.x,nb.x),x1:Math.max(c.x,nb.x),y0:c.y-v.bv/2,y1:c.y+v.bv/2}:{x0:c.x-v.bv/2,x1:c.x+v.bv/2,y0:Math.min(c.y,nb.y),y1:Math.max(c.y,nb.y)},
+        b:v.bv,h:v.hv,ok:v.okFlex&&v.okVs,acero:`${v.top.n}Ø${v.top.bar.n} sup · ${v.bot.n}Ø${v.bot.bar.n} inf · est. Ø3/8" @ ${F(v.sE,1)}`,Mu:v.Mneg});};
+    const kx=cr.find(q=>q==='izq'||q==='der'),ky=cr.find(q=>q==='inf'||q==='sup');
+    const nx=kx&&vecino(kx),ny=ky&&vecino(ky);
+    if(kx&&ky&&nx&&ny){ // esquina: dos vigas centradoras
+      const rx=conec(kx,nx),ry=conec(ky,ny);
+      if(rx.err||ry.err){WR.push(`Esquina ${c.n}: ${rx.err||ry.err}`);continue;}
+      let Dx=Math.max(rx.L1,ry.B1),Dy=Math.max(rx.B1,ry.L1),R1=0,q=0;const P1=c.D+c.L,lx=Math.abs(nx.x-c.x),ly=Math.abs(ny.y-c.y);
+      for(let it=0;it<200;it++){const ex=Dx/2-c.cx/2,ey=Dy/2-c.cy/2;R1=P1*(1+ex/(lx-ex)+ey/(ly-ey));q=R1/(Dx*Dy);if(q<=g.sn)break;Dx=r2(Dx+0.05);Dy=r2(Dy+0.05);}
+      const x0=kx==='izq'?LN.izq:LN.der-Dx,y0=ky==='inf'?LN.inf:LN.sup-Dy,R={x0,x1:x0+Dx,y0,y1:y0+Dy};
+      const h=Math.max(rx.ext.ce.h,ry.ext.ce.h),okv=rx.viga.okFlex&&rx.viga.okVs&&ry.viga.okFlex&&ry.viga.okVs;
+      const bar=rx.ext.bar.Aprov/rx.ext.bar.s>=ry.ext.bar.Aprov/ry.ext.bar.s?rx.ext.bar:ry.ext.bar;
+      ZP.push({tipo:'Conectada',cols:[id],R,h,r:rx,esq:{R1,q,ry},ok:q<=g.sn*1.0001&&rx.ext.ce.ok&&ry.ext.ce.ok&&okv,acero:`malla ${barTxt(bar)} en ambos sentidos`,
+        nota:`Zapata de esquina con dos vigas centradoras: R = P·(1 + ex/(lx−ex) + ey/(ly−ey)) = ${F(R1)} t; σ = ${F(q/10,2)} kg/cm².`});
+      viga(kx,nx,rx);viga(ky,ny,ry);continue;}
+    const k=kx&&nx?kx:ky&&ny?ky:(kx||ky);const nb=k===kx?nx:ny;const hor=k==='izq'||k==='der';const sg=(k==='izq'||k==='inf')?1:-1;
+    if(!nb){const R=meter(A.R);WR.push(`Columna ${c.n}: está en el lindero y no hay columna interior alineada para la viga de conexión; zapata excéntrica sin verificar.`);
+      ZP.push({tipo:'Excéntrica',cols:[id],R,h:A.r.h,r:A.r,ok:false,acero:`${barTxt(A.r.fX.bar)} ∥X · ${barTxt(A.r.fY.bar)} ∥Y`});continue;}
+    const r=conec(k,nb);
+    if(r.err){WR.push(`Conectada ${c.n}: ${r.err}`);continue;}
+    const ln=LN[k];let R=hor?{x0:sg>0?ln:ln-r.L1,x1:sg>0?ln+r.L1:ln,y0:c.y-r.B1/2,y1:c.y+r.B1/2}:{y0:sg>0?ln:ln-r.L1,y1:sg>0?ln+r.L1:ln,x0:c.x-r.B1/2,x1:c.x+r.B1/2};
+    const cr2=cruza(R);if(cr2.length){R=meter(R);WR.push(`Columna ${c.n} (esquina): falta columna interior en el otro sentido para la segunda viga centradora; la zapata queda excéntrica (verificar).`);}
+    const okc=r.okSuelo&&r.ext.ce.ok&&r.viga.okFlex&&r.viga.okVs;
+    ZP.push({tipo:'Conectada',cols:[id],R,h:r.ext.ce.h,r,ok:okc&&!cr2.length,acero:`transv ${barTxt(r.ext.bar)} · long ${barTxt(r.ext.lmin)}`});
+    viga(k,nb,r);}
+  // 5) zapatas dibujadas a mano
+  PL.man.forEach((m,mi)=>{const cs=m.cols.map(i=>byId[i]).filter(Boolean);const R=m.R,B=RW(R),Lh=RH(R),xc=(R.x0+R.x1)/2,yc=(R.y0+R.y1)/2;
+    if(!cs.length){ZP.push({tipo:'Manual',cols:[],R,h:m.h,ok:false,man:mi,acero:'—',nota:'No contiene columnas.'});return;}
+    const P=cs.reduce((s,c)=>s+c.D+c.L,0),Mx=cs.reduce((s,c)=>s+(c.D+c.L)*(c.x-xc),0),My=cs.reduce((s,c)=>s+(c.D+c.L)*(c.y-yc),0);
+    const cp=contacto(B,Lh,P,Mx/P,My/P);
+    const z={tipo:'Manual',cols:m.cols.slice(),R,h:m.h,man:mi,cp,ok:cp.ok&&cp.qmax<=g.sn*1.0001&&cp.full,acero:'—'};
+    if(cruza(R).length){z.ok=false;z.nota='Cruza el lindero.';}
+    const c=cs[0];
+    if(cs.length===1&&Math.abs(c.x-xc)<0.025&&Math.abs(c.y-yc)<0.025){
+      const r=aisladaCore({cx:c.cx,cy:c.cy,fcc:g.fc,colbar:3,D:[c.D,0,0],L:[c.L,0,0],Sx:[0,c.Mx||0,0],Sy:[0,0,c.My||0],manual:true,Bfix:B,Lfix:Lh,hmin,hfix:m.h,barX:-1,barY:-1},g);
+      if(!r.err){z.r=r;z.ok=z.ok&&r.okSuelo&&r.okPunz&&r.okCorte&&r.okFlex;z.acero=`${barTxt(r.fX.bar)} ∥X · ${barTxt(r.fY.bar)} ∥Y`;}
+    }else z.nota=(z.nota?z.nota+' ':'')+(cs.length>1?'Varias columnas: se verifica la presión en el suelo; el armado se diseña en la pestaña de zapata combinada.':'Columna descentrada: se verifica la presión; el armado no se calcula para zapata excéntrica.');
+    ZP.push(z);});
+  // 6) traslapes finales
+  for(let i=0;i<ZP.length;i++)for(let j=i+1;j<ZP.length;j++)if(rOv(ZP[i].R,ZP[j].R,-0.001)){ZP[i].clash=ZP[j].clash=true;
+    WR.push(`Se traslapan las zapatas de ${ZP[i].cols.map(k=>byId[k]?.n).join('/')} y ${ZP[j].cols.map(k=>byId[k]?.n).join('/')}: muévelas o dibuja una zapata que las cubra.`);}
+  // 7) cuadro: agrupar zapatas iguales
+  const grp=new Map();
+  ZP.forEach(z=>{const key=`${z.tipo}|${F(RW(z.R))}|${F(RH(z.R))}|${F(z.h)}|${z.acero}`;if(!grp.has(key))grp.set(key,[]);grp.get(key).push(z);});
+  let k=1;[...grp.values()].sort((a,b)=>RW(b[0].R)*RH(b[0].R)-RW(a[0].R)*RH(a[0].R)).forEach(arr=>{const lab='Z-'+k++;arr.forEach(z=>z.lab=lab);});
+  const gv=new Map();VG.forEach(v=>{const key=`${F(v.b)}|${F(v.h)}|${v.acero}`;if(!gv.has(key))gv.set(key,[]);gv.get(key).push(v);});
+  k=1;[...gv.values()].forEach(arr=>{const lab='VC-'+k++;arr.forEach(v=>v.lab=lab);});
+}
+
+/* ---------- Interfaz de la planta ---------- */
+let PV={cx:6,cy:5,s:40},plTool='sel',plSel=null,plAct=null,plFitted=false;
+const plW=()=>$('plcv').clientWidth||900,plH=()=>$('plcv').clientHeight||640;
+const SX=x=>plW()/2+(x-PV.cx)*PV.s,SY=y=>plH()/2-(y-PV.cy)*PV.s;
+const WX=px=>(px-plW()/2)/PV.s+PV.cx,WY=py=>PV.cy-(py-plH()/2)/PV.s;
+const snap=(v,s=0.05)=>Math.round(v/s)*s;
+function plFit(){const pts=[];ZP.forEach(z=>pts.push([z.R.x0,z.R.y0],[z.R.x1,z.R.y1]));PL.cols.forEach(c=>pts.push([c.x,c.y]));
+  if(!pts.length){PV={cx:5,cy:5,s:40};return;}
+  const x0=Math.min(...pts.map(p=>p[0]))-1.8,x1=Math.max(...pts.map(p=>p[0]))+1.2,y0=Math.min(...pts.map(p=>p[1]))-1.2,y1=Math.max(...pts.map(p=>p[1]))+1.8;
+  PV.cx=(x0+x1)/2;PV.cy=(y0+y1)/2;PV.s=Math.min(plW()/(x1-x0),plH()/(y1-y0));}
+const ZCOL={Aislada:['#dceeee','#0f5e66'],Combinada:['#fbe7c6','#a0630b'],Conectada:['#e6e0f4','#5b3f9a'],Excéntrica:['#f6dede','#b3261e'],Manual:['#e3f0dc','#3f7a2a']};
+function plDraw(){
+  const W=plW(),H=plH(),byId=Object.fromEntries(PL.cols.map(c=>[c.id,c]));let s='';
+  const xs=PL.cols.map(c=>c.x),ys=PL.cols.map(c=>c.y);
+  const xa=Math.min(...xs,0)-1.4,xb=Math.max(...xs,0)+1.4,ya=Math.min(...ys,0)-1.4,yb=Math.max(...ys,0)+1.4;
+  // grilla de fondo 1 m
+  if(PV.s>12){for(let x=Math.floor(WX(0));x<=WX(W);x++)s+=`<line x1="${SX(x)}" y1="0" x2="${SX(x)}" y2="${H}" stroke="#eef0ec"/>`;
+    for(let y=Math.floor(WY(H));y<=WY(0);y++)s+=`<line x1="0" y1="${SY(y)}" x2="${W}" y2="${SY(y)}" stroke="#eef0ec"/>`;}
+  // linderos
+  const lnS=`stroke="#b3261e" stroke-width="2" stroke-dasharray="10 5"`;
+  if(LN.izq!=null)s+=`<line x1="${SX(LN.izq)}" y1="${SY(yb)}" x2="${SX(LN.izq)}" y2="${SY(ya)}" ${lnS}/>`;
+  if(LN.der!=null)s+=`<line x1="${SX(LN.der)}" y1="${SY(yb)}" x2="${SX(LN.der)}" y2="${SY(ya)}" ${lnS}/>`;
+  if(LN.inf!=null)s+=`<line x1="${SX(xa)}" y1="${SY(LN.inf)}" x2="${SX(xb)}" y2="${SY(LN.inf)}" ${lnS}/>`;
+  if(LN.sup!=null)s+=`<line x1="${SX(xa)}" y1="${SY(LN.sup)}" x2="${SX(xb)}" y2="${SY(LN.sup)}" ${lnS}/>`;
+  // ejes
+  PL.ejesX.forEach(e=>{s+=`<line x1="${SX(e.p)}" y1="${SY(yb)}" x2="${SX(e.p)}" y2="${SY(ya)}" stroke="#8b979b" stroke-dasharray="14 4 2 4"/><circle cx="${SX(e.p)}" cy="${SY(yb)-13}" r="12" fill="#fff" stroke="#3a464a"/><text x="${SX(e.p)}" y="${SY(yb)-9}" text-anchor="middle" font-size="12" font-weight="700">${esc(e.n)}</text>`;});
+  PL.ejesY.forEach(e=>{s+=`<line x1="${SX(xa)}" y1="${SY(e.p)}" x2="${SX(xb)}" y2="${SY(e.p)}" stroke="#8b979b" stroke-dasharray="14 4 2 4"/><circle cx="${SX(xa)-13}" cy="${SY(e.p)}" r="12" fill="#fff" stroke="#3a464a"/><text x="${SX(xa)-13}" y="${SY(e.p)+4}" text-anchor="middle" font-size="12" font-weight="700">${esc(e.n)}</text>`;});
+  // cotas entre ejes
+  for(let i=1;i<PL.ejesX.length;i++){const a=PL.ejesX[i-1].p,b=PL.ejesX[i].p,y=SY(yb)+16;s+=`<line x1="${SX(a)}" y1="${y}" x2="${SX(b)}" y2="${y}" stroke="#9aa3a6"/><text x="${(SX(a)+SX(b))/2}" y="${y-4}" text-anchor="middle" font-size="10.5" fill="#5f6b70">${F(b-a)}</text>`;}
+  for(let i=1;i<PL.ejesY.length;i++){const a=PL.ejesY[i-1].p,b=PL.ejesY[i].p,x=SX(xa)+16;s+=`<line x1="${x}" y1="${SY(a)}" x2="${x}" y2="${SY(b)}" stroke="#9aa3a6"/><text x="${x+4}" y="${(SY(a)+SY(b))/2}" font-size="10.5" fill="#5f6b70" transform="rotate(-90 ${x+4} ${(SY(a)+SY(b))/2})" text-anchor="middle">${F(b-a)}</text>`;}
+  // vigas
+  VG.forEach((v,i)=>{const R=v.R,sel=plSel&&plSel.t==='v'&&plSel.i===i;s+=`<rect x="${SX(R.x0)}" y="${SY(R.y1)}" width="${RW(R)*PV.s}" height="${RH(R)*PV.s}" fill="#d6c7b3" stroke="${sel?'#1565c0':v.ok?'#7a4a1e':'#b3261e'}" stroke-width="${sel?2.5:1.2}"/>`;});
+  // zapatas
+  ZP.forEach((z,i)=>{let R=z.R;if(plAct&&plAct.k==='mov'&&plAct.i===i)R={x0:R.x0+plAct.dx,x1:R.x1+plAct.dx,y0:R.y0+plAct.dy,y1:R.y1+plAct.dy};
+    const [fi,st]=ZCOL[z.tipo]||ZCOL.Manual,sel=plSel&&plSel.t==='z'&&plSel.i===i,bad=!z.ok||z.clash;
+    s+=`<rect x="${SX(R.x0)}" y="${SY(R.y1)}" width="${RW(R)*PV.s}" height="${RH(R)*PV.s}" fill="${fi}" fill-opacity=".85" stroke="${sel?'#1565c0':bad?'#b3261e':st}" stroke-width="${sel?3:bad?2.2:1.4}" ${z.tipo==='Manual'?'stroke-dasharray="6 3"':''}/>`;
+    if(PV.s>14){const cx=SX((R.x0+R.x1)/2),ty=SY(R.y1)+13;s+=`<text x="${cx}" y="${ty}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${bad?'#b3261e':st}">${z.lab||''}${bad?' ⚠':''}</text>`;
+      if(PV.s>26)s+=`<text x="${cx}" y="${SY(R.y0)-5}" text-anchor="middle" font-size="10" fill="#3a464a">${F(RW(R))}×${F(RH(R))} h${F(z.h)}</text>`;}});
+  VG.forEach((v,i)=>{const R=v.R;if(PV.s>18)s+=`<text x="${SX((R.x0+R.x1)/2)}" y="${SY((R.y0+R.y1)/2)+(RW(R)>RH(R)?-PV.s*v.b/2-4:4)}" text-anchor="middle" font-size="10.5" fill="#7a4a1e" font-weight="600" paint-order="stroke" stroke="#fbfbf9" stroke-width="3">${v.lab} ${F(v.b)}×${F(v.h)}</text>`;});
+  // columnas
+  PL.cols.forEach(c=>{const sel=plSel&&plSel.t==='c'&&plSel.id===c.id;s+=`<rect x="${SX(c.x-c.cx/2)}" y="${SY(c.y+c.cy/2)}" width="${Math.max(3,c.cx*PV.s)}" height="${Math.max(3,c.cy*PV.s)}" fill="${sel?'#1565c0':'#3d474b'}"/>`;
+    if(PV.s>30)s+=`<text x="${SX(c.x+c.cx/2)+3}" y="${SY(c.y-c.cy/2)+11}" font-size="9.5" fill="#5f6b70">${esc(c.n)}</text>`;});
+  // rectángulo en dibujo
+  if(plAct&&plAct.k==='rect'){const a=plAct.a,b=plAct.b;s+=`<rect x="${SX(Math.min(a[0],b[0]))}" y="${SY(Math.max(a[1],b[1]))}" width="${Math.abs(b[0]-a[0])*PV.s}" height="${Math.abs(b[1]-a[1])*PV.s}" fill="#3f7a2a" fill-opacity=".12" stroke="#3f7a2a" stroke-dasharray="6 3"/><text x="${SX(Math.max(a[0],b[0]))+4}" y="${SY(Math.min(a[1],b[1]))}" font-size="11" fill="#3f7a2a">${F(Math.abs(b[0]-a[0]))} × ${F(Math.abs(b[1]-a[1]))}</text>`;}
+  // escala
+  const m=PV.s>60?1:PV.s>25?2:5;s+=`<g transform="translate(16,${H-18})"><line x1="0" y1="0" x2="${m*PV.s}" y2="0" stroke="#1d2327" stroke-width="2"/><text x="${m*PV.s+6}" y="4" font-size="11">${m} m</text></g>`;
+  $('plcv').innerHTML=`<svg id="plsvg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="max-width:none">${s}</svg>`;}
+function esc(t){return String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+function plHit(x,y){
+  for(const c of PL.cols)if(Math.abs(x-c.x)<=Math.max(c.cx/2,6/PV.s)&&Math.abs(y-c.y)<=Math.max(c.cy/2,6/PV.s))return{t:'c',id:c.id};
+  for(let i=ZP.length-1;i>=0;i--){const R=ZP[i].R;if(x>=R.x0&&x<=R.x1&&y>=R.y0&&y<=R.y1)return{t:'z',i};}
+  for(let i=0;i<VG.length;i++){const R=VG[i].R;if(x>=R.x0&&x<=R.x1&&y>=R.y0&&y<=R.y1)return{t:'v',i};}
+  return null;}
+function plBorrar(){if(!plSel)return;
+  if(plSel.t==='c'){PL.cols=PL.cols.filter(c=>c.id!==plSel.id);PL.man.forEach(m=>m.cols=m.cols.filter(i=>i!==plSel.id));}
+  else if(plSel.t==='z'){const z=ZP[plSel.i];if(z.man!=null)PL.man.splice(z.man,1);else{plMsg('Las zapatas automáticas se regeneran al diseñar. Para cambiarla, muévela o edítala: pasa a ser manual.');return;}}
+  else{plMsg('Las vigas de conexión se generan solas para las zapatas en el lindero.');return;}
+  plSel=null;plUpdate(true);}
+function plMsg(t){const e=$('plmsg');if(e){e.textContent=t;e.hidden=!t;clearTimeout(plMsg.t);plMsg.t=setTimeout(()=>e.hidden=true,6000);}}
+function plAManual(i,R){const z=ZP[i];const m={R:R||{...z.R},cols:z.cols.slice(),h:z.h||0.6};
+  if(z.man!=null)PL.man[z.man]=m;else{PL.man.forEach(o=>o.cols=o.cols.filter(c=>!m.cols.includes(c)));PL.man.push(m);}
+  PL.man=PL.man.filter(o=>o.cols.length||o===m);return PL.man.indexOf(m);}
+
+function plBind(){
+  const el=$('plcv');
+  el.addEventListener('pointerdown',e=>{const r=el.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,x=WX(px),y=WY(py);el.setPointerCapture(e.pointerId);
+    if(plTool==='col'){let sx=snap(x),sy=snap(y);let best=null;PL.ejesX.forEach(a=>PL.ejesY.forEach(b=>{const d=Math.hypot(a.p-x,b.p-y);if(d<0.4&&(!best||d<best.d))best={d,x:a.p,y:b.p,n:a.n+'-'+b.n};}));
+      if(best){sx=best.x;sy=best.y;}if(PL.cols.some(c=>Math.abs(c.x-sx)<.01&&Math.abs(c.y-sy)<.01)){plMsg('Ya hay una columna en ese punto.');return;}
+      const c={id:PL.nid++,n:best?best.n:'C'+PL.nid,x:r2(sx),y:r2(sy),cx:PL.ccx,cy:PL.ccy,D:30,L:10,Mx:0,My:0};PL.cols.push(c);plSel={t:'c',id:c.id};plUpdate(true);plMsg('Columna agregada: ajusta sus cargas en «Selección».');return;}
+    if(plTool==='zap'){plAct={k:'rect',a:[snap(x),snap(y)],b:[snap(x),snap(y)]};return;}
+    const h=plHit(x,y);
+    if(plTool==='del'){plSel=h;if(h)plBorrar();return;}
+    plSel=h;
+    if(h&&h.t==='z')plAct={k:'mov',i:h.i,x0:x,y0:y,dx:0,dy:0};else plAct={k:'pan',px,py,cx:PV.cx,cy:PV.cy};
+    plDraw();plSide();});
+  el.addEventListener('pointermove',e=>{if(!plAct)return;const r=el.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,x=WX(px),y=WY(py);
+    if(plAct.k==='pan'){PV.cx=plAct.cx-(px-plAct.px)/PV.s;PV.cy=plAct.cy+(py-plAct.py)/PV.s;}
+    else if(plAct.k==='mov'){plAct.dx=snap(x-plAct.x0);plAct.dy=snap(y-plAct.y0);}
+    else if(plAct.k==='rect')plAct.b=[snap(x),snap(y)];
+    plDraw();});
+  el.addEventListener('pointerup',()=>{const a=plAct;plAct=null;if(!a)return;
+    if(a.k==='mov'&&(a.dx||a.dy)){const R=ZP[a.i].R;const nx0=Math.round((R.x0+a.dx)*1000)/1000,ny0=Math.round((R.y0+a.dy)*1000)/1000;const mi=plAManual(a.i,{x0:nx0,x1:nx0+RW(R),y0:ny0,y1:ny0+RH(R)});plUpdate(true);plSelMan(mi);return;}
+    if(a.k==='rect'){const R={x0:Math.min(a.a[0],a.b[0]),x1:Math.max(a.a[0],a.b[0]),y0:Math.min(a.a[1],a.b[1]),y1:Math.max(a.a[1],a.b[1])};
+      if(RW(R)<0.3||RH(R)<0.3){plDraw();return;}
+      const cs=PL.cols.filter(c=>c.x>R.x0&&c.x<R.x1&&c.y>R.y0&&c.y<R.y1).map(c=>c.id);
+      if(!cs.length){plMsg('La zapata dibujada no contiene ninguna columna.');plDraw();return;}
+      PL.man.forEach(o=>o.cols=o.cols.filter(c=>!cs.includes(c)));PL.man=PL.man.filter(o=>o.cols.length);
+      PL.man.push({R:{x0:r2(R.x0),x1:r2(R.x1),y0:r2(R.y0),y1:r2(R.y1)},cols:cs,h:Math.max(PL.hmin||0.5,0.6)});plUpdate(true);plSelMan(PL.man.length-1);return;}
+    plDraw();});
+  el.addEventListener('wheel',e=>{e.preventDefault();const r=el.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,x=WX(px),y=WY(py);
+    PV.s=Math.max(4,Math.min(400,PV.s*(e.deltaY<0?1.15:1/1.15)));PV.cx=x-(px-plW()/2)/PV.s;PV.cy=y+(py-plH()/2)/PV.s;plDraw();},{passive:false});
+  document.addEventListener('keydown',e=>{if(active!=='pla'||e.target.matches('input,textarea,select'))return;if(e.key==='Delete'||e.key==='Supr')plBorrar();if(e.key==='Escape'){plSel=null;plAct=null;plDraw();plSide();}});
+  new ResizeObserver(()=>{if(active==='pla')plDraw();}).observe(el);}
+function plSelMan(mi){const i=ZP.findIndex(z=>z.man===mi);plSel=i>=0?{t:'z',i}:null;plDraw();plSide();}
+
+function plSide(){const el=$('plside');if(!el)return;const byId=Object.fromEntries(PL.cols.map(c=>[c.id,c]));
+  if(!plSel){el.innerHTML='<p class="note" style="margin:0">Haz clic en una columna, zapata o viga para ver y editar sus datos. Arrastra una zapata para moverla; rueda del ratón = zoom; arrastra el fondo = desplazar.</p>';return;}
+  if(plSel.t==='c'){const c=byId[plSel.id];if(!c){plSel=null;return plSide();}
+    const f=(k,l,u)=>`<label class="f"><span>${l}</span><span class="r"><input data-ck="${k}" type="${k==='n'?'text':'number'}" step="any" value="${esc(c[k])}"><em>${u}</em></span></label>`;
+    el.innerHTML=`<b>Columna ${esc(c.n)}</b><div class="fg" style="margin-top:8px">${f('n','Nombre','')}${f('x','X','m')}${f('y','Y','m')}${f('cx','cx','m')}${f('cy','cy','m')}${f('D','P muerta D','t')}${f('L','P viva L','t')}${f('Mx','M sismo X','t·m')}${f('My','M sismo Y','t·m')}</div><button class="sm" id="plDelC" style="margin-top:8px">Eliminar columna</button>`;
+    el.querySelectorAll('[data-ck]').forEach(i=>i.onchange=()=>{const k=i.dataset.ck;c[k]=k==='n'?i.value:(parseFloat(i.value)||0);plUpdate(true);});
+    $('plDelC').onclick=plBorrar;return;}
+  if(plSel.t==='v'){const v=VG[plSel.i];if(!v){plSel=null;return plSide();}
+    el.innerHTML=`<b>${v.lab} · Viga de conexión</b><div class="note">${esc(v.cols.map(i=>byId[i]?.n).join(' → '))}</div><table class="rt" style="margin-top:6px"><tr><td>Sección</td><td>${F(v.b)} × ${F(v.h)} m</td></tr><tr><td>Mu(−)</td><td>${F(v.Mu)} t·m</td></tr><tr><td>Acero</td><td>${esc(v.acero)}</td></tr><tr><td>Estado</td><td>${okT(v.ok)}</td></tr></table>`;return;}
+  const z=ZP[plSel.i];if(!z){plSel=null;return plSide();}const R=z.R;
+  let t=`<b>${z.lab} · Zapata ${z.tipo.toLowerCase()}</b><div class="note">Columnas: ${esc(z.cols.map(i=>byId[i]?.n).join(', ')||'—')}</div>
+  <table class="rt" style="margin-top:6px"><tr><td>B × L × h</td><td>${F(RW(R))} × ${F(RH(R))} × ${F(z.h)} m</td></tr><tr><td>Acero</td><td>${esc(z.acero)}</td></tr>`;
+  const r=z.r;
+  if(z.tipo==='Aislada'||(z.tipo==='Manual'&&r)||z.tipo==='Excéntrica'){const gv=r.serv.reduce((a,s)=>s.cp.ok&&s.cp.qmax>(a?a.cp.qmax:0)?s:a,null);
+    t+=`<tr><td>σ máx servicio</td><td>${gv?F(gv.cp.qmax/10,2)+' kg/cm²':'—'}</td></tr><tr><td>Punzonamiento</td><td>${F(r.ev.Vp)} / ${F(r.ch.phiVp)} t ${okT(r.ch.okP)}</td></tr><tr><td>Cortante</td><td>${okT(r.okCorte)}</td></tr><tr><td>Flexión</td><td>${okT(r.okFlex)}</td></tr>`;}
+  else if(z.tipo==='Combinada')t+=`<tr><td>σ máx</td><td>${F(r.qmax/10,2)} kg/cm² ${okT(r.okSuelo)}</td></tr><tr><td>Punzonamiento</td><td>${okT(r.okPunz)}</td></tr><tr><td>Cortante</td><td>${okT(r.okCorte)}</td></tr><tr><td>Flexión</td><td>Mu+ ${F(r.Mpos)} / Mu− ${F(r.Mneg)} t·m</td></tr>`;
+  else if(z.tipo==='Conectada')t+=z.esq?`<tr><td>R (2 vigas)</td><td>${F(z.esq.R1)} t</td></tr><tr><td>σ</td><td>${F(z.esq.q/10,2)} kg/cm²</td></tr>`:`<tr><td>R1 (con viga)</td><td>${F(r.R1)} t</td></tr><tr><td>σ</td><td>${F(r.q1/10,2)} kg/cm² ${okT(r.okSuelo)}</td></tr>`;if(z.tipo==='Conectada')t+=`<tr><td>Cortante</td><td>${okT(r.ext.ce.ok)}</td></tr>`;
+  else if(z.cp)t+=`<tr><td>σ máx (D+L)</td><td>${z.cp.ok?F(z.cp.qmax/10,2)+' kg/cm²':esc(z.cp.msg)}</td></tr><tr><td>Contacto</td><td>${z.cp.ok?F(z.cp.ratio*100,0)+' %':'—'}</td></tr>`;
+  t+=`<tr><td>Estado</td><td>${okT(z.ok&&!z.clash)}</td></tr></table>`;
+  if(z.nota)t+=`<div class="note">${esc(z.nota)}</div>`;
+  if(z.man!=null){const m=PL.man[z.man];t+=`<div class="fg" style="margin-top:8px">${['x0','y0'].map(k=>`<label class="f"><span>${k==='x0'?'X izq.':'Y inf.'}</span><span class="r"><input data-mk="${k}" type="number" step="0.05" value="${F(m.R[k])}"><em>m</em></span></label>`).join('')}
+    <label class="f"><span>B (X)</span><span class="r"><input data-mk="B" type="number" step="0.05" value="${F(RW(m.R))}"><em>m</em></span></label><label class="f"><span>L (Y)</span><span class="r"><input data-mk="L" type="number" step="0.05" value="${F(RH(m.R))}"><em>m</em></span></label>
+    <label class="f"><span>h</span><span class="r"><input data-mk="h" type="number" step="0.05" value="${F(m.h)}"><em>m</em></span></label></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="sm" id="plAuto">Volver a automática</button><button class="sm" id="plDelZ">Eliminar</button></div>`;}
+  else t+=`<button class="sm" id="plEdit" style="margin-top:8px">Editar dimensiones (pasa a manual)</button>`;
+  el.innerHTML=t;
+  el.querySelectorAll('[data-mk]').forEach(i=>i.onchange=()=>{const m=PL.man[z.man],v=parseFloat(i.value)||0,k=i.dataset.mk;
+    if(k==='x0'){const w=RW(m.R);m.R.x0=v;m.R.x1=r2(v+w);}else if(k==='y0'){const hh=RH(m.R);m.R.y0=v;m.R.y1=r2(v+hh);}
+    else if(k==='B'){const xc=(m.R.x0+m.R.x1)/2;m.R.x0=r2(xc-v/2);m.R.x1=r2(xc+v/2);}else if(k==='L'){const yc=(m.R.y0+m.R.y1)/2;m.R.y0=r2(yc-v/2);m.R.y1=r2(yc+v/2);}else m.h=v;
+    const mi=z.man;plUpdate(true);plSelMan(mi);});
+  if($('plAuto'))$('plAuto').onclick=()=>{PL.man.splice(z.man,1);plSel=null;plUpdate(true);};
+  if($('plDelZ'))$('plDelZ').onclick=plBorrar;
+  if($('plEdit'))$('plEdit').onclick=()=>{const mi=plAManual(plSel.i);plUpdate(true);plSelMan(mi);};}
+
+function plTables(){const byId=Object.fromEntries(PL.cols.map(c=>[c.id,c]));
+  const n=t=>ZP.filter(z=>z.tipo===t).length,bad=ZP.filter(z=>!z.ok||z.clash).length;
+  $('plchips').innerHTML=`<span class="chip ok">${ZP.length} zapatas</span>${['Aislada','Combinada','Conectada','Manual','Excéntrica'].filter(n).map(t=>`<span class="chip" style="background:${ZCOL[t][0]};color:${ZCOL[t][1]};border-color:${ZCOL[t][1]}55">${n(t)} ${t.toLowerCase()}${n(t)>1?(t==='Manual'?'es':'s'):''}</span>`).join('')}${VG.length?`<span class="chip" style="background:#efe6da;color:#7a4a1e;border-color:#7a4a1e55">${VG.length} viga${VG.length>1?'s':''} de conexión</span>`:''}${chip(!bad,bad?bad+' con observaciones':'Todas cumplen')}`;
+  $('plwarn').innerHTML=WR.length?`<ul class="wl">${WR.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:'';
+  const gs=new Map();ZP.forEach(z=>{if(!gs.has(z.lab))gs.set(z.lab,[]);gs.get(z.lab).push(z);});
+  let vol=0,acs=0;
+  const rows=[...gs.entries()].sort((a,b)=>+a[0].slice(2)-+b[0].slice(2)).map(([lab,arr])=>{const z=arr[0];vol+=arr.reduce((s,q)=>s+RW(q.R)*RH(q.R)*q.h,0);
+    return`<tr><td><b>${lab}</b></td><td style="text-align:left">${z.tipo}</td><td>${arr.length}</td><td>${F(RW(z.R))} × ${F(RH(z.R))}</td><td>${F(z.h)}</td><td style="text-align:left">${esc(z.acero)}</td><td style="text-align:left">${esc(arr.flatMap(q=>q.cols.map(i=>byId[i]?.n)).join(', '))}</td><td>${okT(arr.every(q=>q.ok&&!q.clash))}</td></tr>`;}).join('');
+  const gv=new Map();VG.forEach(v=>{if(!gv.has(v.lab))gv.set(v.lab,[]);gv.get(v.lab).push(v);});
+  const vrows=[...gv.entries()].map(([lab,arr])=>{const v=arr[0];return`<tr><td><b>${lab}</b></td><td>${arr.length}</td><td>${F(v.b)} × ${F(v.h)}</td><td style="text-align:left">${esc(v.acero)}</td><td style="text-align:left">${esc(arr.map(q=>q.cols.map(i=>byId[i]?.n).join('→')).join(', '))}</td><td>${okT(arr.every(q=>q.ok))}</td></tr>`;}).join('');
+  $('pltab').innerHTML=`<div class="card"><h3>Cuadro de zapatas</h3><div style="overflow-x:auto"><table class="rt"><tr><th>Tipo</th><th style="text-align:left">Zapata</th><th>Cant.</th><th>B × L (m)</th><th>h (m)</th><th style="text-align:left">Acero</th><th style="text-align:left">Columnas</th><th></th></tr>${rows}</table></div>
+    <div class="note">Volumen de concreto en zapatas: <b>${F(vol,2)} m³</b>. En aisladas, B va en dirección X y L en dirección Y.</div></div>
+    ${vrows?`<div class="card"><h3>Cuadro de vigas de conexión</h3><div style="overflow-x:auto"><table class="rt"><tr><th>Viga</th><th>Cant.</th><th>b × h (m)</th><th style="text-align:left">Acero</th><th style="text-align:left">Entre columnas</th><th></th></tr>${vrows}</table></div></div>`:''}`;}
+
+function plCols(){const el=$('plcols');if(!el)return;
+  el.innerHTML=`<table class="ld"><tr><th>Col.</th><th>D (t)</th><th>L (t)</th><th>cx×cy</th></tr>${PL.cols.map(c=>`<tr><th style="font-weight:500">${esc(c.n)}</th><td><input data-id="${c.id}" data-k="D" type="number" step="any" value="${c.D}"></td><td><input data-id="${c.id}" data-k="L" type="number" step="any" value="${c.L}"></td><td style="font-size:11.5px;color:#5f6b70;white-space:nowrap">${F(c.cx)}×${F(c.cy)}</td></tr>`).join('')}</table>`;
+  el.querySelectorAll('input').forEach(i=>i.onchange=()=>{const c=PL.cols.find(q=>q.id===+i.dataset.id);c[i.dataset.k]=parseFloat(i.value)||0;plUpdate(true);});}
+
+function plUpdate(re){if(re)plDisenar(G());plDraw();plSide();plTables();plCols();plSave();}
+
+function plDXF(){const byId=Object.fromEntries(PL.cols.map(c=>[c.id,c]));const o=['0','SECTION','2','ENTITIES'];
+  const ln=(la,x1,y1,x2,y2)=>o.push('0','LINE','8',la,'10',x1.toFixed(4),'20',y1.toFixed(4),'30','0','11',x2.toFixed(4),'21',y2.toFixed(4),'31','0');
+  const rc=(la,R)=>{ln(la,R.x0,R.y0,R.x1,R.y0);ln(la,R.x1,R.y0,R.x1,R.y1);ln(la,R.x1,R.y1,R.x0,R.y1);ln(la,R.x0,R.y1,R.x0,R.y0);};
+  const tx=(la,x,y,h,t,c)=>{o.push('0','TEXT','8',la,'10',x.toFixed(4),'20',y.toFixed(4),'30','0','40',String(h),'1',String(t).replace(/Ø/g,'%%c'));if(c)o.push('72','1','11',x.toFixed(4),'21',y.toFixed(4),'31','0');};
+  const xs=PL.cols.map(c=>c.x),ys=PL.cols.map(c=>c.y),xa=Math.min(...xs)-1.5,xb=Math.max(...xs)+1.5,ya=Math.min(...ys)-1.5,yb=Math.max(...ys)+1.5;
+  PL.ejesX.forEach(e=>{ln('EJES',e.p,ya,e.p,yb);o.push('0','CIRCLE','8','EJES','10',e.p.toFixed(4),'20',(yb+0.35).toFixed(4),'30','0','40','0.35');tx('EJES',e.p,yb+0.25,0.25,e.n,1);});
+  PL.ejesY.forEach(e=>{ln('EJES',xa,e.p,xb,e.p);o.push('0','CIRCLE','8','EJES','10',(xa-0.35).toFixed(4),'20',e.p.toFixed(4),'30','0','40','0.35');tx('EJES',xa-0.35,e.p-0.1,0.25,e.n,1);});
+  ['izq','der'].forEach(k=>{if(LN[k]!=null)ln('LINDERO',LN[k],ya,LN[k],yb);});['inf','sup'].forEach(k=>{if(LN[k]!=null)ln('LINDERO',xa,LN[k],xb,LN[k]);});
+  VG.forEach(v=>{rc('VIGAS_CONEXION',v.R);tx('TEXTOS',(v.R.x0+v.R.x1)/2,(v.R.y0+v.R.y1)/2+0.05,0.12,`${v.lab} ${F(v.b)}x${F(v.h)}`,1);});
+  ZP.forEach(z=>{rc('ZAPATAS',z.R);tx('TEXTOS',(z.R.x0+z.R.x1)/2,z.R.y1-0.25,0.15,z.lab,1);tx('TEXTOS',(z.R.x0+z.R.x1)/2,z.R.y0+0.08,0.1,`${F(RW(z.R))}x${F(RH(z.R))} h=${F(z.h)}`,1);});
+  PL.cols.forEach(c=>{rc('COLUMNAS',{x0:c.x-c.cx/2,x1:c.x+c.cx/2,y0:c.y-c.cy/2,y1:c.y+c.cy/2});});
+  let y=ya-1.2;tx('CUADRO',xa,y,0.2,'CUADRO DE ZAPATAS');const gs=new Map();ZP.forEach(z=>{if(!gs.has(z.lab))gs.set(z.lab,[]);gs.get(z.lab).push(z);});
+  [...gs.entries()].sort((a,b)=>+a[0].slice(2)-+b[0].slice(2)).forEach(([lab,arr])=>{y-=0.4;const z=arr[0];tx('CUADRO',xa,y,0.15,`${lab} (${arr.length}) ${z.tipo}  ${F(RW(z.R))}x${F(RH(z.R))} h=${F(z.h)}  ${z.acero}`);});
+  VG.length&&[...new Map(VG.map(v=>[v.lab,v])).values()].forEach(v=>{y-=0.4;tx('CUADRO',xa,y,0.15,`${v.lab} ${F(v.b)}x${F(v.h)}  ${v.acero}`);});
+  o.push('0','ENDSEC','0','EOF');
+  const b=new Blob([o.join('\r\n')],{type:'application/dxf'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='planta-cimentacion-base-viva.dxf';a.click();}
+
+function plImportar(){const t=$('plpaste').value.trim();if(!t){plMsg('Pega primero las filas de columnas.');return;}
+  const cols=[];t.split(/\r?\n/).forEach(l=>{const p=l.trim().split(/\t|;|\s+/).filter(Boolean);if(p.length<7)return;const v=p.slice(1).map(s=>parseFloat(String(s).replace(',','.')));if(v.slice(0,6).some(isNaN))return;
+    cols.push({id:0,n:p[0],x:v[0],y:v[1],cx:v[2],cy:v[3],D:v[4],L:v[5],Mx:v[6]||0,My:v[7]||0});});
+  if(!cols.length){plMsg('No se reconoció ninguna fila. Formato: nombre  X  Y  cx  cy  D  L  [Mx  My]');return;}
+  PL.cols=cols.map(c=>({...c,id:PL.nid++}));PL.man=[];plEjesDeColumnas();plSel=null;plUpdate(true);plFit();plDraw();plMsg(`${cols.length} columnas importadas.`);}
+
+function renderPla(){
+  if(!$('plcv')){
+    $('i_pla').innerHTML=`<div class="card"><h3>Herramientas</h3><div class="tools">
+      <button class="tb on" data-tool="sel" title="Seleccionar, mover zapatas y desplazar la vista">↖ Seleccionar</button><button class="tb" data-tool="col" title="Clic en el plano para poner una columna">＋ Columna</button>
+      <button class="tb" data-tool="zap" title="Arrastra un rectángulo que cubra una o más columnas">▭ Dibujar zapata</button><button class="tb" data-tool="del" title="Clic en una columna o zapata manual para borrarla">✕ Borrar</button></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button id="plDis" class="pri">Diseñar todo</button><button id="plFitB">Encuadrar</button><button id="plDxf">Exportar DXF</button></div>
+      <div id="plmsg" class="wl" hidden style="margin:8px 0 0"></div></div>
+      <div class="card"><h3>Selección</h3><div id="plside"></div></div>
+      <div class="card"><h3>Grilla de ejes y cargas</h3><div class="fg">
+        <label class="f" style="grid-column:1/-1"><span>Luces en X (A, B, C…), separadas por comas</span><span class="r"><input class="plx" id="pl_gx" value="${esc(PL.gx)}"><em>m</em></span></label>
+        <label class="f" style="grid-column:1/-1"><span>Luces en Y (1, 2, 3…)</span><span class="r"><input class="plx" id="pl_gy" value="${esc(PL.gy)}"><em>m</em></span></label>
+        <label class="f"><span>Columna cx</span><span class="r"><input class="plx" id="pl_ccx" type="number" step="0.05" value="${PL.ccx}"><em>m</em></span></label><label class="f"><span>Columna cy</span><span class="r"><input class="plx" id="pl_ccy" type="number" step="0.05" value="${PL.ccy}"><em>m</em></span></label>
+        <label class="f"><span>CM por piso</span><span class="r"><input class="plx" id="pl_cm" type="number" step="0.05" value="${PL.cm}"><em>t/m²</em></span></label><label class="f"><span>CV por piso</span><span class="r"><input class="plx" id="pl_cv" type="number" step="0.05" value="${PL.cv}"><em>t/m²</em></span></label>
+        <label class="f"><span>N.° de pisos</span><span class="r"><input class="plx" id="pl_np" type="number" step="1" value="${PL.np}"><em></em></span></label><label class="f"><span>Peralte mínimo</span><span class="r"><input class="plx" id="pl_hmin" type="number" step="0.05" value="${PL.hmin}"><em>m</em></span></label></div>
+        <div style="margin-top:8px"><b style="font-size:12px;color:var(--mut)">Límite de propiedad (lindero)</b><div class="tools" style="margin-top:4px">${[['izq','Izquierda'],['der','Derecha'],['inf','Abajo'],['sup','Arriba']].map(([k,t])=>`<label class="chk" style="margin:0 10px 0 0"><input type="checkbox" class="pllin" data-k="${k}"${PL.lind[k]?' checked':''}>${t}</label>`).join('')}</div></div>
+        <button id="plGen" style="margin-top:10px">Generar planta con estas luces</button>
+        <div class="note">Genera columnas en todas las intersecciones y estima las cargas por área tributaria × carga × pisos. Después ajusta cada carga con los resultados de tu ETABS.</div></div>
+      <div class="card"><h3>Cargas por columna (servicio)</h3><div id="plcols" style="max-height:330px;overflow:auto"></div>
+        <details style="margin-top:8px"><summary style="cursor:pointer;font-size:13px;color:var(--ac)">Importar columnas desde Excel o ETABS</summary>
+        <div class="note">Una fila por columna: <b>nombre  X  Y  cx  cy  D  L  [Mx  My]</b> (m y t). Copia de Excel y pega aquí; separado por tabulación, espacio o «;».</div>
+        <textarea id="plpaste" rows="5" style="width:100%;font:12px ui-monospace,monospace;margin-top:6px" placeholder="A-1	0	0	0.40	0.40	35	9"></textarea><button id="plImp" style="margin-top:6px">Importar</button></details></div>`;
+    $('r_pla').innerHTML=`<div class="chips" id="plchips"></div><div class="card" style="padding:8px"><div id="plcv" class="cv"></div>
+      <div class="leg">${Object.entries(ZCOL).map(([t,[f,s]])=>`<span><i style="background:${f};border-color:${s}"></i>${t}</span>`).join('')}<span><i style="background:#d6c7b3;border-color:#7a4a1e"></i>Viga de conexión</span><span><i style="background:none;border:0;border-top:2px dashed #b3261e;height:0"></i>Lindero</span></div></div>
+      <div id="plwarn" style="margin-top:12px"></div><div id="pltab" style="margin-top:12px"></div>`;
+    document.querySelectorAll('.tb').forEach(b=>b.onclick=()=>{plTool=b.dataset.tool;document.querySelectorAll('.tb').forEach(x=>x.classList.toggle('on',x===b));$('plcv').style.cursor=plTool==='sel'?'default':'crosshair';});
+    $('plDis').onclick=()=>{plUpdate(true);plMsg('Planta rediseñada.');};$('plFitB').onclick=()=>{plFit();plDraw();};$('plDxf').onclick=plDXF;$('plImp').onclick=plImportar;
+    $('plGen').onclick=()=>{if(PL.cols.length&&!confirmar())return;plGenerar();plSel=null;plUpdate(true);plFit();plDraw();};
+    document.querySelectorAll('.plx').forEach(i=>i.onchange=()=>{const k=i.id.slice(3);PL[k]=(k==='gx'||k==='gy')?i.value:(parseFloat(i.value)||0);if(k==='hmin')plUpdate(true);else plSave();});
+    document.querySelectorAll('.pllin').forEach(i=>i.onchange=()=>{PL.lind[i.dataset.k]=i.checked;plUpdate(true);});
+    plBind();}
+  plUpdate(true);if(!plFitted){plFit();plDraw();plFitted=true;}}
+let confirmarPend=0;function confirmar(){if(Date.now()-confirmarPend<5000)return true;confirmarPend=Date.now();plMsg('Esto reemplaza las columnas y zapatas actuales. Pulsa «Generar planta» otra vez para confirmar.');return false;}
+if(!PL){PL=plDef();plGenerar();}
+window.BV={SX:x=>SX(x),SY:y=>SY(y)};
+
 /* ---- Orquestación ---- */
-const renders={ais:renderAis,com:renderCom,con:renderCon,cor:renderCor,sue:renderSue};
-let active='ais';
+const renders={pla:renderPla,ais:renderAis,com:renderCom,con:renderCon,cor:renderCor,sue:renderSue};
+let active='pla';
 function renderAll(){const g=G();$('snv').textContent=`${F(g.sn)} t/m² = ${F(g.sn/10,2)} kg/cm²`;
   try{renders[active]();}catch(e){$('r_'+active).innerHTML=`<div class="err">Error de cálculo: ${e.message}</div>`;console.error(e);}
   try{localStorage.setItem('cimenta_v1',JSON.stringify(collect()));}catch(e){}}
-function collect(){const o={};document.querySelectorAll('input[id],select[id]').forEach(e=>{if(e.type==='file')return;o[e.id]=e.type==='checkbox'?e.checked:e.value;});return o;}
+function collect(){const o={};document.querySelectorAll('input[id],select[id]').forEach(e=>{if(e.type==='file'||e.closest('#t_pla'))return;o[e.id]=e.type==='checkbox'?e.checked:e.value;});return o;}
 function apply(o){Object.entries(o||{}).forEach(([k,v])=>{const e=$(k);if(!e||e.type==='file')return;if(e.type==='checkbox')e.checked=!!v;else e.value=v;});}
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id==='t_'+b.dataset.t));active=b.dataset.t;renderAll();});
-let tmr;document.addEventListener('input',e=>{if(e.target.matches('input,select')&&e.target.id!=='a_cmb'){clearTimeout(tmr);tmr=setTimeout(renderAll,180);}});
-document.addEventListener('change',e=>{if(e.target.matches('select,input[type=checkbox]')&&e.target.id!=='a_cmb'&&e.target.id!=='fOpen')renderAll();});
+let tmr;document.addEventListener('input',e=>{if(e.target.closest('#t_pla'))return;if(e.target.matches('input,select')&&e.target.id!=='a_cmb'){clearTimeout(tmr);tmr=setTimeout(renderAll,180);}});
+document.addEventListener('change',e=>{if(e.target.closest('#t_pla'))return;if(e.target.matches('select,input[type=checkbox]')&&e.target.id!=='a_cmb'&&e.target.id!=='fOpen')renderAll();});
 $('bPrint').onclick=()=>window.print();
 $('bSave').onclick=()=>{const b=new Blob([JSON.stringify(collect(),null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='proyecto-base-viva.json';a.click();};
 $('bOpen').onclick=()=>$('fOpen').click();
