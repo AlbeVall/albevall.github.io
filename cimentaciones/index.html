@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Base Viva — Diseño de cimentaciones superficiales</title>
+<meta name="claude:search" content="Base Viva es una herramienta web para diseñar cimentaciones superficiales de concreto armado: zapatas aisladas con momentos biaxiales, combinadas, conectadas, cimientos corridos y capacidad portante. Se ingresan cargas y datos del suelo y se obtienen dimensiones, peralte, acero, planos en planta y corte, y memoria de cálculo. Similar a un módulo simplificado de SAP 2000 o SAFE para cimentaciones.">
+<style>
+:root{--bg:#f3f4f1;--pan:#fff;--ink:#1d2327;--mut:#5f6b70;--ln:#d9ddd8;--ac:#0f5e66;--ac2:#e6f0f0;--ok:#1e7d45;--okb:#e5f3ea;--bad:#b3261e;--badb:#fbe9e7;--warn:#8a5a00;--warnb:#fff4d6;--steel:#7a4a1e}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+header{background:#14262b;color:#fff;padding:14px 22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{font-size:19px;margin:0;font-weight:650;letter-spacing:.2px}
+header h1 span{color:#8fd3cf;font-weight:500}
+header .sub{color:#b7c6c8;font-size:12.5px}
+header .act{margin-left:auto;display:flex;gap:8px}
+button{font:inherit;cursor:pointer;border:1px solid var(--ln);background:#fff;color:var(--ink);padding:6px 12px;border-radius:6px}
+header button{background:transparent;color:#fff;border-color:#4a6166}
+header button:hover{background:#21393f}
+.gen{background:var(--pan);border-bottom:1px solid var(--ln);padding:10px 22px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:flex-end}
+.gen .tt{font-weight:650;color:var(--ac);width:100%;font-size:12px;text-transform:uppercase;letter-spacing:.6px}
+.gen label.f{width:150px}
+.sn{margin-left:auto;background:var(--ac2);border:1px solid #bcd7d7;border-radius:8px;padding:6px 12px;font-size:13px}
+.sn b{font-family:ui-monospace,Consolas,monospace;font-size:15px;color:var(--ac)}
+nav{display:flex;gap:2px;padding:0 22px;background:var(--pan);border-bottom:1px solid var(--ln);overflow-x:auto}
+nav button{border:none;border-bottom:3px solid transparent;border-radius:0;padding:11px 14px;background:none;color:var(--mut);white-space:nowrap;font-weight:550}
+nav button.on{color:var(--ac);border-bottom-color:var(--ac)}
+main{padding:16px 22px 40px}
+.tab{display:none}.tab.on{display:grid;grid-template-columns:330px 1fr;gap:16px;align-items:start}
+@media(max-width:900px){.tab.on{grid-template-columns:1fr}}
+.card{background:var(--pan);border:1px solid var(--ln);border-radius:10px;padding:14px}
+.card h3{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--ac)}
+.card+.card{margin-top:12px}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut)}
+label.f .r{display:flex;align-items:center;gap:6px}
+label.f input,label.f select{font:inherit;font-size:13.5px;padding:5px 7px;border:1px solid var(--ln);border-radius:5px;width:100%;color:var(--ink);background:#fff}
+label.f em{font-style:normal;font-size:11.5px;color:var(--mut);min-width:44px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.chk{display:flex;gap:7px;align-items:center;font-size:13px;margin:6px 0}
+table.ld{width:100%;border-collapse:collapse;font-size:12.5px}
+table.ld th{font-weight:600;color:var(--mut);text-align:left;padding:3px 2px}
+table.ld td{padding:2px}
+table.ld input{width:100%;font:inherit;padding:4px 5px;border:1px solid var(--ln);border-radius:4px}
+.note{font-size:11.5px;color:var(--mut);line-height:1.45;margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{border-radius:20px;padding:4px 11px;font-size:12.5px;font-weight:600;border:1px solid}
+.chip.ok{background:var(--okb);color:var(--ok);border-color:#b7dcc4}
+.chip.bad{background:var(--badb);color:var(--bad);border-color:#f0bcb5}
+.chip.warn{background:var(--warnb);color:var(--warn);border-color:#ecd593}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.sum div{background:var(--pan);border:1px solid var(--ln);border-radius:10px;padding:10px 12px}
+.sum small{display:block;color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.4px}
+.sum b{font-size:16px;font-family:ui-monospace,Consolas,monospace;font-weight:600}
+.sum i{font-style:normal;display:block;font-size:12px;color:var(--mut);margin-top:2px}
+.draw{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin-bottom:12px}
+.draw .card{margin:0}
+svg{width:100%;max-width:560px;margin:0 auto;height:auto;display:block}
+svg text{font-family:system-ui,sans-serif}
+table.rt{width:100%;border-collapse:collapse;font-size:12.5px}
+table.rt th,table.rt td{padding:5px 6px;border-bottom:1px solid #eceeea;text-align:right}
+table.rt th:first-child,table.rt td:first-child{text-align:left}
+table.rt th{color:var(--mut);font-weight:600;background:#fafbf9}
+.okt{color:var(--ok);font-weight:650}.badt{color:var(--bad);font-weight:650}
+details.memo{background:var(--pan);border:1px solid var(--ln);border-radius:10px;padding:10px 14px;margin-top:12px}
+details.memo summary{cursor:pointer;font-weight:650;color:var(--ac)}
+ol.mc{list-style:none;padding-left:0;margin:10px 0 0;line-height:1.55}
+ol.mc li{margin-bottom:9px}
+ol.mc li b{display:block}
+ol.mc .eq{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;color:#2c3a3e;background:#f6f7f5;border-radius:5px;padding:4px 8px;margin-top:3px;white-space:pre-wrap}
+.err{background:var(--badb);color:var(--bad);border:1px solid #f0bcb5;border-radius:8px;padding:10px 12px;margin-bottom:12px}
+.wl{background:var(--warnb);color:var(--warn);border:1px solid #ecd593;border-radius:8px;padding:8px 12px;margin-bottom:12px;font-size:13px}
+.wl li{margin:2px 0}
+select.cmb{font:inherit;font-size:12.5px;padding:3px 6px;border:1px solid var(--ln);border-radius:5px;margin-bottom:6px;max-width:100%}
+footer{padding:16px 22px;color:var(--mut);font-size:11.5px;border-top:1px solid var(--ln)}
+@media print{header .act,nav,.gen,.tab.on>aside,footer{display:none!important}.tab.on{display:block}details.memo{display:block}details.memo>*{display:block}body{background:#fff}.card,.sum div{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Base Viva <span>· diseño de cimentaciones superficiales</span></h1>
+  <div class="sub">E.060 Concreto Armado · E.050 Suelos y Cimentaciones · E.030</div>
+  <div class="act">
+    <button id="bSave" title="Guardar datos del proyecto (.json)">Guardar</button>
+    <button id="bOpen" title="Abrir proyecto (.json)">Abrir</button>
+    <button id="bPrint" title="Imprimir memoria de la pestaña activa">Imprimir memoria</button>
+    <input type="file" id="fOpen" accept=".json" hidden>
+  </div>
+</header>
+<section class="gen" id="gen"></section>
+<nav id="nav">
+  <button data-t="ais" class="on">Zapata aislada</button>
+  <button data-t="com">Zapata combinada</button>
+  <button data-t="con">Zapata conectada</button>
+  <button data-t="cor">Cimiento corrido</button>
+  <button data-t="sue">Capacidad portante</button>
+</nav>
+<main>
+  <section class="tab on" id="t_ais"><aside id="i_ais"></aside><div id="r_ais"></div></section>
+  <section class="tab" id="t_com"><aside id="i_com"></aside><div id="r_com"></div></section>
+  <section class="tab" id="t_con"><aside id="i_con"></aside><div id="r_con"></div></section>
+  <section class="tab" id="t_cor"><aside id="i_cor"></aside><div id="r_cor"></div></section>
+  <section class="tab" id="t_sue"><aside id="i_sue"></aside><div id="r_sue"></div></section>
+</main>
+<footer>Unidades: fuerzas en t, longitudes en m (secciones y aceros en cm), esfuerzos del suelo en kg/cm² o t/m². Esta herramienta acompaña al criterio del ingeniero. La capacidad admisible, los asentamientos y los factores de seguridad deben salir del Estudio de Mecánica de Suelos (EMS).</footer>
+
+<script>
+"use strict";
+/* ===================== MOTOR DE CÁLCULO ===================== */
+const BARS=[{n:'3/8"',d:0.953,A:0.71},{n:'1/2"',d:1.27,A:1.29},{n:'5/8"',d:1.588,A:2.00},{n:'3/4"',d:1.905,A:2.84},{n:'1"',d:2.54,A:5.10}];
+const ceilTo=(x,s=0.05)=>Math.round(Math.ceil(x/s-1e-7)*s*1000)/1000;
+const r2=x=>Math.round(x*100)/100;
+const F=(x,n=2)=>(x===undefined||x===null||!isFinite(x))?'—':Number(x).toFixed(n);
+const beta1=fc=>fc<=280?0.85:Math.max(0.65,0.85-0.05*(fc-280)/70);
+const rhoMax=(fc,fy)=>0.75*0.85*beta1(fc)*fc/fy*6000/(6000+fy);
+// As requerido (cm²) para Mu (t·m), b y d en cm
+function asReq(Mu,b,d,fc,fy){if(Mu<=0)return 0;const k=2*Mu*1e5/(0.9*0.85*fc*b*d*d);if(k>=1)return NaN;return 0.85*fc*b*d/fy*(1-Math.sqrt(1-k));}
+function ldStraight(db,fc,fy){return Math.max(30,fy*db/((db<=1.91?6.6:5.3)*Math.sqrt(fc)));}
+function ldHook(db,fc,fy){return Math.max(15,8*db,0.075*fy*db/Math.sqrt(fc));}
+function ldComp(db,fc,fy){return Math.max(20,0.075*fy*db/Math.sqrt(fc),0.0044*fy*db);}
+// Selección de barra y espaciamiento. b,h en cm. pref=-1 automático
+function pickBar(As,b,h,pref,rec){
+  const smax=Math.min(3*h,40);const cands=pref>=0?[pref]:[1,2,3,4];let best=null;
+  for(const k of cands){const A=BARS[k].A;let s=Math.floor(A*b/As/2.5)*2.5;s=Math.min(s,smax);
+    best={k,bar:BARS[k],s,Aprov:A*b/s,smax};if(pref>=0||s>=15)break;}
+  best.ok=best.s>=10;best.n=Math.floor((b-2*rec)/best.s)+1;return best;}
+function solve3(J,b){const det=m=>m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])-m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])+m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]);
+  const D=det(J);if(Math.abs(D)<1e-14)return null;return [0,1,2].map(k=>det(J.map((row,i)=>row.map((v,j)=>j===k?b[i]:v)))/D);}
+
+/* Presión de contacto bajo base rígida B (dir X) × L (dir Y), sin tracción.
+   q(x,y)=max(0,a+bx+cy). Resuelve equilibrio de fuerzas y momentos (Newton). */
+function contacto(B,L,P,ex,ey){
+  if(!(P>0))return{ok:false,msg:'Carga axial nula o en tracción'};
+  if(Math.abs(ex)>=B/2*0.995||Math.abs(ey)>=L/2*0.995)return{ok:false,msg:'Resultante fuera de la base (volteo)'};
+  let a=P/(B*L),b=12*P*ex/(B**3*L),c=12*P*ey/(B*L**3);
+  const qc=()=>[[1,1],[1,-1],[-1,1],[-1,-1]].map(([i,j])=>a+b*i*B/2+c*j*L/2);
+  let cs=qc();
+  if(Math.min(...cs)>=-1e-9)return{ok:true,full:true,a,b,c,qmax:Math.max(...cs),qmin:Math.min(...cs),ratio:1};
+  const n=64,dx=B/n,dy=L/n,dA=dx*dy;
+  const res=(a,b,c)=>{const Fv=[0,0,0],J=[[0,0,0],[0,0,0],[0,0,0]];let cnt=0;
+    for(let i=0;i<n;i++){const x=-B/2+(i+.5)*dx;for(let j=0;j<n;j++){const y=-L/2+(j+.5)*dy;const q=a+b*x+c*y;
+      if(q>0){cnt++;Fv[0]+=q;Fv[1]+=q*x;Fv[2]+=q*y;J[0][0]+=1;J[0][1]+=x;J[0][2]+=y;J[1][1]+=x*x;J[1][2]+=x*y;J[2][2]+=y*y;}}}
+    J[1][0]=J[0][1];J[2][0]=J[0][2];J[2][1]=J[1][2];
+    for(let r=0;r<3;r++)for(let s=0;s<3;s++)J[r][s]*=dA;
+    Fv[0]=Fv[0]*dA-P;Fv[1]=Fv[1]*dA-P*ex;Fv[2]=Fv[2]*dA-P*ey;return{F:Fv,J,cnt};};
+  const nrm=Fv=>Math.abs(Fv[0])/P+Math.abs(Fv[1])/(P*B)+Math.abs(Fv[2])/(P*L);
+  let R=res(a,b,c);
+  for(let it=0;it<120;it++){
+    if(nrm(R.F)<1e-7)break;if(R.cnt<3)break;
+    const dl=solve3(R.J,R.F.map(f=>-f));if(!dl)break;
+    let t=1,ok=false,R2;
+    for(let k=0;k<25;k++){const a2=a+t*dl[0],b2=b+t*dl[1],c2=c+t*dl[2];R2=res(a2,b2,c2);
+      if(R2.cnt>=3&&nrm(R2.F)<nrm(R.F)){a=a2;b=b2;c=c2;ok=true;break;}t/=2;}
+    if(!ok)break;R=R2;}
+  if(nrm(R.F)>2e-3)return{ok:false,msg:'Excentricidad excesiva: no hay equilibrio con contacto parcial'};
+  cs=qc();return{ok:true,full:false,a,b,c,qmax:Math.max(...cs),qmin:0,ratio:R.cnt/(n*n)};}
+
+// Integración de esfuerzos de diseño sobre la base (zapata aislada, columna centrada).
+// Celdas con fracción exacta de solape respecto a cada sección crítica.
+const ovl=(a0,a1,b0,b1)=>Math.max(0,Math.min(a1,b1)-Math.max(a0,b0));
+function efectos(B,L,cp,cx,cy,d){
+  const n=120,dx=B/n,dy=L/n,{a,b,c}=cp,INF=1e9;
+  let Mxp=0,Mxn=0,Myp=0,Myn=0,Vxp=0,Vxn=0,Vyp=0,Vyn=0,Ain=0,tot=0;
+  const hx=cx/2,hy=cy/2,px=(cx+d)/2,py=(cy+d)/2;
+  const side=(x0,x1,h,dd,w)=>{const o=ovl(x0,x1,h,INF);const om=ovl(x0,x1,-INF,-h);const r={M:0,Mn:0,V:0,Vn:0};
+    if(o>0){r.M=w*o*((Math.max(x0,h)+x1)/2-h);r.V=w*ovl(x0,x1,h+dd,INF);}
+    if(om>0){r.Mn=w*om*(-h-(x0+Math.min(x1,-h))/2);r.Vn=w*ovl(x0,x1,-INF,-h-dd);}return r;};
+  for(let i=0;i<n;i++){const x0=-B/2+i*dx,x1=x0+dx,x=(x0+x1)/2;
+    for(let j=0;j<n;j++){const y0=-L/2+j*dy,y1=y0+dy,y=(y0+y1)/2;const q=a+b*x+c*y;if(q<=0)continue;
+      tot+=q*dx*dy;
+      const sx=side(x0,x1,hx,d,q*dy);Mxp+=sx.M;Mxn+=sx.Mn;Vxp+=sx.V;Vxn+=sx.Vn;
+      const sy=side(y0,y1,hy,d,q*dx);Myp+=sy.M;Myn+=sy.Mn;Vyp+=sy.V;Vyn+=sy.Vn;
+      Ain+=q*ovl(x0,x1,-px,px)*ovl(y0,y1,-py,py);}}
+  return{Mx:Math.max(Mxp,Mxn),Vx:Math.max(Vxp,Vxn),My:Math.max(Myp,Myn),Vy:Math.max(Vyp,Vyn),Vp:tot-Ain,P:tot};}
+
+function vcPunz(fc,bo,d,beta,alfa){const k1=0.53*(1+2/beta),k2=0.27*(alfa*d/bo+2),k3=1.06;const k=Math.min(k1,k2,k3);return{k1,k2,k3,k,Vc:k*Math.sqrt(fc)*bo*d/1000};}
+const vc1=(fc,b,d)=>0.53*Math.sqrt(fc)*b*d/1000; // t, b y d en cm
+
+/* ---------- ZAPATA AISLADA ---------- */
+function aisladaCore(p,g){
+  const out={tipo:'ais',p,g,warn:[],err:null};
+  const {cx,cy}=p;const D=p.D,Lv=p.L,Sx=p.Sx||[0,0,0],Sy=p.Sy||[0,0,0];
+  const lc=(...t)=>{const r=[0,0,0];t.forEach(([k,l])=>{for(let i=0;i<3;i++)r[i]+=k*l[i];});return r;};
+  if(!(g.sn>0)){out.err='La presión neta σn resulta ≤ 0. Revisa σt, Df, γm y s/c.';return out;}
+  const hasX=Sx.some(x=>x!==0),hasY=Sy.some(x=>x!==0);
+  const serv=[{n:'D + L',l:lc([1,D],[1,Lv]),lim:g.sn,grav:true}];
+  const ult=[{n:'1.4D + 1.7L',l:lc([1.4,D],[1.7,Lv])}];
+  [[hasX,Sx,'Sx'],[hasY,Sy,'Sy']].forEach(([h,S,nm])=>{if(!h)return;
+    for(const sg of[1,-1]){const ss=sg>0?'+':'−';
+      serv.push({n:`D + L ${ss} ${g.fs}${nm}`,l:lc([1,D],[1,Lv],[sg*g.fs,S]),lim:g.ka*g.sn});
+      ult.push({n:`1.25(D+L) ${ss} ${nm}`,l:lc([1.25,D],[1.25,Lv],[sg,S])});
+      ult.push({n:`0.9D ${ss} ${nm}`,l:lc([0.9,D],[sg,S])});}});
+  const chk=(B,L)=>serv.map(s=>{const P=s.l[0];const cp=contacto(B,L,P,s.l[1]/P,s.l[2]/P);
+    const ok=cp.ok&&cp.qmax<=s.lim*1.0001&&(!s.grav||cp.full);return{...s,cp,ok,ex:s.l[1]/P,ey:s.l[2]/P};});
+  let B,L,sc;const Ps=D[0]+Lv[0];out.Ps=Ps;out.A0=Ps/g.sn;
+  if(p.manual){B=p.Bfix;L=p.Lfix;sc=chk(B,L);}
+  else{const r=Math.sqrt(out.A0);B=Math.max(ceilTo(r+(cx-cy)/2),ceilTo(cx+0.40));L=Math.max(ceilTo(r-(cx-cy)/2),ceilTo(cy+0.40));
+    for(let i=0;i<500;i++){sc=chk(B,L);if(sc.every(s=>s.ok))break;B=r2(B+0.05);L=r2(L+0.05);}}
+  out.B=B;out.L=L;out.serv=sc;out.okSuelo=sc.every(s=>s.ok);
+  // Combinaciones últimas
+  const uc=ult.map(u=>{const P=u.l[0];const cp=contacto(B,L,P,u.l[1]/P,u.l[2]/P);return{...u,cp};});
+  uc.filter(u=>!u.cp.ok).forEach(u=>out.warn.push(`Combinación ${u.n}: ${u.cp.msg}.`));
+  const ucv=uc.filter(u=>u.cp.ok);out.ult=uc;
+  if(!ucv.length){out.err='Ninguna combinación última tiene equilibrio con el suelo.';return out;}
+  const fc=g.fc,fy=g.fy,colbar=BARS[p.colbar??3];const ldc=ldComp(colbar.d,fc,fy);out.ldc=ldc;
+  const dbA=1.6;let h=p.hfix>0?p.hfix:p.hmin,ev,ch;
+  for(;h<=3.0001;h=r2(h+0.05)){
+    const d=h*100-g.rec-dbA,dm=d/100;
+    ev={Mx:0,My:0,Vx:0,Vy:0,Vp:0,cMx:'',cMy:'',cVx:'',cVy:'',cVp:''};
+    for(const u of ucv){const e=efectos(B,L,u.cp,cx,cy,dm);
+      for(const k of['Mx','My','Vx','Vy','Vp'])if(e[k]>ev[k]){ev[k]=e[k];ev['c'+k]=u.n;}}
+    const bo=2*(cx*100+d)+2*(cy*100+d),beta=Math.max(cx,cy)/Math.min(cx,cy);
+    const pz=vcPunz(fc,bo,d,beta,40);
+    ch={h,d,bo,beta,pz,phiVp:0.85*pz.Vc,phiVx:0.85*vc1(fc,L*100,d),phiVy:0.85*vc1(fc,B*100,d)};
+    ch.okP=ev.Vp<=ch.phiVp;ch.okX=ev.Vx<=ch.phiVx;ch.okY=ev.Vy<=ch.phiVy;ch.okLd=h*100>=ldc+g.rec+2*dbA;
+    if(p.hfix>0||(ch.okP&&ch.okX&&ch.okY&&ch.okLd))break;}
+  out.h=h;out.ev=ev;out.ch=ch;const d=ch.d,hc=h*100;
+  // Flexión
+  const fx=(Mu,b,pref,v)=>{const req=asReq(Mu,b,d,fc,fy),min=0.0018*b*hc,As=Math.max(req||0,min);
+    const bar=pickBar(As,b,hc,pref,g.rec);const rho=bar.Aprov/(b*d),okRho=rho<=rhoMax(fc,fy)&&isFinite(req);
+    const ld=ldStraight(bar.bar.d,fc,fy),av=v*100-g.rec,ldh=ldHook(bar.bar.d,fc,fy);
+    const anc=ld<=av?'recto':(ldh<=av?'gancho':'insuf');return{Mu,b,req,min,As,bar,rho,okRho,ld,ldh,av,anc};};
+  out.fX=fx(ev.Mx,L*100,p.barX,(B-cx)/2);out.fY=fx(ev.My,B*100,p.barY,(L-cy)/2);
+  // Aplastamiento
+  const Pu=Math.max(...ucv.map(u=>u.l[0])),A1=cx*cy*1e4,k=Math.min(B/cx,L/cy,2);
+  out.apl={Pu,A1,k,phiZ:0.7*0.85*fc*A1*k/1000,phiC:0.7*0.85*(p.fcc||fc)*A1/1000};
+  out.apl.ok=Pu<=Math.min(out.apl.phiZ,out.apl.phiC);
+  out.apl.Asd=Math.max(0.005*A1,(Pu-Math.min(out.apl.phiZ,out.apl.phiC))*1000/(0.7*fy));
+  // Estados
+  out.okPunz=ch.okP;out.okCorte=ch.okX&&ch.okY;out.okFlex=out.fX.okRho&&out.fY.okRho&&out.fX.bar.ok&&out.fY.bar.ok;
+  out.okAnc=out.fX.anc!=='insuf'&&out.fY.anc!=='insuf'&&ch.okLd;
+  if(sc.some(s=>!s.grav&&s.cp.ok&&!s.cp.full))out.warn.push('Hay despegue parcial bajo combinaciones sísmicas de servicio (ver % de contacto). Es admisible si σmáx cumple, pero conviene revisarlo.');
+  if(!out.okSuelo&&p.manual)out.warn.push('Las dimensiones manuales no cumplen la presión admisible.');
+  if(out.fX.anc==='gancho'||out.fY.anc==='gancho')out.warn.push('El anclaje recto no alcanza: termina las barras con gancho estándar de 90°.');
+  return out;}
+
+/* ---------- ZAPATA COMBINADA ---------- */
+function combinadaCore(p,g){
+  const out={tipo:'com',p,g,warn:[],err:null};
+  if(!(g.sn>0)){out.err='La presión neta σn resulta ≤ 0.';return out;}
+  const {c1x,c1y,c2x,c2y,l}=p,fc=g.fc,fy=g.fy;
+  const P1=p.D1+p.L1,P2=p.D2+p.L2,R=P1+P2,xR=P2*l/R;
+  const xL=p.lim?-c1x/2:-c1x/2-p.v1;
+  let Lt=ceilTo(2*(xR-xL));const need=l+c2x/2-xL;
+  if(Lt<need){out.warn.push('La longitud para presión uniforme no cubre la columna 2; se extiende la zapata y la presión deja de ser uniforme. Considera dar volado a la izquierda o una zapata trapezoidal.');Lt=ceilTo(need);}
+  const xc=xL+Lt/2,e=xR-xc;
+  if(Math.abs(e)>Lt/6){out.err='La excentricidad de la resultante supera L/6 (habría tracción).';return out;}
+  let B=ceilTo(R/(g.sn*Lt));let qmax;
+  for(let i=0;i<300;i++){qmax=R/(B*Lt)*(1+6*Math.abs(e)/Lt);if(qmax<=g.sn*1.0001)break;B=r2(B+0.05);}
+  if(B<Math.max(c1y,c2y)+0.2)B=ceilTo(Math.max(c1y,c2y)+0.2);
+  qmax=R/(B*Lt)*(1+6*Math.abs(e)/Lt);const qmin=R/(B*Lt)*(1-6*Math.abs(e)/Lt);
+  Object.assign(out,{P1,P2,R,xR,xL,L:Lt,B,e,qmax,qmin,okSuelo:qmax<=g.sn*1.0001});
+  const Pu1=1.4*p.D1+1.7*p.L1,Pu2=1.4*p.D2+1.7*p.L2,Ru=Pu1+Pu2,xRu=Pu2*l/Ru,eu=xRu-xc;
+  const w=x=>Ru/Lt*(1+12*eu*(x-xc)/(Lt*Lt));
+  const N=2000,dx=Lt/N,xs=[],V=[],M=[];let Vc=0,Mc=0;
+  const pcI=(x0,x1)=>Pu1/c1x*ovl(x0,x1,-c1x/2,c1x/2)+Pu2/c2x*ovl(x0,x1,l-c2x/2,l+c2x/2);
+  for(let i=0;i<=N;i++){const x=xL+i*dx;if(i>0){const xm=x-dx/2;const V0=Vc;Vc+=w(xm)*dx-pcI(x-dx,x);Mc+=(V0+Vc)/2*dx;}xs.push(x);V.push(Vc);M.push(Mc);}
+  const at=(arr,x)=>{const i=Math.round((x-xL)/dx);return(i>=0&&i<=N)?arr[i]:null;};
+  const Mpos=Math.max(0,...M),Mneg=Math.max(0,...M.map(m=>-m));
+  Object.assign(out,{Pu1,Pu2,Ru,eu,xs,V,M,Mpos,Mneg,quAvg:Ru/(B*Lt)});
+  const xRend=xL+Lt,vR=xRend-(l+c2x/2),vL=-c1x/2-xL;
+  let h=p.hfix>0?p.hfix:p.hmin,ch;
+  for(;h<=3.0001;h=r2(h+0.05)){
+    const d=h*100-g.rec-1.6,dm=d/100;
+    const pts=[-c1x/2-dm,c1x/2+dm,l-c2x/2-dm,l+c2x/2+dm].filter(x=>x>xL&&x<xRend);
+    let Vu=0,xv=null;pts.forEach(x=>{const v=Math.abs(at(V,x));if(v>Vu){Vu=v;xv=x;}});
+    const phiV=0.85*vc1(fc,B*100,d);
+    const pun=(Pu,cx,cy,edge)=>{const A0=edge?(cx+dm/2)*(cy+dm):(cx+dm)*(cy+dm);const bo=edge?(2*(cx*100+d/2)+(cy*100+d)):(2*(cx*100+d)+2*(cy*100+d));
+      const beta=Math.max(cx,cy)/Math.min(cx,cy);const pz=vcPunz(fc,bo,d,beta,edge?30:40);const Vu=Pu-out.quAvg*A0;return{A0,bo,beta,pz,Vu,phiVc:0.85*pz.Vc,edge,ok:Vu<=0.85*pz.Vc};};
+    const p1=pun(Pu1,c1x,c1y,p.lim||vL*100<d/2),p2=pun(Pu2,c2x,c2y,vR*100<d/2);
+    ch={h,d,Vu,xv,phiV,okV:Vu<=phiV,p1,p2};
+    if(p.hfix>0||(ch.okV&&p1.ok&&p2.ok))break;}
+  out.h=h;out.ch=ch;const d=ch.d,hc=h*100,b=B*100;
+  const lon=(Mu,pref)=>{const req=asReq(Mu,b,d,fc,fy),min=0.0018*b*hc,As=Math.max(req||0,min);const bar=pickBar(As,b,hc,pref,g.rec);return{Mu,req,min,As,bar,okRho:isFinite(req)&&bar.Aprov/(b*d)<=rhoMax(fc,fy)};};
+  out.inf=lon(out.Mpos,p.barL);out.sup=lon(out.Mneg,p.barL);
+  const tr=(Pu,cx,cy,edge)=>{const bt=edge?cx+d/200:cx+d/100;const v=(B-cy)/2;const Mu=Pu/B*v*v/2;const btc=bt*100;
+    const req=asReq(Mu,btc,d-1.6,fc,fy),min=0.0018*btc*hc,As=Math.max(req||0,min);const bar=pickBar(As,btc,hc,p.barT,0);return{bt,v,Mu,req,min,As,bar};};
+  out.t1=tr(Pu1,c1x,c1y,p.lim||vL*100<d/2);out.t2=tr(Pu2,c2x,c2y,vR*100<d/2);
+  out.tmin=pickBar(0.0018*100*hc,100,hc,p.barT,0);
+  out.okPunz=ch.p1.ok&&ch.p2.ok;out.okCorte=ch.okV;out.okFlex=out.inf.okRho&&out.sup.okRho;
+  return out;}
+
+/* ---------- ZAPATA CONECTADA ---------- */
+function conectadaCore(p,g){
+  const out={tipo:'con',p,g,warn:[],err:null};
+  if(!(g.sn>0)){out.err='La presión neta σn resulta ≤ 0.';return out;}
+  const {c1x,c1y,c2x,c2y,l}=p,fc=g.fc,fy=g.fy;const P1=p.D1+p.L1,P2=p.D2+p.L2;
+  let L1=Math.sqrt(P1/(g.sn*p.ratio)),R1=P1,e=0;
+  for(let i=0;i<60;i++){e=L1/2-c1x/2;R1=P1*l/(l-e);const nL=Math.sqrt(R1/(g.sn*p.ratio));if(Math.abs(nL-L1)<1e-5){L1=nL;break;}L1=nL;}
+  L1=Math.max(ceilTo(L1),ceilTo(c1x+0.30));
+  let B1;
+  for(let i=0;i<300;i++){e=L1/2-c1x/2;R1=P1*l/(l-e);B1=Math.max(ceilTo(R1/(g.sn*L1)),ceilTo(c1y+0.40));if(B1/L1<=p.ratio*1.35)break;L1=r2(L1+0.05);}
+  e=L1/2-c1x/2;R1=P1*l/(l-e);const q1=R1/(B1*L1);
+  Object.assign(out,{P1,P2,L1,B1,e,R1,dR:R1-P1,q1,okSuelo:q1<=g.sn*1.0001});
+  // Viga de conexión
+  let hv=p.hv>0?p.hv:Math.max(0.50,ceilTo(l/7));let bv=p.bv>0?p.bv:Math.max(0.25,ceilTo(Math.max(P1/(31*l),hv/2)));
+  const Pu1=1.4*p.D1+1.7*p.L1,Pu2=1.4*p.D2+1.7*p.L2,Ru1=Pu1*l/(l-e),wu=Ru1/L1;
+  const sEnd=c1x/2+l,N=2000,ds=sEnd/N,ss=[],V=[],M=[];let Vc=0,Mc=0;
+  for(let i=0;i<=N;i++){const s=i*ds;if(i>0){const V0=Vc;Vc+=wu*ovl(s-ds,s,0,L1)-Pu1/c1x*ovl(s-ds,s,0,c1x);Mc+=(V0+Vc)/2*ds;}ss.push(s);V.push(Vc);M.push(Mc);}
+  const Mneg=Math.max(0,...M.map(m=>-m));const iM=M.indexOf(-Mneg);
+  const dv=hv*100-6;const i0=Math.ceil((c1x+dv/100)/ds),i1=Math.floor((sEnd-c2x/2-dv/100)/ds);
+  let Vuv=0;for(let i=Math.max(0,i0);i<=Math.min(N,i1);i++)Vuv=Math.max(Vuv,Math.abs(V[i]));
+  if(i1<i0)Vuv=Math.abs(Ru1-Pu1);
+  const bvc=bv*100,reqT=asReq(Mneg,bvc,dv,fc,fy),minV=0.7*Math.sqrt(fc)/fy*bvc*dv,AsT=Math.max(reqT||0,minV),AsB=Math.max(AsT/2,minV);
+  const pickN=(As)=>{for(const k of[2,3,4]){const n=Math.max(2,Math.ceil(As/BARS[k].A));const sl=(bvc-2*4-2*0.95-n*BARS[k].d)/(n-1);if(n<=6&&sl>=2.54)return{k,n,bar:BARS[k],Ap:n*BARS[k].A};}const n=Math.ceil(As/5.1);return{k:4,n,bar:BARS[4],Ap:n*5.1,capas:true};};
+  const Vc_v=vc1(fc,bvc,dv),Vs=Math.max(0,Vuv/0.85-Vc_v),Av=2*0.71;
+  let sE=Vs>0?Av*fy*dv/(Vs*1000):999;const sMax=Vs>1.1*Math.sqrt(fc)*bvc*dv/1000?Math.min(dv/4,30):Math.min(dv/2,60);
+  sE=Math.floor(Math.min(sE,sMax)/2.5)*2.5;
+  out.viga={bv,hv,dv,Pu1,Pu2,Ru1,wu,ss,V,M,Mneg,sMneg:ss[iM],Vuv,reqT,minV,AsT,AsB,top:pickN(AsT),bot:pickN(AsB),Vc:Vc_v,Vs,sE,sMax,
+    okFlex:isFinite(reqT)&&AsT/(bvc*dv)<=rhoMax(fc,fy),okVs:Vs<=2.1*Math.sqrt(fc)*bvc*dv/1000};
+  if(bv>B1)out.warn.push('La viga de conexión es más ancha que la zapata exterior.');
+  // Zapata exterior (franja transversal en voladizo desde la viga)
+  const qu1=Ru1/(B1*L1),vv=(B1-bv)/2;let h=p.hfix>0?p.hfix:p.hmin,ce;
+  for(;h<=2.5001;h=r2(h+0.05)){const d=h*100-g.rec-1.6;const Vu=Math.max(0,qu1*(vv-d/100))*L1;const phiV=0.85*vc1(fc,L1*100,d);ce={h,d,Vu,phiV,ok:Vu<=phiV};if(p.hfix>0||ce.ok)break;}
+  const Mu1=qu1*vv*vv/2*L1;const b1=L1*100,hc=ce.h*100;
+  const req1=asReq(Mu1,b1,ce.d,fc,fy),min1=0.0018*b1*hc,As1=Math.max(req1||0,min1);
+  out.ext={qu1,vv,Mu:Mu1,req:req1,min:min1,As:As1,bar:pickBar(As1,b1,hc,p.barE,g.rec),ce,lmin:pickBar(0.0018*B1*100*hc,B1*100,hc,p.barE,g.rec)};
+  // Zapata interior como aislada
+  const k=p.alivio?e/(l-e):0;
+  const ai=aisladaCore({cx:c2x,cy:c2y,D:[p.D2-k*p.D1,0,0],L:[p.L2-k*p.L1,0,0],hmin:p.hmin,hfix:0,barX:p.barE,barY:p.barE,colbar:3,fcc:fc},g);
+  out.int=ai;out.alivio=k;
+  out.okPunz=ai.okPunz;out.okCorte=ce.ok&&ai.okCorte&&out.viga.okVs;out.okFlex=out.viga.okFlex&&ai.okFlex;out.okSuelo=out.okSuelo&&ai.okSuelo;
+  return out;}
+
+/* ---------- CIMIENTO CORRIDO ---------- */
+function corridoCore(p,g){
+  const out={tipo:'cor',p,g,warn:[],err:null};
+  if(!(g.sn>0)){out.err='La presión neta σn resulta ≤ 0.';return out;}
+  const P=p.D+p.L,Pu=1.4*p.D+1.7*p.L;let B=Math.max(ceilTo(P/g.sn),ceilTo(p.t+0.20),0.40);
+  const qs=P/B,qu=Pu/B;const vF=(B-p.t)/2,vM=p.muro==='alb'?vF+p.t/4:vF;
+  Object.assign(out,{P,Pu,B,qs,qu,vF,vM,okSuelo:qs<=g.sn*1.0001});
+  const Mu=qu*vM*vM/2;out.Mu=Mu;
+  if(p.sist==='cic'){const fc=p.fcc;let h=p.hfix>0?p.hfix:Math.max(p.hmin,0.40),c;
+    for(;h<=2.0001;h=r2(h+0.05)){const he=h*100-5;const S=100*he*he/6;const ft=Mu*1e5/S,ftA=0.65*1.33*Math.sqrt(fc);
+      const Vu=Math.max(0,qu*(vF-he/100)),phiV=0.65*0.35*Math.sqrt(fc)*100*he/1000;c={h,he,S,ft,ftA,Vu,phiV,okF:ft<=ftA,okV:Vu<=phiV};if(p.hfix>0||(c.okF&&c.okV))break;}
+    out.cic=c;out.h=c.h;out.okFlex=c.okF;out.okCorte=c.okV;}
+  else{const fc=g.fc,fy=g.fy;let h=p.hfix>0?p.hfix:p.hmin,c;
+    for(;h<=2.0001;h=r2(h+0.05)){const d=h*100-g.rec-0.8;const Vu=Math.max(0,qu*(vF-d/100));const phiV=0.85*vc1(fc,100,d);c={h,d,Vu,phiV,okV:Vu<=phiV};if(p.hfix>0||c.okV)break;}
+    const hc=c.h*100,req=asReq(Mu,100,c.d,fc,fy),min=0.0018*100*hc,As=Math.max(req||0,min);
+    out.arm={c,req,min,As,bar:pickBar(As,100,hc,p.barT,g.rec),tem:pickBar(0.0018*B*100*hc,B*100,hc,p.barT,g.rec)};
+    const ld=ldStraight(out.arm.bar.bar.d,fc,fy),av=vF*100-g.rec;out.arm.ld=ld;out.arm.av=av;
+    out.h=c.h;out.okCorte=c.okV;out.okFlex=isFinite(req);if(ld>av)out.warn.push('Anclaje recto insuficiente en el volado: usa gancho estándar.');}
+  return out;}
+
+/* ---------- CAPACIDAD PORTANTE ---------- */
+function portanteCore(p){
+  const ph=p.phi*Math.PI/180,t=Math.tan(ph);const Nq=Math.exp(Math.PI*t)*Math.tan(Math.PI/4+ph/2)**2;
+  const Nc=p.phi>0?(Nq-1)/t:5.14,Ng=2*(Nq+1)*t;const BL=p.corr?0:Math.min(p.B,p.L)/Math.max(p.B,p.L),B=Math.min(p.B,p.L);
+  const sc=1+BL*Nq/Nc,sq=1+BL*t,sg=Math.max(0.6,1-0.4*BL);const k=p.Df/B<=1?p.Df/B:Math.atan(p.Df/B);
+  const dc=1+0.4*k,dq=1+2*t*(1-Math.sin(ph))**2*k,dg=1;const c=p.c*10,q=p.g*p.Df;
+  const tc=c*Nc*sc*dc,tq=q*Nq*sq*dq,tg=0.5*p.g*B*Ng*sg*dg,qu=tc+tq+tg,qa=qu/p.FS;
+  return{Nq,Nc,Ng,sc,sq,sg,dc,dq,dg,c,q,tc,tq,tg,qu,qa,BL,B};}
+
+/* ===================== INTERFAZ ===================== */
+if(typeof document!=='undefined'){
+const $=id=>document.getElementById(id);
+const num=id=>{const e=$(id);return e?parseFloat(e.value)||0:0;};
+const fld=(id,lab,unit,val,step='any')=>`<label class="f"><span>${lab}</span><span class="r"><input id="${id}" type="number" value="${val}" step="${step}"><em>${unit}</em></span></label>`;
+const barSel=(id,lab,auto=true,def=-1)=>`<label class="f"><span>${lab}</span><select id="${id}">${auto?`<option value="-1"${def===-1?' selected':''}>Automático</option>`:''}${BARS.map((b,i)=>`<option value="${i}"${i===def?' selected':''}>Ø ${b.n}</option>`).join('')}</select></label>`;
+const sel=(id,lab,opts)=>`<label class="f"><span>${lab}</span><select id="${id}">${opts.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></label>`;
+const chkb=(id,lab,on)=>`<label class="chk"><input type="checkbox" id="${id}"${on?' checked':''}>${lab}</label>`;
+const chip=(ok,t,warn)=>`<span class="chip ${ok?(warn?'warn':'ok'):'bad'}">${ok?(warn?'⚠':'✓'):'✗'} ${t}</span>`;
+const okT=ok=>ok?'<span class="okt">Cumple</span>':'<span class="badt">No cumple</span>';
+const li=(t,eq)=>`<li><b>${t}</b><div class="eq">${eq}</div></li>`;
+const barTxt=b=>`Ø ${b.bar.n} @ ${F(b.s,1)} cm`;
+
+$('gen').innerHTML=`<div class="tt">Datos generales del proyecto</div>`+
+ fld('g_fc',"f'c zapata",'kg/cm²',210)+fld('g_fy','fy acero','kg/cm²',4200)+fld('g_st','σt admisible (EMS)','kg/cm²',1.50)+
+ fld('g_gm','γm suelo + concreto','t/m³',2.00)+fld('g_df','Df desplante','m',1.50)+fld('g_sc','s/c sobre piso','t/m²',0.25)+
+ fld('g_rec','Recubrimiento','cm',7.5)+fld('g_fs','Factor sismo en servicio','—',0.8)+fld('g_ka','Incremento σt con sismo','—',1.30)+
+ `<div class="sn">σn = σt − γm·Df − s/c = <b id="snv">—</b></div>`;
+function G(){const g={fc:num('g_fc'),fy:num('g_fy'),st:num('g_st'),gm:num('g_gm'),Df:num('g_df'),sc:num('g_sc'),rec:num('g_rec'),fs:num('g_fs'),ka:num('g_ka')};g.sn=g.st*10-g.gm*g.Df-g.sc;return g;}
+
+/* ---- Entradas: aislada ---- */
+const ldRow=(p,lab,v)=>`<tr><th>${lab}</th>${['P','Mx','My'].map((k,i)=>`<td><input id="${p}${k}" type="number" step="any" value="${v[i]}"></td>`).join('')}</tr>`;
+$('i_ais').innerHTML=`<div class="card"><h3>Columna</h3><div class="fg">${fld('a_cx','Lado cx (dir. X)','m',0.50)}${fld('a_cy','Lado cy (dir. Y)','m',0.40)}${fld('a_fcc',"f'c columna",'kg/cm²',210)}${barSel('a_colbar','Barra long. columna',false,3)}</div></div>
+<div class="card"><h3>Cargas en servicio (sin factorar)</h3><table class="ld"><tr><th></th><th>P (t)</th><th>Mx (t·m)</th><th>My (t·m)</th></tr>
+${ldRow('a_D','Muerta D',[80,2,1])}${ldRow('a_L','Viva L',[30,1,0.5])}${ldRow('a_Sx','Sismo X',[10,12,0])}${ldRow('a_Sy','Sismo Y',[8,0,10])}</table>
+<div class="note">Mx flexiona en la dirección X (excentricidad ex = Mx/P, a lo largo de B). My flexiona en Y (ey = My/P, a lo largo de L). Usa las cargas de sismo del análisis (E.030) sin reducir; el factor de servicio se aplica arriba.</div></div>
+<div class="card"><h3>Dimensionamiento</h3>${chkb('a_man','Fijar B y L manualmente',false)}<div class="fg">${fld('a_B','B (dir. X)','m',2.5)}${fld('a_L','L (dir. Y)','m',2.4)}${fld('a_hmin','Peralte mínimo','m',0.50)}${fld('a_hfix','h fijo (0 = auto)','m',0)}${barSel('a_barX','Barras paralelas a X')}${barSel('a_barY','Barras paralelas a Y')}</div></div>`;
+/* ---- combinada ---- */
+$('i_com').innerHTML=`<div class="card"><h3>Columnas</h3><div class="fg">${fld('c_c1x','Col. 1: lado en eje','m',0.40)}${fld('c_c1y','Col. 1: lado transv.','m',0.40)}${fld('c_c2x','Col. 2: lado en eje','m',0.50)}${fld('c_c2y','Col. 2: lado transv.','m',0.50)}${fld('c_l','Distancia entre ejes','m',4.0)}</div>
+${chkb('c_lim','Columna 1 en límite de propiedad',true)}${fld('c_v1','Volado izquierdo (si no hay límite)','m',0.5)}</div>
+<div class="card"><h3>Cargas axiales en servicio</h3><table class="ld"><tr><th></th><th>D (t)</th><th>L (t)</th></tr>
+<tr><th>Columna 1</th><td><input id="c_D1" type="number" value="50" step="any"></td><td><input id="c_L1" type="number" value="20" step="any"></td></tr>
+<tr><th>Columna 2</th><td><input id="c_D2" type="number" value="80" step="any"></td><td><input id="c_L2" type="number" value="30" step="any"></td></tr></table>
+<div class="note">Diseño por cargas de gravedad con presión uniforme (zapata rígida). Si hay momentos sísmicos importantes, verifica también la combinación con sismo.</div></div>
+<div class="card"><h3>Diseño</h3><div class="fg">${fld('c_hmin','Peralte mínimo','m',0.60)}${fld('c_hfix','h fijo (0 = auto)','m',0)}${barSel('c_barL','Barras longitudinales')}${barSel('c_barT','Barras transversales')}</div></div>`;
+/* ---- conectada ---- */
+$('i_con').innerHTML=`<div class="card"><h3>Columnas</h3><div class="fg">${fld('n_c1x','Col. ext.: lado ⟂ límite','m',0.40)}${fld('n_c1y','Col. ext.: lado ∥ límite','m',0.50)}${fld('n_c2x','Col. int.: lado X','m',0.50)}${fld('n_c2y','Col. int.: lado Y','m',0.50)}${fld('n_l','Distancia entre ejes','m',5.5)}${fld('n_ratio','Relación B/L zapata ext.','—',2.0)}</div></div>
+<div class="card"><h3>Cargas axiales en servicio</h3><table class="ld"><tr><th></th><th>D (t)</th><th>L (t)</th></tr>
+<tr><th>Exterior</th><td><input id="n_D1" type="number" value="55" step="any"></td><td><input id="n_L1" type="number" value="20" step="any"></td></tr>
+<tr><th>Interior</th><td><input id="n_D2" type="number" value="90" step="any"></td><td><input id="n_L2" type="number" value="35" step="any"></td></tr></table>
+${chkb('n_alivio','Descontar el alivio en la zapata interior',false)}<div class="note">Sin marcar (recomendado), la zapata interior se diseña con su carga completa, porque el alivio puede invertirse con sismo.</div></div>
+<div class="card"><h3>Viga de conexión y diseño</h3><div class="fg">${fld('n_bv','Ancho viga (0 = auto)','m',0)}${fld('n_hv','Peralte viga (0 = auto)','m',0)}${fld('n_hmin','Peralte mín. zapatas','m',0.50)}${fld('n_hfix','h fijo zap. ext. (0 = auto)','m',0)}${barSel('n_barE','Barras de zapatas')}</div></div>`;
+/* ---- corrido ---- */
+$('i_cor').innerHTML=`<div class="card"><h3>Muro y cargas (por metro lineal)</h3><div class="fg">${fld('r_t','Espesor de muro','m',0.25)}${sel('r_muro','Tipo de muro',[['alb','Albañilería'],['con','Concreto']])}${fld('r_D','Carga muerta D','t/m',12)}${fld('r_L','Carga viva L','t/m',3)}</div></div>
+<div class="card"><h3>Sistema</h3><div class="fg">${sel('r_sist','Cimiento',[['cic','Concreto ciclópeo (simple)'],['arm','Concreto armado']])}${fld('r_fcc',"f'c ciclópeo",'kg/cm²',100)}${fld('r_hmin','Peralte mínimo','m',0.60)}${fld('r_hfix','h fijo (0 = auto)','m',0)}${barSel('r_barT','Barras transversales')}</div>
+<div class="note">Concreto simple según E.060 cap. 22: φ = 0.65, se descuentan 5 cm del peralte por el vaciado contra el terreno. Para concreto armado se usan f'c y fy de los datos generales.</div></div>`;
+/* ---- suelo ---- */
+$('i_sue').innerHTML=`<div class="card"><h3>Parámetros del suelo</h3><div class="fg">${fld('s_c','Cohesión c','kg/cm²',0.05)}${fld('s_phi','Ángulo de fricción φ','°',28)}${fld('s_g','Peso unitario γ','t/m³',1.80)}${fld('s_df','Profundidad Df','m',1.50)}</div></div>
+<div class="card"><h3>Cimentación</h3><div class="fg">${fld('s_B','Ancho B','m',2.0)}${fld('s_L','Largo L','m',2.0)}${fld('s_FS','Factor de seguridad','—',3)}</div>${chkb('s_corr','Cimiento corrido (L ≫ B)',false)}
+<div class="note">Corte general (Meyerhof y Vesić) con factores de forma de De Beer y de profundidad de Hansen, sin nivel freático. Sirve como verificación preliminar; el valor de diseño es el del EMS (E.050).</div></div>`;
+
+/* ---- Dibujo ---- */
+const heat=t=>{t=Math.max(0,Math.min(1,t));const st=[[0,[226,238,247]],[0.45,[150,200,215]],[0.75,[244,190,92]],[1,[196,64,44]]];
+  for(let i=1;i<st.length;i++)if(t<=st[i][0]){const[t0,c0]=st[i-1],[t1,c1]=st[i];const k=(t-t0)/(t1-t0);return`rgb(${c0.map((c,j)=>Math.round(c+(c1[j]-c)*k)).join(',')})`;}return'rgb(196,64,44)';};
+const T=(x,y,t,o='')=>`<text x="${x}" y="${y}" font-size="11" fill="#3a464a" ${o}>${t}</text>`;
+function dimH(x1,x2,y,t){return`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#6b777b" stroke-width=".8"/><line x1="${x1}" y1="${y-4}" x2="${x1}" y2="${y+4}" stroke="#6b777b"/><line x1="${x2}" y1="${y-4}" x2="${x2}" y2="${y+4}" stroke="#6b777b"/>`+T((x1+x2)/2,y-4,t,'text-anchor="middle"');}
+function dimV(x,y1,y2,t){return`<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="#6b777b" stroke-width=".8"/><line x1="${x-4}" y1="${y1}" x2="${x+4}" y2="${y1}" stroke="#6b777b"/><line x1="${x-4}" y1="${y2}" x2="${x+4}" y2="${y2}" stroke="#6b777b"/>`+T(x-6,(y1+y2)/2,t,`text-anchor="middle" transform="rotate(-90 ${x-6} ${(y1+y2)/2})"`);}
+
+function drawAisPlan(r,cp,label){
+  const W=420,H=400,pad=48,s=Math.min((W-2*pad)/r.B,(H-2*pad-20)/r.L),X=x=>W/2+x*s,Y=y=>H/2-10-y*s;let g='';
+  const n=36,qm=cp&&cp.ok?cp.qmax:1,q0=cp&&cp.ok?cp.qmin:0,rg=Math.max(qm-q0,qm*0.02);
+  if(cp&&cp.ok){for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x0=-r.B/2+i*r.B/n,y0=-r.L/2+j*r.L/n,q=Math.max(0,cp.a+cp.b*(x0+r.B/n/2)+cp.c*(y0+r.L/n/2));
+    g+=`<rect x="${X(x0)}" y="${Y(y0+r.L/n)}" width="${r.B/n*s+.6}" height="${r.L/n*s+.6}" fill="${q<=0?'#f4f4f2':heat((q-q0)/rg)}"/>`;}}
+  g+=`<rect x="${X(-r.B/2)}" y="${Y(r.L/2)}" width="${r.B*s}" height="${r.L*s}" fill="none" stroke="#1d2327" stroke-width="1.6"/>`;
+  const rec=r.g.rec/100;
+  const sx=r.fX.bar.s/100,sy=r.fY.bar.s/100;
+  for(let y=-r.L/2+rec;y<=r.L/2-rec+1e-6;y+=sx)g+=`<line x1="${X(-r.B/2+rec)}" y1="${Y(y)}" x2="${X(r.B/2-rec)}" y2="${Y(y)}" stroke="#7a4a1e" stroke-width=".7" opacity=".55"/>`;
+  for(let x=-r.B/2+rec;x<=r.B/2-rec+1e-6;x+=sy)g+=`<line x1="${X(x)}" y1="${Y(-r.L/2+rec)}" x2="${X(x)}" y2="${Y(r.L/2-rec)}" stroke="#7a4a1e" stroke-width=".7" opacity=".55"/>`;
+  const d=r.ch.d/100,cx=r.p.cx,cy=r.p.cy;
+  g+=`<rect x="${X(-(cx+d)/2)}" y="${Y((cy+d)/2)}" width="${(cx+d)*s}" height="${(cy+d)*s}" fill="none" stroke="#0f5e66" stroke-dasharray="5 3" stroke-width="1.2"/>`;
+  g+=`<rect x="${X(-cx/2)}" y="${Y(cy/2)}" width="${cx*s}" height="${cy*s}" fill="#4b5559"/>`;
+  g+=dimH(X(-r.B/2),X(r.B/2),Y(r.L/2)-14,`B = ${F(r.B)} m`)+dimV(X(-r.B/2)-14,Y(r.L/2),Y(-r.L/2),`L = ${F(r.L)} m`);
+  g+=`<g transform="translate(${W-34},${Y(-r.L/2)-6})"><line x1="0" y1="0" x2="22" y2="0" stroke="#333" marker-end="url(#ar)"/><text x="24" y="4" font-size="10">X</text><line x1="0" y1="0" x2="0" y2="-22" stroke="#333" marker-end="url(#ar)"/><text x="-3" y="-25" font-size="10">Y</text></g>`;
+  if(cp&&cp.ok){const lw=140,ly=H-26;for(let i=0;i<28;i++)g+=`<rect x="${pad+i*lw/28}" y="${ly}" width="${lw/28+.5}" height="8" fill="${heat(i/27)}"/>`;
+    g+=T(pad,ly+20,`${F(q0)}`)+T(pad+lw,ly+20,`${F(cp.qmax)} t/m²`,'text-anchor="end"')+T(pad+lw+12,ly+8,`${label} · contacto ${F(cp.ratio*100,0)} %`);}
+  return`<svg viewBox="0 0 ${W} ${H}"><defs><marker id="ar" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6z" fill="#333"/></marker></defs>${g}</svg>`;}
+
+function drawSection(B,h,Df,c,label,barTxtB,barTxtT,dowel){
+  const W=420,H=280,pad=46,s=Math.min((W-2*pad)/B,(H-70)/(Df+0.6)),X=x=>W/2+x*s,y0=40,Yd=z=>y0+z*s;let g='';
+  g+=`<rect x="10" y="${y0}" width="${W-20}" height="${Df*s+8}" fill="#efe9df"/>`;
+  g+=`<line x1="10" y1="${y0}" x2="${W-10}" y2="${y0}" stroke="#6d5d45" stroke-width="1.5"/>`+T(14,y0-5,'N.T.N.');
+  g+=`<rect x="${X(-c/2)}" y="${y0-30}" width="${c*s}" height="${(Df-h)*s+30}" fill="#d7dbd8" stroke="#1d2327"/>`;
+  g+=`<rect x="${X(-B/2)}" y="${Yd(Df-h)}" width="${B*s}" height="${h*s}" fill="#d7dbd8" stroke="#1d2327" stroke-width="1.4"/>`;
+  const rb=Yd(Df)-0.09*s;g+=`<polyline points="${X(-B/2+0.075)},${rb-0.15*s} ${X(-B/2+0.075)},${rb} ${X(B/2-0.075)},${rb} ${X(B/2-0.075)},${rb-0.15*s}" fill="none" stroke="#7a4a1e" stroke-width="2"/>`;
+  for(let x=-B/2+0.1;x<B/2-0.05;x+=Math.max(0.15,B/14))g+=`<circle cx="${X(x)}" cy="${rb-4}" r="2.2" fill="#7a4a1e"/>`;
+  if(barTxtT){const rt=Yd(Df-h)+0.09*s;g+=`<line x1="${X(-B/2+0.075)}" y1="${rt}" x2="${X(B/2-0.075)}" y2="${rt}" stroke="#7a4a1e" stroke-width="2"/>`+T(X(0),rt+13,barTxtT,'text-anchor="middle" font-size="10.5"');}
+  if(dowel){for(const xx of[-c/2+0.06,c/2-0.06])g+=`<polyline points="${X(xx)},${y0-28} ${X(xx)},${rb-6} ${X(xx+(xx<0?-0.25:0.25))},${rb-6}" fill="none" stroke="#7a4a1e" stroke-width="1.6"/>`;}
+  g+=dimV(X(B/2)+16,Yd(Df-h),Yd(Df),`h = ${F(h)}`)+dimV(X(-B/2)-16,y0,Yd(Df),`Df = ${F(Df)}`);
+  g+=dimH(X(-B/2),X(B/2),Yd(Df)+22,`${F(B)} m`);
+  g+=T(X(0),Yd(Df)+42,barTxtB,'text-anchor="middle" font-weight="600" fill="#7a4a1e"');
+  return`<svg viewBox="0 0 ${W} ${H}">${T(10,18,label,'font-weight="600" font-size="12"')}${g}</svg>`;}
+
+function drawDiag(xs,arr,title,unit,marks,flip){
+  const W=460,H=190,pl=46,pr=12,pt=26,pb=22,x0=xs[0],x1=xs[xs.length-1],mx=Math.max(1e-6,...arr.map(Math.abs));
+  const X=x=>pl+(x-x0)/(x1-x0)*(W-pl-pr),Y=v=>pt+(H-pt-pb)/2-(flip?-1:1)*v/mx*(H-pt-pb)/2*0.92;
+  let pts=xs.map((x,i)=>`${X(x).toFixed(1)},${Y(arr[i]).toFixed(1)}`).join(' ');
+  let g=`<line x1="${pl}" y1="${Y(0)}" x2="${W-pr}" y2="${Y(0)}" stroke="#9aa3a6"/>`;
+  g+=`<polygon points="${X(x0)},${Y(0)} ${pts} ${X(x1)},${Y(0)}" fill="#0f5e66" opacity=".12"/><polyline points="${pts}" fill="none" stroke="#0f5e66" stroke-width="1.6"/>`;
+  (marks||[]).forEach(m=>{g+=`<line x1="${X(m)}" y1="${pt}" x2="${X(m)}" y2="${H-pb}" stroke="#4b5559" stroke-dasharray="2 3"/>`;});
+  const iMax=arr.indexOf(Math.max(...arr)),iMin=arr.indexOf(Math.min(...arr));
+  [iMax,iMin].forEach(i=>{if(Math.abs(arr[i])>mx*0.02)g+=`<circle cx="${X(xs[i])}" cy="${Y(arr[i])}" r="2.8" fill="#b3261e"/>`+T(X(xs[i])+5,Y(arr[i])+(arr[i]*(flip?-1:1)>0?-5:13),`${F(arr[i])} ${unit}`,'font-size="10.5"');});
+  return`<svg viewBox="0 0 ${W} ${H}">${T(8,15,title,'font-weight="600" font-size="12"')}${g}</svg>`;}
+
+/* ---- Render: aislada ---- */
+let lastAis=null;
+function renderAis(){
+  const g=G();const p={cx:num('a_cx'),cy:num('a_cy'),fcc:num('a_fcc'),colbar:+$('a_colbar').value,
+    D:['P','Mx','My'].map(k=>num('a_D'+k)),L:['P','Mx','My'].map(k=>num('a_L'+k)),Sx:['P','Mx','My'].map(k=>num('a_Sx'+k)),Sy:['P','Mx','My'].map(k=>num('a_Sy'+k)),
+    manual:$('a_man').checked,Bfix:num('a_B'),Lfix:num('a_L'),hmin:num('a_hmin'),hfix:num('a_hfix'),barX:+$('a_barX').value,barY:+$('a_barY').value};
+  const r=aisladaCore(p,g);lastAis=r;const el=$('r_ais');
+  if(r.err){el.innerHTML=`<div class="err">${r.err}</div>`;return;}
+  const gov=r.serv.reduce((a,s)=>s.cp.ok&&s.cp.qmax/s.lim>(a?a.cp.qmax/a.lim:0)?s:a,null)||r.serv[0];
+  let h=`<div class="chips">${chip(r.okSuelo,'Presión en el suelo')}${chip(r.okPunz,'Punzonamiento')}${chip(r.okCorte,'Cortante')}${chip(r.okFlex,'Flexión')}${chip(r.okAnc,'Anclaje',r.fX.anc==='gancho'||r.fY.anc==='gancho')}${chip(r.apl.ok,'Aplastamiento',!r.apl.ok)}</div>`;
+  if(r.warn.length)h+=`<ul class="wl">${r.warn.map(w=>`<li>${w}</li>`).join('')}</ul>`;
+  h+=`<div class="sum"><div><small>Dimensiones</small><b>${F(r.B)} × ${F(r.L)}</b><i>B × L (m)</i></div><div><small>Peralte</small><b>h = ${F(r.h)} m</b><i>d = ${F(r.ch.d,1)} cm</i></div>
+  <div><small>Barras ∥ X</small><b>${barTxt(r.fX.bar)}</b><i>${r.fX.bar.n} barras · As ${F(r.fX.bar.Aprov,1)} cm²</i></div><div><small>Barras ∥ Y</small><b>${barTxt(r.fY.bar)}</b><i>${r.fY.bar.n} barras · As ${F(r.fY.bar.Aprov,1)} cm²</i></div>
+  <div><small>σ máx (${gov.n})</small><b>${F(gov.cp.qmax/10,2)}</b><i>kg/cm² · límite ${F(gov.lim/10,2)}</i></div></div>`;
+  const opts=[...r.serv.map((s,i)=>[`s${i}`,`Servicio: ${s.n}`]),...r.ult.map((u,i)=>[`u${i}`,`Última: ${u.n}`])];
+  h+=`<div class="draw"><div class="card"><h3>Planta · presión de contacto</h3><select class="cmb" id="a_cmb">${opts.map(([v,t])=>`<option value="${v}"${v==='s'+r.serv.indexOf(gov)?' selected':''}>${t}</option>`).join('')}</select><div id="a_plan"></div></div>
+  <div class="card"><h3>Corte X-X</h3>${drawSection(r.B,r.h,g.Df,r.p.cx,'Elevación (dirección X)',`${r.fX.bar.n} Ø ${r.fX.bar.bar.n} @ ${F(r.fX.bar.s,1)} cm`,null,true)}</div></div>`;
+  h+=`<div class="card"><h3>Presiones en servicio</h3><table class="rt"><tr><th>Combinación</th><th>P (t)</th><th>ex (m)</th><th>ey (m)</th><th>σmáx (t/m²)</th><th>σmín</th><th>Contacto</th><th>Límite</th><th></th></tr>
+  ${r.serv.map(s=>`<tr><td>${s.n}</td><td>${F(s.l[0])}</td><td>${F(s.ex,3)}</td><td>${F(s.ey,3)}</td><td>${s.cp.ok?F(s.cp.qmax):s.cp.msg}</td><td>${s.cp.ok?F(s.cp.qmin):'—'}</td><td>${s.cp.ok?F(s.cp.ratio*100,0)+' %':'—'}</td><td>${F(s.lim)}</td><td>${okT(s.ok)}</td></tr>`).join('')}</table></div>`;
+  h+=`<div class="card"><h3>Verificaciones de resistencia (envolvente de combinaciones últimas)</h3><table class="rt"><tr><th>Verificación</th><th>Actuante</th><th>Resistente φ</th><th>Combinación</th><th></th></tr>
+  <tr><td>Punzonamiento</td><td>${F(r.ev.Vp)} t</td><td>${F(r.ch.phiVp)} t</td><td>${r.ev.cVp}</td><td>${okT(r.ch.okP)}</td></tr>
+  <tr><td>Cortante, sección en X</td><td>${F(r.ev.Vx)} t</td><td>${F(r.ch.phiVx)} t</td><td>${r.ev.cVx}</td><td>${okT(r.ch.okX)}</td></tr>
+  <tr><td>Cortante, sección en Y</td><td>${F(r.ev.Vy)} t</td><td>${F(r.ch.phiVy)} t</td><td>${r.ev.cVy}</td><td>${okT(r.ch.okY)}</td></tr>
+  <tr><td>Flexión dir. X</td><td>${F(r.ev.Mx)} t·m</td><td>As = ${F(r.fX.As,2)} cm² → ${F(r.fX.bar.Aprov,2)}</td><td>${r.ev.cMx}</td><td>${okT(r.fX.okRho&&r.fX.bar.ok)}</td></tr>
+  <tr><td>Flexión dir. Y</td><td>${F(r.ev.My)} t·m</td><td>As = ${F(r.fY.As,2)} cm² → ${F(r.fY.bar.Aprov,2)}</td><td>${r.ev.cMy}</td><td>${okT(r.fY.okRho&&r.fY.bar.ok)}</td></tr>
+  <tr><td>Aplastamiento</td><td>${F(r.apl.Pu)} t</td><td>${F(Math.min(r.apl.phiZ,r.apl.phiC))} t</td><td>máx. Pu</td><td>${okT(r.apl.ok)}</td></tr></table></div>`;
+  h+=memoAis(r);el.innerHTML=h;
+  const pl=()=>{const v=$('a_cmb').value;const o=v[0]==='s'?r.serv[+v.slice(1)]:r.ult[+v.slice(1)];$('a_plan').innerHTML=drawAisPlan(r,o.cp,o.n);};
+  $('a_cmb').onchange=pl;pl();}
+
+function memoAis(r){const g=r.g,p=r.p,c=r.ch,fc=g.fc;
+  const ancT=f=>f.anc==='recto'?`ld = ${F(f.ld,1)} cm ≤ ${F(f.av,1)} cm disponibles → anclaje recto`:f.anc==='gancho'?`ld = ${F(f.ld,1)} cm > ${F(f.av,1)} cm → gancho estándar: ldh = ${F(f.ldh,1)} cm ≤ ${F(f.av,1)} cm`:`ldh = ${F(f.ldh,1)} cm > ${F(f.av,1)} cm → aumentar dimensiones o reducir Ø`;
+  let m=li('1. Presión neta del suelo',`σn = σt − γm·Df − s/c = ${F(g.st*10)} − ${F(g.gm)}×${F(g.Df)} − ${F(g.sc)} = ${F(g.sn)} t/m²`);
+  m+=li('2. Área y dimensiones en planta',`A = (PD + PL)/σn = ${F(r.Ps)}/${F(g.sn)} = ${F(r.A0,3)} m²\nVolados iguales: B − L = cx − cy → B = ${F(r.B)} m, L = ${F(r.L)} m (A = ${F(r.B*r.L,3)} m²)\nSe incrementa B y L hasta que todas las combinaciones de servicio cumplen. Con sismo: σ ≤ ${g.ka}·σn = ${F(g.ka*g.sn)} t/m²`);
+  m+=li('3. Distribución de presiones',`Se resuelve q(x,y) = máx(0, a + b·x + c·y) con equilibrio de P, P·ex y P·ey (base rígida, sin tracción).\nSin despegue: σ = P/A ± 6P·ex/(B²L) ± 6P·ey/(BL²)`);
+  m+=li('4. Peralte y punzonamiento (E.060 11.12)',`h = ${F(r.h)} m → d = h − rec − Ø ≈ ${F(c.d,1)} cm\nbo = 2(cx + d) + 2(cy + d) = ${F(c.bo,1)} cm, β = ${F(c.beta,2)}, αs = 40\nVc = mín[0.53(1 + 2/β); 0.27(αs·d/bo + 2); 1.06]·√f'c·bo·d = mín[${F(c.pz.k1,3)}; ${F(c.pz.k2,3)}; ${F(c.pz.k3,3)}]·√${fc}·${F(c.bo,1)}·${F(c.d,1)} = ${F(c.pz.Vc)} t\nVu = Pu − ∫q dA (dentro de bo) = ${F(r.ev.Vp)} t ≤ φVc = 0.85×${F(c.pz.Vc)} = ${F(c.phiVp)} t → ${c.okP?'cumple':'NO cumple'}`);
+  m+=li('5. Cortante por flexión (a "d" de la cara)',`φVc,X = 0.85·0.53·√f'c·L·d = ${F(c.phiVx)} t ≥ Vu = ${F(r.ev.Vx)} t → ${c.okX?'cumple':'NO cumple'}\nφVc,Y = 0.85·0.53·√f'c·B·d = ${F(c.phiVy)} t ≥ Vu = ${F(r.ev.Vy)} t → ${c.okY?'cumple':'NO cumple'}`);
+  const fl=(f,dir,b)=>`Mu = ∫q·(x − c/2)dA = ${F(f.Mu)} t·m, b = ${F(b,0)} cm\nAs = 0.85f'c·b·d/fy·[1 − √(1 − 2Mu/(φ·0.85f'c·b·d²))] = ${F(f.req,2)} cm²\nAs mín = 0.0018·b·h = ${F(f.min,2)} cm² → As = ${F(f.As,2)} cm²\nUsar ${f.bar.n} Ø ${f.bar.bar.n} @ ${F(f.bar.s,1)} cm (As = ${F(f.bar.Aprov,2)} cm², s máx = ${F(f.bar.smax,0)} cm)\nρ = ${F(f.rho,5)} ≤ 0.75ρb = ${F(rhoMax(fc,g.fy),5)}`;
+  m+=li('6. Flexión — barras paralelas a X (en el ancho L)',fl(r.fX,'X',r.L*100));
+  m+=li('7. Flexión — barras paralelas a Y (en el ancho B)',fl(r.fY,'Y',r.B*100));
+  m+=li('8. Longitud de desarrollo (E.060 12.2 y 12.5)',`Dir. X: ${ancT(r.fX)}\nDir. Y: ${ancT(r.fY)}\nDowels de columna en compresión: ldc = ${F(r.ldc,1)} cm ≤ h − rec − 2Ø = ${F(r.h*100-g.rec-3.2,1)} cm → ${c.okLd?'cumple':'NO cumple'}`);
+  m+=li('9. Aplastamiento (E.060 10.17)',`φPn zapata = 0.70·0.85·f'c·A1·√(A2/A1) = 0.70·0.85·${fc}·${F(r.apl.A1,0)}·${F(r.apl.k,2)} = ${F(r.apl.phiZ)} t\nφPn columna = 0.70·0.85·f'c col·A1 = ${F(r.apl.phiC)} t; Pu = ${F(r.apl.Pu)} t → ${r.apl.ok?'cumple; dowels mínimos 0.005·A1 = '+F(0.005*r.apl.A1,2)+' cm²':'NO cumple: dowels As = '+F(r.apl.Asd,2)+' cm²'}`);
+  return`<details class="memo" open><summary>Memoria de cálculo</summary><ol class="mc">${m}</ol></details>`;}
+
+/* ---- Render: combinada ---- */
+function renderCom(){const g=G();
+  const p={c1x:num('c_c1x'),c1y:num('c_c1y'),c2x:num('c_c2x'),c2y:num('c_c2y'),l:num('c_l'),lim:$('c_lim').checked,v1:num('c_v1'),
+    D1:num('c_D1'),L1:num('c_L1'),D2:num('c_D2'),L2:num('c_L2'),hmin:num('c_hmin'),hfix:num('c_hfix'),barL:+$('c_barL').value,barT:+$('c_barT').value};
+  const r=combinadaCore(p,g),el=$('r_com');if(r.err){el.innerHTML=`<div class="err">${r.err}</div>`;return;}const c=r.ch;
+  let h=`<div class="chips">${chip(r.okSuelo,'Presión en el suelo')}${chip(r.okPunz,'Punzonamiento')}${chip(r.okCorte,'Cortante')}${chip(r.okFlex,'Flexión')}</div>`;
+  if(r.warn.length)h+=`<ul class="wl">${r.warn.map(w=>`<li>${w}</li>`).join('')}</ul>`;
+  h+=`<div class="sum"><div><small>Dimensiones</small><b>${F(r.L)} × ${F(r.B)}</b><i>L × B (m)</i></div><div><small>Peralte</small><b>h = ${F(r.h)} m</b><i>d = ${F(c.d,1)} cm</i></div>
+  <div><small>Long. inferior</small><b>${barTxt(r.inf.bar)}</b><i>As ${F(r.inf.As,1)} cm²</i></div><div><small>Long. superior</small><b>${barTxt(r.sup.bar)}</b><i>As ${F(r.sup.As,1)} cm²</i></div>
+  <div><small>Transversal col. 1 / 2</small><b>${barTxt(r.t1.bar)}</b><i>${barTxt(r.t2.bar)} · resto ${barTxt(r.tmin)}</i></div></div>`;
+  // planta
+  const W=460,Hh=230,pad=40,s=Math.min((W-2*pad)/r.L,(Hh-70)/r.B),X=x=>pad+(x-r.xL)*s,Y=y=>Hh/2-y*s;let g2='';
+  g2+=`<rect x="${X(r.xL)}" y="${Y(r.B/2)}" width="${r.L*s}" height="${r.B*s}" fill="#eef3f2" stroke="#1d2327" stroke-width="1.5"/>`;
+  [[0,p.c1x,p.c1y,r.t1],[p.l,p.c2x,p.c2y,r.t2]].forEach(([x,cx,cy,t])=>{g2+=`<rect x="${X(x-t.bt/2)}" y="${Y(r.B/2)}" width="${t.bt*s}" height="${r.B*s}" fill="#f7e3cf" opacity=".8"/><rect x="${X(x-cx/2)}" y="${Y(cy/2)}" width="${cx*s}" height="${cy*s}" fill="#4b5559"/>`;});
+  if(p.lim)g2+=`<line x1="${X(r.xL)}" y1="${Y(r.B/2)-16}" x2="${X(r.xL)}" y2="${Y(-r.B/2)+16}" stroke="#b3261e" stroke-dasharray="6 3" stroke-width="1.6"/>`+T(X(r.xL)+3,Y(-r.B/2)+28,'límite de propiedad','fill="#b3261e" font-size="10"');
+  g2+=`<circle cx="${X(r.xL+r.L/2)}" cy="${Y(0)}" r="3" fill="#b3261e"/>`;
+  g2+=dimH(X(r.xL),X(r.xL+r.L),Y(r.B/2)-12,`L = ${F(r.L)} m`)+dimV(X(r.xL+r.L)+14,Y(r.B/2),Y(-r.B/2),`B = ${F(r.B)}`);
+  h+=`<div class="draw"><div class="card"><h3>Planta</h3><svg viewBox="0 0 ${W} ${Hh}">${g2}</svg><div class="note">Franjas sombreadas: vigas transversales bajo cada columna (c + d, o c + d/2 en borde).</div></div>
+  <div class="card"><h3>Corte longitudinal</h3>${drawSection(r.L,r.h,g.Df,Math.max(p.c1x,p.c2x),'Elevación',`${barTxt(r.inf.bar)} (inf.)`,`${barTxt(r.sup.bar)} (sup.)`,false)}</div></div>`;
+  h+=`<div class="draw"><div class="card"><h3>Fuerza cortante última</h3>${drawDiag(r.xs,r.V,'Vu (t)','t',[0,p.l])}</div><div class="card"><h3>Momento flector último</h3>${drawDiag(r.xs,r.M,'Mu (t·m) · positivo = tracción abajo','t·m',[0,p.l],true)}</div></div>`;
+  let m=li('1. Presión neta',`σn = ${F(g.sn)} t/m²`);
+  m+=li('2. Resultante y longitud',`P1 = ${F(r.P1)} t, P2 = ${F(r.P2)} t, R = ${F(r.R)} t\nxR (desde eje col. 1) = P2·l/R = ${F(r.xR,3)} m\nL = 2(xR − x_borde) → L = ${F(r.L)} m, excentricidad residual e = ${F(r.e,3)} m`);
+  m+=li('3. Ancho',`B = R/(σn·L) → B = ${F(r.B)} m; σmáx = ${F(r.qmax)} t/m², σmín = ${F(r.qmin)} t/m² ≤ ${F(g.sn)} → ${r.okSuelo?'cumple':'NO cumple'}`);
+  m+=li('4. Cargas últimas',`Pu1 = 1.4D + 1.7L = ${F(r.Pu1)} t, Pu2 = ${F(r.Pu2)} t, Ru = ${F(r.Ru)} t\nqu promedio = ${F(r.quAvg)} t/m²; wu = ${F(r.Ru/r.L)} t/m (lineal si hay excentricidad)\nMu(+) máx = ${F(r.Mpos)} t·m (tracción inferior), Mu(−) máx = ${F(r.Mneg)} t·m (tracción superior)`);
+  const pz=(q,n)=>`Col. ${n} (${q.edge?'borde, αs = 30':'interior, αs = 40'}): bo = ${F(q.bo,1)} cm, Vu = Pu − qu·A0 = ${F(q.Vu)} t ≤ φVc = ${F(q.phiVc)} t → ${q.ok?'cumple':'NO cumple'}`;
+  m+=li('5. Peralte: cortante y punzonamiento',`h = ${F(r.h)} m, d = ${F(c.d,1)} cm\nCortante a "d" de las caras: Vu = ${F(c.Vu)} t ≤ φVc = 0.85·0.53√f'c·B·d = ${F(c.phiV)} t → ${c.okV?'cumple':'NO cumple'}\n${pz(c.p1,1)}\n${pz(c.p2,2)}`);
+  const lo=(f,t)=>`${t}: Mu = ${F(f.Mu)} t·m → As = ${F(f.req,2)} cm²; As mín = ${F(f.min,2)} cm² → ${f.bar.n} Ø ${f.bar.bar.n} @ ${F(f.bar.s,1)} cm`;
+  m+=li('6. Acero longitudinal (ancho B)',lo(r.inf,'Inferior')+'\n'+lo(r.sup,'Superior'));
+  const tt=(t,n)=>`Col. ${n}: ancho de viga = ${F(t.bt,2)} m, volado = ${F(t.v,2)} m, Mu = (Pu/B)·v²/2 = ${F(t.Mu)} t·m → As = ${F(t.As,2)} cm² → Ø ${t.bar.bar.n} @ ${F(t.bar.s,1)} cm`;
+  m+=li('7. Acero transversal',`${tt(r.t1,1)}\n${tt(r.t2,2)}\nFuera de las vigas transversales: As mín 0.0018·b·h → Ø ${r.tmin.bar.n} @ ${F(r.tmin.s,1)} cm`);
+  h+=`<details class="memo" open><summary>Memoria de cálculo</summary><ol class="mc">${m}</ol></details>`;el.innerHTML=h;}
+
+/* ---- Render: conectada ---- */
+function renderCon(){const g=G();
+  const p={c1x:num('n_c1x'),c1y:num('n_c1y'),c2x:num('n_c2x'),c2y:num('n_c2y'),l:num('n_l'),ratio:num('n_ratio')||2,D1:num('n_D1'),L1:num('n_L1'),D2:num('n_D2'),L2:num('n_L2'),
+    alivio:$('n_alivio').checked,bv:num('n_bv'),hv:num('n_hv'),hmin:num('n_hmin'),hfix:num('n_hfix'),barE:+$('n_barE').value};
+  const r=conectadaCore(p,g),el=$('r_con');if(r.err){el.innerHTML=`<div class="err">${r.err}</div>`;return;}const v=r.viga,ai=r.int;
+  let h=`<div class="chips">${chip(r.okSuelo,'Presión en el suelo')}${chip(r.okPunz,'Punzonamiento (interior)')}${chip(r.okCorte,'Cortante')}${chip(r.okFlex,'Flexión')}</div>`;
+  const ws=[...r.warn,...(ai.warn||[]).map(w=>'Zapata interior: '+w)];if(ws.length)h+=`<ul class="wl">${ws.map(w=>`<li>${w}</li>`).join('')}</ul>`;
+  h+=`<div class="sum"><div><small>Zapata exterior</small><b>${F(r.L1)} × ${F(r.B1)}</b><i>L ⟂ límite × B ∥ límite · h ${F(r.ext.ce.h)} m</i></div>
+  <div><small>Viga de conexión</small><b>${F(v.bv)} × ${F(v.hv)}</b><i>b × h (m)</i></div>
+  <div><small>Viga: acero superior</small><b>${v.top.n} Ø ${v.top.bar.n}</b><i>inferior ${v.bot.n} Ø ${v.bot.bar.n} · estribos Ø3/8" @ ${F(v.sE,1)} cm</i></div>
+  <div><small>Zapata interior</small><b>${ai.err?'—':F(ai.B)+' × '+F(ai.L)}</b><i>${ai.err?ai.err:'h '+F(ai.h)+' m · '+barTxt(ai.fX.bar)+' / '+barTxt(ai.fY.bar)}</i></div>
+  <div><small>Zap. ext.: transversal</small><b>${barTxt(r.ext.bar)}</b><i>long. ${barTxt(r.ext.lmin)}</i></div></div>`;
+  const W=480,Hh=230,pad=30,tot=p.c1x/2+p.l+(ai.B||1)/2,s=Math.min((W-2*pad)/tot,(Hh-60)/Math.max(r.B1,ai.L||1)),X=x=>pad+x*s,Y=y=>Hh/2-y*s;let g2='';
+  g2+=`<rect x="${X(0)}" y="${Y(r.B1/2)}" width="${r.L1*s}" height="${r.B1*s}" fill="#eef3f2" stroke="#1d2327" stroke-width="1.4"/>`;
+  const xi=p.c1x/2+p.l;if(!ai.err)g2+=`<rect x="${X(xi-ai.B/2)}" y="${Y(ai.L/2)}" width="${ai.B*s}" height="${ai.L*s}" fill="#eef3f2" stroke="#1d2327" stroke-width="1.4"/>`;
+  g2+=`<rect x="${X(0)}" y="${Y(v.bv/2)}" width="${xi*s}" height="${v.bv*s}" fill="#d6c7b3" stroke="#7a4a1e" opacity=".9"/>`;
+  g2+=`<rect x="${X(0)}" y="${Y(p.c1y/2)}" width="${p.c1x*s}" height="${p.c1y*s}" fill="#4b5559"/><rect x="${X(xi-p.c2x/2)}" y="${Y(p.c2y/2)}" width="${p.c2x*s}" height="${p.c2y*s}" fill="#4b5559"/>`;
+  g2+=`<line x1="${X(0)}" y1="12" x2="${X(0)}" y2="${Hh-12}" stroke="#b3261e" stroke-dasharray="6 3" stroke-width="1.6"/>`+T(X(0)+4,Hh-14,'límite de propiedad','fill="#b3261e" font-size="10"');
+  g2+=dimH(X(p.c1x/2),X(xi),Y(Math.max(r.B1,ai.L||0)/2)-10,`l = ${F(p.l)} m`);
+  h+=`<div class="draw"><div class="card"><h3>Planta</h3><svg viewBox="0 0 ${W} ${Hh}">${g2}</svg></div><div class="card"><h3>Viga de conexión: momento último</h3>${drawDiag(v.ss,v.M,'Mu (t·m) · negativo = tracción arriba','t·m',[p.c1x/2,r.L1],true)}</div></div>`;
+  let m=li('1. Presión neta',`σn = ${F(g.sn)} t/m²`);
+  m+=li('2. Zapata exterior (iterativo)',`P1 = ${F(r.P1)} t. Con B = ${p.ratio}·L: e = L1/2 − c1/2 = ${F(r.e,3)} m\nR1 = P1·l/(l − e) = ${F(r.P1)}·${F(p.l)}/(${F(p.l)} − ${F(r.e,3)}) = ${F(r.R1)} t (alivio ΔR = ${F(r.dR)} t)\nL1 = ${F(r.L1)} m, B1 = ${F(r.B1)} m → σ = R1/(B1·L1) = ${F(r.q1)} t/m² ≤ ${F(g.sn)} → ${r.q1<=g.sn*1.0001?'cumple':'NO cumple'}`);
+  m+=li('3. Viga de conexión',`h ≈ l/7, b ≈ máx(P1/(31·l), h/2) → b × h = ${F(v.bv)} × ${F(v.hv)} m, d = ${F(v.dv,1)} cm\nPu1 = ${F(v.Pu1)} t, Ru1 = Pu1·l/(l − e) = ${F(v.Ru1)} t, wu = Ru1/L1 = ${F(v.wu)} t/m\nMu(−) máx = ${F(v.Mneg)} t·m a ${F(v.sMneg,2)} m del límite\nAs sup = ${F(v.reqT,2)} cm² (mín ${F(v.minV,2)}) → ${v.top.n} Ø ${v.top.bar.n} (${F(v.top.Ap,2)} cm²); As inf ≥ As sup/2 → ${v.bot.n} Ø ${v.bot.bar.n}\nVu = ${F(v.Vuv)} t, Vc = ${F(v.Vc)} t, Vs = Vu/φ − Vc = ${F(v.Vs)} t → estribos Ø3/8" @ ${F(v.sE,1)} cm (s máx = ${F(v.sMax,1)} cm)`);
+  const e=r.ext;m+=li('4. Zapata exterior: diseño transversal',`qu = Ru1/(B1·L1) = ${F(e.qu1)} t/m², volado desde la viga = ${F(e.vv,2)} m\nh = ${F(e.ce.h)} m, d = ${F(e.ce.d,1)} cm; Vu = ${F(e.ce.Vu)} t ≤ φVc = ${F(e.ce.phiV)} t → ${e.ce.ok?'cumple':'NO cumple'}\nMu = qu·v²/2·L1 = ${F(e.Mu)} t·m → As = ${F(e.req,2)} cm² (mín ${F(e.min,2)}) → Ø ${e.bar.bar.n} @ ${F(e.bar.s,1)} cm\nLongitudinal (paralelo a la viga): mínimo → Ø ${e.lmin.bar.n} @ ${F(e.lmin.s,1)} cm`);
+  m+=li('5. Zapata interior',ai.err?ai.err:`Carga usada: P2 ${r.alivio>0?'− alivio':'completa'} = ${F(ai.Ps)} t\nB × L × h = ${F(ai.B)} × ${F(ai.L)} × ${F(ai.h)} m; punzonamiento Vu = ${F(ai.ev.Vp)} ≤ φVc = ${F(ai.ch.phiVp)} t\nAcero: ${barTxt(ai.fX.bar)} (∥ X), ${barTxt(ai.fY.bar)} (∥ Y)`);
+  h+=`<details class="memo" open><summary>Memoria de cálculo</summary><ol class="mc">${m}</ol></details>`;el.innerHTML=h;}
+
+/* ---- Render: corrido ---- */
+function renderCor(){const g=G();
+  const p={t:num('r_t'),muro:$('r_muro').value,D:num('r_D'),L:num('r_L'),sist:$('r_sist').value,fcc:num('r_fcc'),hmin:num('r_hmin'),hfix:num('r_hfix'),barT:+$('r_barT').value};
+  const r=corridoCore(p,g),el=$('r_cor');if(r.err){el.innerHTML=`<div class="err">${r.err}</div>`;return;}
+  let h=`<div class="chips">${chip(r.okSuelo,'Presión en el suelo')}${chip(r.okCorte,'Cortante')}${chip(r.okFlex,p.sist==='cic'?'Tracción por flexión':'Flexión')}</div>`;
+  if(r.warn.length)h+=`<ul class="wl">${r.warn.map(w=>`<li>${w}</li>`).join('')}</ul>`;
+  h+=`<div class="sum"><div><small>Ancho</small><b>B = ${F(r.B)} m</b></div><div><small>Peralte</small><b>h = ${F(r.h)} m</b></div><div><small>σ servicio</small><b>${F(r.qs/10,2)}</b><i>kg/cm² · σn ${F(g.sn/10,2)}</i></div>
+  ${p.sist==='arm'?`<div><small>Transversal</small><b>${barTxt(r.arm.bar)}</b></div><div><small>Longitudinal</small><b>${r.arm.tem.n} Ø ${r.arm.tem.bar.n}</b></div>`:`<div><small>Concreto</small><b>${p.fcc} kg/cm²</b><i>ciclópeo, sin refuerzo</i></div>`}</div>`;
+  h+=`<div class="draw"><div class="card"><h3>Sección típica</h3>${drawSection(r.B,r.h,g.Df,p.t,'Corte transversal',p.sist==='arm'?barTxt(r.arm.bar):'Concreto ciclópeo',null,false).replace(p.sist==='cic'?/<polyline[^>]*stroke="#7a4a1e" stroke-width="2"\/>|<circle[^>]*fill="#7a4a1e"\/>/g:/$^/,'')}</div></div>`;
+  let m=li('1. Ancho',`P = D + L = ${F(r.P)} t/m → B = P/σn = ${F(r.P)}/${F(g.sn)} → B = ${F(r.B)} m; σ = ${F(r.qs)} t/m² → ${r.okSuelo?'cumple':'NO cumple'}`);
+  m+=li('2. Presión última y sección crítica',`qu = (1.4D + 1.7L)/B = ${F(r.qu)} t/m²\nVolado a la cara = ${F(r.vF,3)} m; sección de momento ${p.muro==='alb'?'a la mitad entre eje y cara del muro (muro de albañilería)':'en la cara del muro'} → v = ${F(r.vM,3)} m\nMu = qu·v²/2 = ${F(r.Mu,3)} t·m/m`);
+  if(p.sist==='cic'){const c=r.cic;m+=li('3. Concreto simple (E.060 cap. 22)',`h = ${F(c.h)} m, h efectivo = h − 5 cm = ${F(c.he,1)} cm, S = b·h²/6 = ${F(c.S,0)} cm³\nft = Mu/S = ${F(c.ft,2)} kg/cm² ≤ φ·1.33√f'c = 0.65·1.33·√${p.fcc} = ${F(c.ftA,2)} kg/cm² → ${c.okF?'cumple':'NO cumple'}\nVu (a h de la cara) = ${F(c.Vu,2)} t ≤ φ·0.35√f'c·b·h = ${F(c.phiV,2)} t → ${c.okV?'cumple':'NO cumple'}`);}
+  else{const a=r.arm;m+=li('3. Concreto armado',`h = ${F(r.h)} m, d = ${F(a.c.d,1)} cm; Vu = ${F(a.c.Vu,2)} t ≤ φVc = ${F(a.c.phiV,2)} t → ${a.c.okV?'cumple':'NO cumple'}\nAs = ${F(a.req,2)} cm²/m, mín = ${F(a.min,2)} → Ø ${a.bar.bar.n} @ ${F(a.bar.s,1)} cm\nLongitudinal (0.0018·B·h): ${a.tem.n} Ø ${a.tem.bar.n}\nAnclaje: ld = ${F(a.ld,1)} cm, disponible ${F(a.av,1)} cm`);}
+  h+=`<details class="memo" open><summary>Memoria de cálculo</summary><ol class="mc">${m}</ol></details>`;el.innerHTML=h;}
+
+/* ---- Render: suelo ---- */
+function renderSue(){const p={c:num('s_c'),phi:num('s_phi'),g:num('s_g'),Df:num('s_df'),B:num('s_B'),L:num('s_L'),FS:num('s_FS')||3,corr:$('s_corr').checked};
+  const r=portanteCore(p),el=$('r_sue');
+  let h=`<div class="sum"><div><small>q última</small><b>${F(r.qu/10,2)}</b><i>kg/cm² (${F(r.qu,1)} t/m²)</i></div><div><small>q admisible (FS ${p.FS})</small><b>${F(r.qa/10,2)}</b><i>kg/cm²</i></div>
+  <div><small>Factores N</small><b style="font-size:14px">Nc ${F(r.Nc,2)} · Nq ${F(r.Nq,2)} · Nγ ${F(r.Ng,2)}</b></div></div>
+  <div class="card"><button id="s_use">Usar ${F(r.qa/10,2)} kg/cm² como σt del proyecto</button><div class="note">Usa este valor solo como estimación previa. Si el EMS indica un valor menor, o si gobiernan los asentamientos, manda el EMS.</div></div>`;
+  h+=`<details class="memo" open><summary>Memoria de cálculo</summary><ol class="mc">${li('Factores de capacidad portante',`Nq = e^(π·tanφ)·tan²(45° + φ/2) = ${F(r.Nq,3)}\nNc = (Nq − 1)·cotφ = ${F(r.Nc,3)}\nNγ = 2(Nq + 1)·tanφ = ${F(r.Ng,3)}`)}
+  ${li('Factores de forma y profundidad',`B/L = ${F(r.BL,3)}: sc = ${F(r.sc,3)}, sq = ${F(r.sq,3)}, sγ = ${F(r.sg,3)}\ndc = ${F(r.dc,3)}, dq = ${F(r.dq,3)}, dγ = 1`)}
+  ${li('Capacidad última y admisible',`qu = c·Nc·sc·dc + q·Nq·sq·dq + ½·γ·B·Nγ·sγ·dγ\n   = ${F(r.tc,1)} + ${F(r.tq,1)} + ${F(r.tg,1)} = ${F(r.qu,1)} t/m²   (q = γ·Df = ${F(r.q,2)} t/m²)\nqadm = qu/FS = ${F(r.qa,1)} t/m² = ${F(r.qa/10,2)} kg/cm²`)}</ol></details>`;
+  el.innerHTML=h;$('s_use').onclick=()=>{$('g_st').value=(Math.floor(r.qa/10*100)/100).toFixed(2);renderAll();};}
+
+/* ---- Orquestación ---- */
+const renders={ais:renderAis,com:renderCom,con:renderCon,cor:renderCor,sue:renderSue};
+let active='ais';
+function renderAll(){const g=G();$('snv').textContent=`${F(g.sn)} t/m² = ${F(g.sn/10,2)} kg/cm²`;
+  try{renders[active]();}catch(e){$('r_'+active).innerHTML=`<div class="err">Error de cálculo: ${e.message}</div>`;console.error(e);}
+  try{localStorage.setItem('cimenta_v1',JSON.stringify(collect()));}catch(e){}}
+function collect(){const o={};document.querySelectorAll('input[id],select[id]').forEach(e=>{if(e.type==='file')return;o[e.id]=e.type==='checkbox'?e.checked:e.value;});return o;}
+function apply(o){Object.entries(o||{}).forEach(([k,v])=>{const e=$(k);if(!e||e.type==='file')return;if(e.type==='checkbox')e.checked=!!v;else e.value=v;});}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id==='t_'+b.dataset.t));active=b.dataset.t;renderAll();});
+let tmr;document.addEventListener('input',e=>{if(e.target.matches('input,select')&&e.target.id!=='a_cmb'){clearTimeout(tmr);tmr=setTimeout(renderAll,180);}});
+document.addEventListener('change',e=>{if(e.target.matches('select,input[type=checkbox]')&&e.target.id!=='a_cmb'&&e.target.id!=='fOpen')renderAll();});
+$('bPrint').onclick=()=>window.print();
+$('bSave').onclick=()=>{const b=new Blob([JSON.stringify(collect(),null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='proyecto-base-viva.json';a.click();};
+$('bOpen').onclick=()=>$('fOpen').click();
+$('fOpen').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{apply(JSON.parse(t));renderAll();});};
+try{const s=localStorage.getItem('cimenta_v1');if(s)apply(JSON.parse(s));}catch(e){}
+renderAll();
+}
+</script>
+</body>
+</html>
