@@ -89,6 +89,21 @@ button.pri{background:var(--ac);color:#fff;border-color:var(--ac)}button.sm{font
 .grax{font-size:11px;fill:#5f6b70;font-family:system-ui,sans-serif}.grleg{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mut);margin:2px 0 6px}.grleg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}.grleg i.ref{height:0;border-top:2px dashed #5f6b70;border-radius:0;vertical-align:3px}
 .grtip{position:fixed;z-index:80;background:#fff;border:1px solid var(--ln);border-radius:8px;padding:8px 10px;font-size:12.5px;box-shadow:0 4px 14px rgba(0,0,0,.14);pointer-events:none;min-width:150px}.grtip i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
 #v3dleg{position:absolute;right:12px;top:12px;background:#fff;border:1px solid var(--ln);border-radius:8px;padding:8px 10px;width:220px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.kpis div{border:1px solid var(--ln);border-radius:10px;padding:10px 12px;background:#fbfcfa}
+.kpis small{display:block;color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.4px}.kpis b{display:block;font-size:20px;font-family:ui-monospace,Consolas,monospace;margin:2px 0}.kpis i{font-style:normal;font-size:12px;color:var(--mut)}
+.grgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:12px;margin-top:12px}.grgrid .card{margin:0}.grcard h4{margin:0 0 4px;font-size:15.5px;line-height:1.35;color:var(--ink)}
+.grsub{margin:0 0 10px;color:var(--mut);font-size:12.5px}.grint{font-size:13px;line-height:1.55;margin-top:8px;color:#2c3a3e}.grnorm{font-size:12px;color:var(--mut);margin-top:8px;padding:6px 9px;background:#f6f7f5;border-left:3px solid var(--ac);border-radius:4px}
+.grcard details{margin-top:8px}.grcard summary,details.expl summary{cursor:pointer;font-size:13px;color:var(--ac);font-weight:600}details.expl{margin-top:10px;background:#f7faf9;border:1px solid #d6e6e5;border-radius:8px;padding:8px 10px}details.expl p{font-size:12.5px;line-height:1.5;margin:6px 0}
+#t_man.on{display:block}.man{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px;align-items:start}@media(max-width:900px){.man{grid-template-columns:1fr}}
+.mannav{position:sticky;top:10px;background:var(--pan);border:1px solid var(--ln);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:2px}.mannav a{color:var(--ink);text-decoration:none;font-size:13px;padding:5px 6px;border-radius:5px}.mannav a:hover{background:var(--ac2);color:var(--ac)}
+.mantxt{background:var(--pan);border:1px solid var(--ln);border-radius:10px;padding:20px 26px;max-width:900px;line-height:1.6;font-size:14.5px}.mantxt h2{margin:0 0 4px;font-size:24px}.mantxt h3{color:var(--ac);font-size:17px;margin:22px 0 8px;padding-top:8px;border-top:1px solid var(--ln)}.mantxt li{margin:4px 0}.mantxt section{scroll-margin-top:12px}
+@media print{body:not(.lamon) .mannav{display:none}body:not(.lamon) .man{display:block}body:not(.lamon) #t_man.on .mantxt{border:0;max-width:none}}
+#resov{position:fixed;inset:0;background:#e6e8e4;z-index:50;padding:12px 16px;display:flex;flex-direction:column;gap:10px}#resov select{font:inherit;padding:5px;border-radius:5px;border:1px solid var(--ln)}
+#rsbox{position:relative;flex:1;min-height:300px;border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.12)}#rscv{position:absolute;inset:0;touch-action:none;cursor:grab}
+#rsleg{position:absolute;right:10px;top:10px;background:rgba(255,255,255,.95);border:1px solid var(--ln);border-radius:8px;padding:8px 10px;font-size:12px;min-width:130px;max-height:calc(100% - 20px);overflow:auto}
+.rslt{font-weight:700;font-size:12px;margin-bottom:6px;line-height:1.3}.rslt span{font-weight:400;color:var(--mut)}.rsli{display:flex;align-items:center;gap:6px;font-family:ui-monospace,Consolas,monospace;font-size:11.5px;line-height:1.05}.rsli i{display:inline-block;width:22px;height:15px;border:1px solid rgba(0,0,0,.25)}
+#rsread{position:absolute;left:10px;bottom:10px;background:rgba(255,255,255,.92);border:1px solid var(--ln);border-radius:6px;padding:3px 8px;font-size:12px;font-family:ui-monospace,Consolas,monospace}
+#rsnota{position:absolute;left:10px;top:10px;max-width:420px;background:rgba(255,255,255,.92);border:1px solid var(--ln);border-radius:6px;padding:6px 9px;font-size:12px;color:#2c3a3e;line-height:1.45}
 footer{padding:16px 22px;color:var(--mut);font-size:11.5px;border-top:1px solid var(--ln)}
 @media print{header .act,nav,.gen,.tab.on>aside,footer{display:none!important}.tab.on{display:block}details.memo{display:block}details.memo>*{display:block}body{background:#fff}.card,.sum div{break-inside:avoid}}
 </style>
@@ -112,6 +127,7 @@ footer{padding:16px 22px;color:var(--mut);font-size:11.5px;border-top:1px solid 
   <button data-t="con">Zapata conectada</button>
   <button data-t="cor">Cimiento corrido</button>
   <button data-t="sue">Capacidad portante</button>
+  <button data-t="man">Manual de uso</button>
 </nav>
 <main>
   <section class="tab on" id="t_pla"><aside id="i_pla"></aside><div id="r_pla"></div></section>
@@ -120,6 +136,7 @@ footer{padding:16px 22px;color:var(--mut);font-size:11.5px;border-top:1px solid 
   <section class="tab" id="t_con"><aside id="i_con"></aside><div id="r_con"></div></section>
   <section class="tab" id="t_cor"><aside id="i_cor"></aside><div id="r_cor"></div></section>
   <section class="tab" id="t_sue"><aside id="i_sue"></aside><div id="r_sue"></div></section>
+  <section class="tab" id="t_man"></section>
 </main>
 <footer>Unidades: fuerzas en t, longitudes en m (secciones y aceros en cm), esfuerzos del suelo en kg/cm² o t/m². Esta herramienta acompaña al criterio del ingeniero. La capacidad admisible, los asentamientos y los factores de seguridad deben salir del Estudio de Mecánica de Suelos (EMS).</footer>
 
@@ -1204,6 +1221,7 @@ function plSide(){const el=$('plside');if(!el)return;const byId=Object.fromEntri
   if(z.asent)t+=`<tr><td>Asentamiento</td><td>${F(z.asent.s*100,2)} cm</td></tr>`;
   t+=`<tr><td>Estado</td><td>${okT(z.ok&&!z.clash)}</td></tr></table>`;
   if(z.nota)t+=`<div class="note">${esc(z.nota)}</div>`;
+  {const ex=explicarZapata(z,G());if(ex.length)t+=`<details class="expl" open><summary>Explicación de resultados</summary>${ex.map(([h,p])=>`<p><b>${esc(h)}.</b> ${esc(p)}</p>`).join('')}</details>`;}
   if(z.man!=null){const m=PL.man[z.man];t+=`<div class="fg" style="margin-top:8px">${['x0','y0'].map(k=>`<label class="f"><span>${k==='x0'?'X izq.':'Y inf.'}</span><span class="r"><input data-zk="${k}" type="number" step="0.05" value="${F(m.R[k])}"><em>m</em></span></label>`).join('')}
     <label class="f"><span>B (X)</span><span class="r"><input data-zk="B" type="number" step="0.05" value="${F(RW(m.R))}"><em>m</em></span></label><label class="f"><span>L (Y)</span><span class="r"><input data-zk="L" type="number" step="0.05" value="${F(RH(m.R))}"><em>m</em></span></label>
     <label class="f"><span>h (0 = auto)</span><span class="r"><input data-zk="h" type="number" step="0.05" value="${F(m.h)}"><em>m</em></span></label></div>
@@ -1232,7 +1250,7 @@ function plTables(){const byId=Object.fromEntries(PL.cols.map(c=>[c.id,c])),g=G(
   if(ZP.length){const gs=new Map();ZP.forEach(z=>{if(!gs.has(z.lab))gs.set(z.lab,[]);gs.get(z.lab).push(z);});
     h+=`<div class="card"><h3>Cuadro de zapatas</h3><div style="overflow-x:auto"><table class="rt"><tr><th>Tipo</th><th style="text-align:left">Zapata</th><th>Cant.</th><th>B × L (m)</th><th>h (m)</th><th style="text-align:left">Acero</th><th style="text-align:left">Columnas</th><th></th></tr>${[...gs.entries()].sort((a,b)=>+a[0].slice(2)-+b[0].slice(2)).map(([lab,arr])=>{const z=arr[0];
       return`<tr><td><b>${lab}</b></td><td style="text-align:left">${z.tipo}</td><td>${arr.length}</td><td>${F(RW(z.R))} × ${F(RH(z.R))}</td><td>${F(z.h)}</td><td style="text-align:left">${esc(z.acero)}</td><td style="text-align:left">${esc(arr.flatMap(q=>q.cols.map(i=>byId[i]?.n)).join(', '))}</td><td>${okT(arr.every(q=>q.ok&&!q.clash))}</td></tr>`;}).join('')}</table></div>
-      <div class="note">En aisladas B va en dirección X y L en dirección Y. «c/gancho»: terminar las barras con gancho estándar de 90°.</div></div>`;}
+      <div class="note"><b>Cómo leer este cuadro:</b> cada tipo Z-n agrupa zapatas con las mismas dimensiones y acero; «Cant.» es cuántas hay en la planta. B va en dirección X y L en dirección Y. El acero inferior resiste la flexión de los volados empujados por el suelo; el superior aparece solo cuando hay momento negativo. «c/gancho»: terminar las barras con gancho estándar de 90°. Un estado «No cumple» se explica al hacer clic en la zapata.</div></div>`;}
   if(PT)h+=`<div class="card"><h3>Platea de cimentación</h3><table class="rt"><tr><th>Verificación</th><th>Valor</th><th>Límite</th><th></th></tr>
     <tr><td>Presión máxima (servicio)</td><td>${F(PT.qmax)} t/m²</td><td>${F(g.sn)} (×${g.ka} con sismo)</td><td>${okT(PT.okSuelo)}</td></tr>
     <tr><td>Asentamiento máximo</td><td>${F(PT.wmax*100,2)} cm</td><td>ks = ${F(PT.ks,0)} t/m³</td><td></td></tr>
@@ -1242,7 +1260,7 @@ function plTables(){const byId=Object.fromEntries(PL.cols.map(c=>[c.id,c])),g=G(
     <div class="note">Emparrillado de ${PT.nx}×${PT.ny} elementos sobre resortes que solo trabajan a compresión (Winkler). Malla base por cara: 0.0009·b·h (0.0018 total por dirección).</div></div>`;
   if(VG.length){const gv=new Map();VG.forEach(v=>{if(!gv.has(v.lab))gv.set(v.lab,[]);gv.get(v.lab).push(v);});
     h+=`<div class="card"><h3>Cuadro de vigas de cimentación</h3><div style="overflow-x:auto"><table class="rt"><tr><th>Viga</th><th style="text-align:left">Tipo</th><th>Cant.</th><th>b × h (m)</th><th style="text-align:left">Acero</th><th style="text-align:left">Entre columnas</th><th></th></tr>${[...gv.entries()].map(([lab,arr])=>{const v=arr[0];
-      return`<tr><td><b>${lab}</b></td><td style="text-align:left">${v.tipo==='VC'?'Conexión':'Amarre'}</td><td>${arr.length}</td><td>${F(v.b)} × ${F(v.h)}</td><td style="text-align:left">${esc(v.acero)}</td><td style="text-align:left">${esc(arr.map(q=>q.cols.map(i=>byId[i]?.n).join('→')).join(', '))}</td><td>${okT(arr.every(q=>q.ok))}</td></tr>`;}).join('')}</table></div></div>`;}
+      return`<tr><td><b>${lab}</b></td><td style="text-align:left">${v.tipo==='VC'?'Conexión':'Amarre'}</td><td>${arr.length}</td><td>${F(v.b)} × ${F(v.h)}</td><td style="text-align:left">${esc(v.acero)}</td><td style="text-align:left">${esc(arr.map(q=>q.cols.map(i=>byId[i]?.n).join('→')).join(', '))}</td><td>${okT(arr.every(q=>q.ok))}</td></tr>`;}).join('')}</table></div><div class="note"><b>Cómo leer este cuadro:</b> las vigas de conexión (VC) equilibran la excentricidad de las zapatas de lindero; su acero superior es el principal porque trabajan con momento negativo. Las vigas de amarre (VA) unen zapatas para que el sismo no las desplace por separado y se diseñan a tracción y compresión axial.</div></div>`;}
   if(MU.length){const gm=new Map();MU.forEach(m=>{if(!gm.has(m.lab))gm.set(m.lab,[]);gm.get(m.lab).push(m);});
     h+=`<div class="card"><h3>Cimientos corridos</h3><table class="rt"><tr><th>Tipo</th><th>Cant.</th><th>B × h (m)</th><th>Long. total (m)</th><th style="text-align:left">Refuerzo</th><th></th></tr>${[...gm.entries()].map(([lab,arr])=>`<tr><td><b>${lab}</b></td><td>${arr.length}</td><td>${F(arr[0].B)} × ${F(arr[0].h)}</td><td>${F(arr.reduce((s,m)=>s+m.len,0))}</td><td style="text-align:left">${esc(arr[0].acero)}</td><td>${okT(arr.every(m=>m.ok))}</td></tr>`).join('')}</table></div>`;}
   if(ASN.length||PT){const lim=PL.sue.lim||500;const filas=PT?(()=>{const out=[];const cs=PT.cols;const grp=(key,val)=>{const m=new Map();cs.forEach((c,i)=>{const k=r2(key(c));if(!m.has(k))m.set(k,[]);m.get(k).push(i);});[...m.values()].forEach(a=>{a.sort((p,q)=>val(cs[p])-val(cs[q]));for(let i=1;i<a.length;i++){const p=a[i-1],q=a[i],l=Math.hypot(cs[q].x-cs[p].x,cs[q].y-cs[p].y),ds=Math.abs(PT.sCol[p]-PT.sCol[q]);out.push({a:cs[p].n,b:cs[q].n,l,sa:PT.sCol[p],sb:PT.sCol[q],ds,dl:ds/l,ok:ds/l<=1/lim});}});};grp(c=>c.y,c=>c.x);grp(c=>c.x,c=>c.y);return out;})():ASN;
@@ -1312,7 +1330,7 @@ function renderPla(){
     $('i_pla').innerHTML=`<div class="card"><h3>Herramientas</h3><div class="tools">
       <button class="tb on" data-tool="sel" title="Seleccionar, mover zapatas y desplazar la vista">↖ Seleccionar</button><button class="tb" data-tool="col" title="Clic en el plano para poner una columna">＋ Columna</button>
       <button class="tb" data-tool="muro" title="Arrastra a lo largo de un eje para dibujar un muro con cimiento corrido">▬ Muro</button><button class="tb" data-tool="zap" title="Arrastra un rectángulo que cubra una o más columnas">▭ Zapata</button><button class="tb" data-tool="del" title="Clic para borrar">✕ Borrar</button></div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button id="plDis" class="pri">Diseñar todo</button><button id="plFitB">Encuadrar</button><button id="plLam" class="pri">Láminas del expediente</button><button id="pl3d" class="pri">Vista 3D</button></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button id="plDis" class="pri">Diseñar todo</button><button id="plFitB">Encuadrar</button><button id="plLam" class="pri">Láminas del expediente</button><button id="pl3d" class="pri">Vista 3D</button><button id="plRes" class="pri">Resultados (tipo SAFE)</button></div>
       <label class="f" style="margin-top:8px"><span>Colorear zapatas y áreas por</span><select id="plModo">${Object.entries(MODOS).map(([k,[t]])=>`<option value="${k}"${PL.vis.modo===k?' selected':''}>${t}</option>`).join('')}</select></label><label class="chk" style="margin-top:6px"><input type="checkbox" id="plVerAs">Mostrar asentamientos en el plano</label>
       <div id="plmsg" class="wl" hidden style="margin:8px 0 0"></div></div>
       <div class="card"><h3>Selección</h3><div id="plside"></div></div>
@@ -1349,7 +1367,7 @@ function renderPla(){
       <div id="plwarn" style="margin-top:12px"></div><div id="plgraf" style="margin-top:12px"></div><div id="pltab" style="margin-top:12px"></div>`;
     document.querySelectorAll('.tb').forEach(b=>b.onclick=()=>{plTool=b.dataset.tool;document.querySelectorAll('.tb').forEach(x=>x.classList.toggle('on',x===b));$('plcv').style.cursor=plTool==='sel'?'default':'crosshair';});
     $('plDis').onclick=()=>{plUpdate(true);plMsg('Planta rediseñada.');};$('plFitB').onclick=()=>{plFit();plDraw();};$('plImp').onclick=plImportarSimple;$('plImpE').onclick=plImportarETABS;
-    $('plLam').onclick=()=>lamAbrir();$('pl3d').onclick=()=>v3dAbrir();$('plVerAs').onchange=e=>{plVerAs=e.target.checked;plDraw();};$('plModo').onchange=e=>{PL.vis.modo=e.target.value;plSave();plDraw();};
+    $('plLam').onclick=()=>lamAbrir();$('pl3d').onclick=()=>v3dAbrir();$('plRes').onclick=()=>resAbrir();$('plVerAs').onchange=e=>{plVerAs=e.target.checked;plDraw();};$('plModo').onchange=e=>{PL.vis.modo=e.target.value;plSave();plDraw();};
     $('plGen').onclick=()=>{if(PL.cols.length&&!confirmar())return;plGenerar(PL);plSel=null;plUpdate(true);plFit();plDraw();};
     const set=(id,fn)=>{const e=$(id);if(e)e.onchange=()=>{fn(e);plUpdate(true);};};
     ['gx','gy'].forEach(k=>$('pl_'+k).onchange=e=>{PL[k]=e.target.value;plSave();});
@@ -1554,12 +1572,13 @@ const THREE_URL='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.
 let V3D=null;
 function cargarThree(){return new Promise((ok,mal)=>{if(window.THREE)return ok();const s=document.createElement('script');s.src=THREE_URL;s.onload=()=>ok();s.onerror=()=>mal(new Error('No se pudo cargar la librería 3D (revisa tu conexión a internet).'));document.head.appendChild(s);});}
 function v3dAbrir(){let ov=$('v3dov');if(!ov){ov=document.createElement('div');ov.id='v3dov';document.body.appendChild(ov);}
-  const op=V3D&&V3D.op||{acero:false,terreno:true,ejes:true,etiq:true,cols:true};
+  const op=V3D&&V3D.op||{acero:false,terreno:true,ejes:true,etiq:true,cols:true,def:false,esc:200};
   ov.innerHTML=`<div class="lamtb"><b style="font-size:15px">Vista 3D de la cimentación</b>
-    ${[['acero','Acero'],['terreno','Terreno'],['ejes','Ejes'],['etiq','Etiquetas'],['cols','Columnas']].map(([k,t])=>`<label class="chk" style="margin:0"><input type="checkbox" data-v3="${k}"${op[k]?' checked':''}>${t}</label>`).join('')}
-    <select id="v3dModo" style="max-width:230px">${Object.entries(MODOS).map(([k,[t]])=>`<option value="${k}"${PL.vis.modo===k?' selected':''}>Color: ${t}</option>`).join('')}</select><button data-vw="iso">Isométrica</button><button data-vw="sup">Superior</button><button data-vw="fx">Frontal</button><button id="v3dPng">Guardar imagen</button><button id="v3dX">Cerrar</button></div>
+    ${[['acero','Acero'],['terreno','Terreno'],['ejes','Ejes'],['etiq','Etiquetas'],['cols','Columnas'],['def','Deformada']].map(([k,t])=>`<label class="chk" style="margin:0"><input type="checkbox" data-v3="${k}"${op[k]?' checked':''}>${t}</label>`).join('')}
+    <select id="v3dEsc" title="Escala de la deformada">${[50,100,200,500,1000].map(k=>`<option value="${k}"${op.esc===k?' selected':''}>× ${k}</option>`).join('')}</select><select id="v3dModo" style="max-width:230px">${Object.entries(MODOS).map(([k,[t]])=>`<option value="${k}"${PL.vis.modo===k?' selected':''}>Color: ${t}</option>`).join('')}</select><button data-vw="iso">Isométrica</button><button data-vw="sup">Superior</button><button data-vw="fx">Frontal</button><button id="v3dPng">Guardar imagen</button><button id="v3dX">Cerrar</button></div>
     <div id="v3dbox"><div id="v3dcv"></div><div id="v3dinfo" hidden></div><div id="v3dmsg">Cargando la vista 3D…</div>
     <div class="v3dhelp">Arrastrar: girar · Clic derecho o Shift + arrastrar: desplazar · Rueda: zoom · Clic: ver datos</div></div>`;
+  $('v3dEsc').onchange=e=>{op.esc=+e.target.value;if(V3D){cancelAnimationFrame(V3D.raf);V3D.ren.dispose();}v3dConstruir(op);v3dLeyenda();};
   $('v3dModo').onchange=e=>{PL.vis.modo=e.target.value;plSave();plDraw();if(V3D){cancelAnimationFrame(V3D.raf);V3D.ren.dispose();}v3dConstruir(op);v3dLeyenda();};
   $('v3dX').onclick=()=>{if(V3D){cancelAnimationFrame(V3D.raf);V3D.ren&&V3D.ren.dispose();}ov.remove();};
   cargarThree().then(()=>{$('v3dmsg').remove();v3dConstruir(op);v3dLeyenda();}).catch(e=>{$('v3dmsg').textContent=e.message;});}
@@ -1626,6 +1645,14 @@ function v3dConstruir(op){
   // columnas (arranque hasta +1.20)
   PL.cols.forEach(c=>{const z=ZP.find(q=>q.cols.includes(c.id));const zt=z?zb+z.h:PT?zb+PT.h:zb;caja(c.x-c.cx/2,c.x+c.cx/2,c.y-c.cy/2,c.y+c.cy/2,zt,1.2,0x6b7579,{t:'c',c},grupos.cols);
     texto(c.n,c.x,c.y,1.45,grupos.etiq,0.3,'#3a464a');});
+  if(op.def){const e=op.esc;const sZ={};ZP.forEach(z=>{if(z.asent)z.cols.forEach(id=>sZ[id]=z.asent.s);});
+    sel.forEach(m=>{const u=m.userData;let d=0;if(u.t==='z'&&u.z.asent)d=u.z.asent.s;else if(u.t==='c')d=sZ[u.c.id]||(PT&&PT.sCol?PT.sCol[PT.cols.findIndex(q=>q.id===u.c.id)]||0:0);else if(u.t==='v')d=((sZ[u.v.cols[0]]||0)+(sZ[u.v.cols[1]]||0))/2;m.position.y-=d*e;});
+    if(PT&&PT.A){const pm=sel.find(m=>m.userData.t==='p');if(pm)pm.visible=false;const R=PT.R,pos=[],colA=[],idx=[];let wm=1e-9;for(const w of PT.A.w)wm=Math.max(wm,w);
+      for(let j=0;j<=PT.ny;j++)for(let i=0;i<=PT.nx;i++){const w=PT.A.w[PT.nid(i,j)];pos.push(R.x0+i*PT.dx,zb+PT.h-w*e,-(R.y0+j*PT.dy));const cc=new T.Color(SAFEP[Math.min(12,Math.floor(w/wm*12.999))]);colA.push(cc.r,cc.g,cc.b);}
+      for(let j=0;j<PT.ny;j++)for(let i=0;i<PT.nx;i++){const a=j*(PT.nx+1)+i,b=a+1,c2=a+PT.nx+1,d=c2+1;idx.push(a,c2,b,b,c2,d);}
+      const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('color',new T.Float32BufferAttribute(colA,3));geo.setIndex(idx);geo.computeVertexNormals();
+      const sm=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:0.8}));sc.add(sm);sm.add(new T.LineSegments(new T.WireframeGeometry(geo),new T.LineBasicMaterial({color:0x1d2327,transparent:true,opacity:0.15})));}
+    texto(`Deformada × ${e}`,xb-1,ya,0.3,grupos.etiq,0.36,'#c42a1c');}
   // cámara y control orbital propio
   const tgt=new T.Vector3((xa+xb)/2,-Df/2,-(ya+yb)/2),span=Math.max(xb-xa,yb-ya);
   const st={th:-0.75,ph:0.95,r:span*1.25,tgt};
@@ -1648,7 +1675,7 @@ function v3dConstruir(op){
     else if(u.t==='p')h=`<b>Platea</b><br>${F(PT.B)} × ${F(PT.L)} × ${F(PT.h)} m<br>${esc(PT.acero)}<br>${okT(PT.ok)}`;
     info.innerHTML=h;info.hidden=false;});
   el.addEventListener('wheel',e=>{e.preventDefault();st.r=Math.max(1,Math.min(300,st.r*(e.deltaY>0?1.12:1/1.12)));aplicar();},{passive:false});
-  document.querySelectorAll('[data-v3]').forEach(i=>i.onchange=()=>{op[i.dataset.v3]=i.checked;vis();});
+  document.querySelectorAll('[data-v3]').forEach(i=>i.onchange=()=>{op[i.dataset.v3]=i.checked;if(i.dataset.v3==='def'){cancelAnimationFrame(V3D.raf);ren.dispose();v3dConstruir(op);v3dLeyenda();return;}vis();});
   document.querySelectorAll('[data-vw]').forEach(b=>b.onclick=()=>{const v=b.dataset.vw;st.tgt.set((xa+xb)/2,-Df/2,-(ya+yb)/2);st.r=span*1.25;
     if(v==='iso'){st.th=-0.75;st.ph=0.95;}else if(v==='sup'){st.th=0;st.ph=0.05;}else{st.th=0;st.ph=Math.PI/2-0.05;st.r=span*1.05;}aplicar();});
   $('v3dPng').onclick=()=>{ren.render(sc,cam);const a=document.createElement('a');a.href=ren.domElement.toDataURL('image/png');a.download='cimentacion-3d-base-viva.png';a.click();};
@@ -1683,60 +1710,284 @@ function plCampoIDW(modo,byId){const pts=[];
     const val=ex!=null?ex:s/sw;v[i*ny+j]=val;mn=Math.min(mn,val);mx=Math.max(mx,val);}
   return{x0,y0,dx,dy,nx,ny,v,mn,mx};}
 
-/* ---------- Gráfico de barras en SVG (vertical, apiladas o agrupadas) ---------- */
+/* ---------- Gráficos profesionales (barras horizontales, ordenadas, con lectura) ---------- */
 let grTip=null;
 function grTooltip(){if(!grTip){grTip=document.createElement('div');grTip.className='grtip';grTip.hidden=true;document.body.appendChild(grTip);}return grTip;}
-function barras(el,o){// o:{cats,series:[{n,c,v}],modo:'stack'|'group',unid,refs:[{v,t}],fmt,malo:(i,k)=>bool}
-  const W=Math.max(320,el.clientWidth||600),H=o.alto||240,pl=48,pr=12,pt=16,pb=o.cats.length>10?58:34,iw=W-pl-pr,ih=H-pt-pb;
-  const fmt=o.fmt||(x=>F(x,2));const n=o.cats.length,S=o.series;
-  const tot=o.cats.map((_,i)=>o.modo==='stack'?S.reduce((s,se)=>s+Math.max(0,se.v[i]),0):Math.max(...S.map(se=>se.v[i])));
-  let ymax=Math.max(1e-6,...tot,...(o.refs||[]).map(r=>r.v))*1.1;const pot=10**Math.floor(Math.log10(ymax)),st=[1,2,2.5,5,10].map(k=>k*pot).find(s=>ymax/s<=5);ymax=Math.ceil(ymax/st)*st;
-  const Y=v=>pt+ih-(v/ymax)*ih,band=iw/n,gap=Math.min(10,band*0.25),bw=band-gap;let s='';
-  for(let v=0;v<=ymax+1e-9;v+=st){s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--gr-grid)" stroke-width="1"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" class="grax">${F(v,st<1?1:0)}</text>`;}
-  const rr=(x,y,w,h,c,top)=>{if(h<=0)return'';const r=Math.min(4,w/2,h);return top?`<path d="M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z" fill="${c}"/>`:`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;};
-  o.cats.forEach((cat,i)=>{const x0=pl+i*band+gap/2;
-    if(o.modo==='stack'){let acc=0;const vis=S.filter(se=>se.v[i]>0);S.forEach((se,k)=>{const v=Math.max(0,se.v[i]);if(!v)return;const y1=Y(acc+v),y0=Y(acc);const ultimo=se===vis.at(-1);
-        s+=rr(x0,y1+(acc>0?0:0),bw,Math.max(0,y0-y1-(acc>0?2:0)),se.c,ultimo);acc+=v;});}
-    else{const w=(bw-(S.length-1)*2)/S.length;S.forEach((se,k)=>{const v=Math.max(0,se.v[i]),bad=o.malo&&o.malo(i,k);s+=rr(x0+k*(w+2),Y(v),w,Y(0)-Y(v),bad?MAL:se.c,true);if(bad)s+=`<text x="${x0+k*(w+2)+w/2}" y="${Y(v)-4}" text-anchor="middle" class="grax" style="fill:${MAL};font-weight:700">!</text>`;});}
-    const lx=x0+bw/2,ly=pt+ih+14;s+=n>10?`<text x="${lx}" y="${ly-4}" transform="rotate(-45 ${lx} ${ly-4})" text-anchor="end" class="grax">${esc(cat)}</text>`:`<text x="${lx}" y="${ly}" text-anchor="middle" class="grax">${esc(cat)}</text>`;
-    s+=`<rect x="${pl+i*band}" y="${pt}" width="${band}" height="${ih}" fill="transparent" data-i="${i}"/>`;});
-  (o.refs||[]).forEach(r=>{s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(r.v)}" y2="${Y(r.v)}" stroke="var(--gr-ref)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="${W-pr}" y="${Y(r.v)-5}" text-anchor="end" class="grax" style="fill:var(--gr-ref)">${esc(r.t)}</text>`;});
-  s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--gr-axis)"/><text x="${pl}" y="${pt-4}" class="grax">${esc(o.unid||'')}</text>`;
-  const leg=S.length>1||o.leg?`<div class="grleg">${S.map(se=>`<span><i style="background:${se.c}"></i>${esc(se.n)}</span>`).join('')}${(o.refs||[]).map(r=>`<span><i class="ref"></i>${esc(r.t)}</span>`).join('')}</div>`:'';
-  el.innerHTML=leg+`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="max-width:none">${s}</svg>`;
-  const tip=grTooltip();el.querySelectorAll('rect[data-i]').forEach(r=>{const i=+r.dataset.i;
-    r.addEventListener('pointermove',e=>{tip.innerHTML=`<b>${esc(o.cats[i])}</b>${S.map(se=>`<div><i style="background:${se.c}"></i>${esc(se.n)}: <b>${fmt(se.v[i])}</b> ${esc(o.unid||'')}</div>`).join('')}${o.extra?o.extra(i):''}`;tip.hidden=false;
-      tip.style.left=Math.min(innerWidth-240,e.clientX+14)+'px';tip.style.top=(e.clientY+14)+'px';r.setAttribute('fill','rgba(15,94,102,.06)');});
-    r.addEventListener('pointerleave',()=>{tip.hidden=true;r.setAttribute('fill','transparent');});});}
+// o:{cats,series:[{n,c,v}],stack,unid,refs:[{v,t}],fmt,malo:(i,k)=>bool,orden:true,etqFin:true,ejeT}
+function hbarras(el,o){
+  let idx=o.cats.map((_,i)=>i);const tot=i=>o.stack?o.series.reduce((s,se)=>s+Math.max(0,se.v[i]),0):Math.max(...o.series.map(se=>se.v[i]));
+  if(o.orden!==false)idx.sort((a,b)=>tot(b)-tot(a));
+  const S=o.series,G2=!o.stack&&S.length>1,rh=G2?10*S.length+10:24,lw=Math.min(150,Math.max(70,...o.cats.map(c=>String(c).length*6.6))),W=Math.max(340,el.clientWidth||640),pr=56,pt=22+14*(o.refs||[]).length,pb=34;
+  const iw=W-lw-pr,H=pt+idx.length*rh+pb,fmt=o.fmt||(x=>F(x,2));
+  let vmax=Math.max(1e-9,...idx.map(tot),...(o.refs||[]).map(r=>r.v))*1.08;const pot=10**Math.floor(Math.log10(vmax)),st=[1,2,2.5,5,10].map(k=>k*pot).find(s=>vmax/s<=6);vmax=Math.ceil(vmax/st)*st;
+  const X=v=>lw+(v/vmax)*iw;let s='';
+  for(let v=0;v<=vmax+1e-9;v+=st)s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${pt-4}" y2="${H-pb}" stroke="#eceeea"/><text x="${X(v)}" y="${H-pb+15}" text-anchor="middle" class="grax">${F(v,st<1?(st<0.1?2:1):0)}</text>`;
+  if(o.ejeT)s+=`<text x="${lw+iw/2}" y="${H-4}" text-anchor="middle" class="grax" style="font-weight:600">${esc(o.ejeT)}</text>`;
+  const bar=(x0,y,w,h,c,end)=>{if(w<=0)return'';const r=end?Math.min(4,h/2,w):0;return r?`<path d="M${x0},${y}H${x0+w-r}Q${x0+w},${y} ${x0+w},${y+r}V${y+h-r}Q${x0+w},${y+h} ${x0+w-r},${y+h}H${x0}Z" fill="${c}"/>`:`<rect x="${x0}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;};
+  idx.forEach((i,r)=>{const y=pt+r*rh;s+=`<text x="${lw-8}" y="${y+rh/2+4}" text-anchor="end" class="grax" style="fill:#2c3a3e">${esc(o.cats[i])}</text>`;
+    if(o.stack){let acc=0;const vis=S.filter(se=>se.v[i]>0);S.forEach(se=>{const v=Math.max(0,se.v[i]);if(!v)return;const ult=se===vis.at(-1);s+=bar(X(acc)+(acc>0?2:0),y+4,X(acc+v)-X(acc)-(acc>0?2:0),rh-8,se.c,ult);acc+=v;});
+      if(o.etqFin!==false)s+=`<text x="${X(acc)+5}" y="${y+rh/2+4}" class="grax" style="fill:#2c3a3e;font-weight:600">${fmt(acc)}</text>`;}
+    else{const h=G2?8:rh-8;S.forEach((se,k)=>{const v=Math.max(0,se.v[i]),bad=o.malo&&o.malo(i,k),yy=G2?y+5+k*10:y+4;s+=bar(X(0),yy,X(v)-X(0),h,bad?MAL:se.c,true);
+        if(!G2&&o.etqFin!==false)s+=`<text x="${X(v)+5}" y="${yy+h/2+4}" class="grax" style="fill:${bad?MAL:'#2c3a3e'};font-weight:600">${fmt(v)}${bad?' ▲':''}</text>`;
+        else if(bad)s+=`<text x="${X(v)+4}" y="${yy+7}" class="grax" style="fill:${MAL};font-weight:700">▲</text>`;});}
+    s+=`<rect x="0" y="${y}" width="${W}" height="${rh}" fill="transparent" data-i="${i}"/>`;});
+  (o.refs||[]).forEach((rf,k)=>{s+=`<line x1="${X(rf.v)}" x2="${X(rf.v)}" y1="${pt-6}" y2="${H-pb}" stroke="#3a464a" stroke-width="1.4" stroke-dasharray="5 4"/><line x1="${X(rf.v)}" x2="${X(rf.v)}" y1="${pt-10-k*14}" y2="${pt-6}" stroke="#3a464a" stroke-width="1" stroke-dasharray="2 2"/><text x="${X(rf.v)+(X(rf.v)>W-140?-4:4)}" y="${pt-12-k*14}" text-anchor="${X(rf.v)>W-140?'end':'start'}" class="grax" style="fill:#3a464a;font-weight:600">${esc(rf.t)}</text>`;});
+  s+=`<line x1="${X(0)}" x2="${X(0)}" y1="${pt-4}" y2="${H-pb}" stroke="#9aa3a6"/>`;
+  const leg=S.length>1?`<div class="grleg">${S.map(se=>`<span><i style="background:${se.c}"></i>${esc(se.n)}</span>`).join('')}${(o.refs||[]).length?`<span><i class="ref"></i>Límite / referencia</span>`:''}${o.malo&&o.cats.some((_,i)=>o.series.some((_,k)=>o.malo(i,k)))?`<span><i style="background:${MAL}"></i>No cumple</span>`:''}</div>`:'';
+  el.innerHTML=leg+`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="max-width:none;display:block">${s}</svg>`;
+  const tip=grTooltip();el.querySelectorAll('rect[data-i]').forEach(rc=>{const i=+rc.dataset.i;
+    rc.addEventListener('pointermove',e=>{tip.innerHTML=`<b>${esc(o.cats[i])}</b>${S.map(se=>`<div><i style="background:${se.c}"></i>${esc(se.n)}: <b>${fmt(se.v[i])}</b> ${esc(o.unid||'')}</div>`).join('')}${o.extra?o.extra(i):''}`;tip.hidden=false;
+      tip.style.left=Math.min(innerWidth-260,e.clientX+14)+'px';tip.style.top=(e.clientY+14)+'px';rc.setAttribute('fill','rgba(15,94,102,.06)');});
+    rc.addEventListener('pointerleave',()=>{tip.hidden=true;rc.setAttribute('fill','transparent');});});}
 function tablaDatos(o){const fmt=o.fmt||(x=>F(x,2));return`<table class="rt" style="margin-top:6px"><tr><th>${esc(o.catT||'Elemento')}</th>${o.series.map(s=>`<th>${esc(s.n)}${o.unid?` (${esc(o.unid)})`:''}</th>`).join('')}</tr>${o.cats.map((c,i)=>`<tr><td>${esc(c)}</td>${o.series.map(s=>`<td>${fmt(s.v[i])}</td>`).join('')}</tr>`).join('')}</table>`;}
 
-let grTab='pres',GRD=null;
+let GRD=null;
 function plGraficos(){const host=$('plgraf');if(!host)return;const g=G(),byId=Object.fromEntries(PL.cols.map(c=>[c.id,c]));
-  const etq=z=>`${z.lab} ${z.cols.map(i=>byId[i]?.n).join('/')}`;const zs=[...ZP].sort((a,b)=>(a.lab||'').localeCompare(b.lab||'',undefined,{numeric:true}));
-  const defs={};
-  if(zs.length){defs.pres={t:'Presión en el suelo',o:{cats:zs.map(etq),series:[{n:'σ máx. de servicio',c:SER[0],v:zs.map(z=>zPres(z)/10)}],modo:'group',unid:'kg/cm²',
-      refs:[{v:g.sn/10,t:`σ neta ${F(g.sn/10,2)}`},{v:g.ka*g.sn/10,t:`× ${g.ka} con sismo`}],malo:i=>!zs[i].ok&&zPres(zs[i])/10>g.sn/10,catT:'Zapata'},
-      nota:'Máxima presión entre todas las combinaciones de servicio. La línea inferior es la presión neta admisible para gravedad y la superior la admisible con sismo.'};
-    defs.uso={t:'Índice de uso',o:{cats:zs.map(etq),series:[{n:'Presión',c:SER[0],v:zs.map(z=>zUso(z,g).pres*100)},{n:'Punzonamiento',c:SER[1],v:zs.map(z=>zUso(z,g).punz*100)},{n:'Cortante',c:SER[2],v:zs.map(z=>zUso(z,g).corte*100)}],
-      modo:'group',unid:'%',refs:[{v:100,t:'Capacidad 100 %'}],malo:(i,k)=>[zUso(zs[i],g).pres,zUso(zs[i],g).punz,zUso(zs[i],g).corte][k]>1.0001,fmt:x=>F(x,0),catT:'Zapata'},
-      nota:'Demanda / capacidad de cada verificación. Valores bajos indican zapatas holgadas que se pueden optimizar; sobre 100 % no cumplen (en rojo).'};}
-  const cs=PL.cols.filter(c=>c.D[0]+c.L[0]>0);
-  if(cs.length){const hayS=cs.some(c=>c.Sx[0]||c.Sy[0]);defs.carga={t:'Cargas por columna',o:{cats:cs.map(c=>c.n),series:[{n:'Muerta D',c:SER[0],v:cs.map(c=>c.D[0])},{n:'Viva L',c:SER[1],v:cs.map(c=>c.L[0])},...(hayS?[{n:'Sismo |P|',c:SER[2],v:cs.map(c=>Math.max(Math.abs(c.Sx[0]),Math.abs(c.Sy[0])))}]:[])],
-      modo:'stack',unid:'t',catT:'Columna',fmt:x=>F(x,1)},nota:'Carga axial de servicio por columna, apilada por caso. El sismo se muestra en valor absoluto.'};}
+  const etq=z=>`${z.lab} · ${z.cols.map(i=>byId[i]?.n).join('/')}`;const zs=ZP.slice();const cs=PL.cols.filter(c=>c.D[0]+c.L[0]>0);
+  const pct=x=>F(x*100,0)+' %';const cards=[];
+  // KPI
+  const vol=(MET.find(r=>r[0]==='05')||[0,0,0,0])[3]+(MET.find(r=>r[0]==='06')||[0,0,0,0])[3]+(MET.find(r=>r[0]==='07')||[0,0,0,0])[3];
+  const kg=PLA?PLA.total:0,qmx=PT?PT.qmax:Math.max(0,...zs.map(zPres)),usos=zs.map(z=>zUso(z,g)),umx=Math.max(0,...usos.map(u=>u.max));
+  let smx=0;if(PT)smx=PT.wmax*100;else zs.forEach(z=>{if(z.asent)smx=Math.max(smx,z.asent.s*100);});
+  const dmx=PT?null:ASN.reduce((a,x)=>Math.max(a,x.dl),0),lim=PL.sue.lim||500,Ptot=cs.reduce((s,c)=>s+c.D[0]+c.L[0],0);
+  const kpi=[['Elementos',PT?'Platea':`${zs.length} zapatas`,`${VG.length} vigas · ${MU.length} cimientos corridos`],['Carga total de servicio',F(Ptot,0)+' t',`${cs.length} columnas`],
+    ['Concreto',F(vol,1)+' m³','zapatas, vigas y cimientos'],['Acero',F(kg,0)+' kg',vol>0?`cuantía ${F(kg/vol,0)} kg/m³`:''],
+    ['Presión máxima',F(qmx/10,2)+' kg/cm²',`${pct(qmx/g.sn)} de σ neta`],['Asentamiento máximo',F(smx,2)+' cm',dmx!=null?`distorsión 1/${dmx>0?F(1/dmx,0):'∞'} (límite 1/${lim})`:'platea'],
+    ['Índice de uso máximo',PT?'—':pct(umx),PT?'':umx>1?'hay elementos que no cumplen':'todos cumplen']];
+  // 1. Presión
+  if(zs.length){const v=zs.map(z=>zPres(z)/10),im=v.indexOf(Math.max(...v)),in_=v.indexOf(Math.min(...v)),altos=v.filter(x=>x>0.9*g.sn/10).length,mal=zs.filter((z,i)=>v[i]>g.sn/10*1.0001&&!z.ok);
+    cards.push({k:'pres',tit:`La presión máxima es ${F(v[im],2)} kg/cm² en ${etq(zs[im])} (${pct(v[im]/(g.sn/10))} de la admisible neta)`,sub:'Presión máxima de contacto suelo–zapata en servicio, por zapata.',
+      o:{cats:zs.map(etq),series:[{n:'σ máxima de servicio',c:SER[0],v}],unid:'kg/cm²',ejeT:'Presión de contacto (kg/cm²)',refs:[{v:g.sn/10,t:`σn = ${F(g.sn/10,2)}`},{v:g.ka*g.sn/10,t:`${g.ka}·σn (sismo)`}],malo:i=>!zs[i].ok&&v[i]>g.sn/10*1.0001,catT:'Zapata'},
+      int:`De ${zs.length} zapatas, ${altos} trabajan por encima del 90 % de la presión neta admisible (σn = σt − γm·Df − s/c = ${F(g.sn/10,2)} kg/cm²), lo que indica un dimensionamiento ajustado y económico. La menos exigida es ${etq(zs[in_])} con ${F(v[in_],2)} kg/cm²${v[in_]<0.7*g.sn/10?'; suele tratarse de una zapata en lindero o con dimensiones mínimas impuestas':''}.${mal.length?` ${mal.length} zapata(s) superan el límite y deben agrandarse.`:''}`,
+      rec:mal.length?'Aumenta B y L de las zapatas marcadas o revisa si la carga importada es correcta.':'Si σt del EMS es conservador, puedes discutir con el especialista de suelos un valor mayor; cada 0.1 kg/cm² reduce las áreas alrededor de un 7–8 %.',
+      norma:'E.050: la presión de servicio no debe superar la capacidad admisible del EMS. En combinaciones con sismo se admite un incremento (factor configurable, por defecto 1.30).'});}
+  // 2. Índice de uso
+  if(zs.length&&!PT){const u=usos,gob=u.map(x=>x.max===x.pres?'presión':x.max===x.punz?'punzonamiento':'cortante'),cnt=k=>gob.filter(x=>x===k).length,hol=u.filter(x=>x.max<0.6).length,mal=u.filter(x=>x.max>1.0001).length,prom=u.reduce((s,x)=>s+x.max,0)/u.length;
+    cards.push({k:'uso',tit:mal?`${mal} zapata(s) superan su capacidad`:`Todas las zapatas cumplen; el uso promedio es ${pct(prom)}`,sub:'Relación demanda / capacidad de las tres verificaciones principales de cada zapata.',
+      o:{cats:zs.map(etq),series:[{n:'Presión en el suelo',c:SER[0],v:u.map(x=>x.pres*100)},{n:'Punzonamiento',c:SER[1],v:u.map(x=>x.punz*100)},{n:'Cortante',c:SER[2],v:u.map(x=>x.corte*100)}],
+        unid:'%',ejeT:'Demanda / capacidad (%)',refs:[{v:100,t:'Capacidad 100 %'}],malo:(i,k)=>[u[i].pres,u[i].punz,u[i].corte][k]>1.0001,fmt:x=>F(x,0),catT:'Zapata'},
+      int:`La verificación que gobierna es la presión del suelo en ${cnt('presión')} zapata(s), el punzonamiento en ${cnt('punzonamiento')} y el cortante en ${cnt('cortante')}. Cuando gobierna la presión, las dimensiones en planta están al límite; cuando gobierna el punzonamiento o el cortante, el peralte h es el que está ajustado. ${hol?`${hol} zapata(s) trabajan por debajo del 60 % y podrían reducirse.`:'No hay zapatas sobredimensionadas de forma notable.'}`,
+      rec:mal?'Las barras en rojo no cumplen: si falla la presión, agranda la planta; si falla punzonamiento o cortante, aumenta el peralte mínimo.':'Un diseño equilibrado tiene usos entre 70 % y 100 %. Para uniformizar el encofrado, puedes agrupar zapatas parecidas en un mismo tipo.',
+      norma:'E.060: φ = 0.85 en cortante y punzonamiento. Punzonamiento con Vc = mín[0.53(1+2/β); 0.27(αs·d/bo+2); 1.06]·√f\'c·bo·d, con αs = 40, 30 o 20 según la posición de la columna.'});}
+  // 3. Cargas
+  if(cs.length){const P=cs.map(c=>c.D[0]+c.L[0]),im=P.indexOf(Math.max(...P)),hayS=cs.some(c=>c.Sx[0]||c.Sy[0]),Dt=cs.reduce((s,c)=>s+c.D[0],0),Lt=cs.reduce((s,c)=>s+c.L[0],0);
+    cards.push({k:'carga',tit:`La columna ${cs[im].n} es la más cargada: ${F(P[im],1)} t (${pct(P[im]/Ptot)} del total)`,sub:'Carga axial de servicio por columna, separada por caso de carga.',
+      o:{cats:cs.map(c=>c.n),series:[{n:'Muerta D',c:SER[0],v:cs.map(c=>c.D[0])},{n:'Viva L',c:SER[1],v:cs.map(c=>c.L[0])},...(hayS?[{n:'Sismo |P|',c:SER[2],v:cs.map(c=>Math.max(Math.abs(c.Sx[0]),Math.abs(c.Sy[0])))}]:[])],stack:true,unid:'t',ejeT:'Carga axial (t)',catT:'Columna',fmt:x=>F(x,1)},
+      int:`La carga total de servicio es ${F(Ptot,0)} t: ${pct(Dt/Ptot)} muerta y ${pct(Lt/Ptot)} viva. La relación entre la columna más y la menos cargada es ${F(Math.max(...P)/Math.max(1e-6,Math.min(...P)),1)} veces; las columnas interiores reciben más carga porque su área tributaria es mayor.${hayS?' La fuerza axial de sismo se muestra en valor absoluto y se aplica en ambos sentidos.':''}`,
+      rec:'Contrasta estas cargas con el metrado o con las reacciones de ETABS. Una diferencia mayor al 10 % suele indicar casos de carga mal asignados al importar.',
+      norma:'Combinaciones E.060: 1.4D + 1.7L; 1.25(D + L) ± S; 0.9D ± S. En servicio: D + L y D + L ± 0.8S (factor configurable).'});}
+  // 4. Asentamientos
   let sc=[];if(PT&&PT.sCol)sc=PT.cols.map((c,i)=>({n:c.n,s:PT.sCol[i]*100}));else{const m={};ZP.forEach(z=>{if(z.asent)z.cols.forEach(id=>m[id]=z.asent.s*100);});sc=PL.cols.filter(c=>m[c.id]!=null).map(c=>({n:c.n,s:m[c.id]}));}
-  if(sc.length){defs.asent={t:'Asentamientos',o:{cats:sc.map(x=>x.n),series:[{n:'Asentamiento',c:SER[0],v:sc.map(x=>x.s)}],modo:'group',unid:'cm',catT:'Columna'},nota:'Asentamiento estimado en servicio (D + L) bajo cada columna.'};
-    const lim=PL.sue.lim||500;const pares=PT?null:ASN;if(pares&&pares.length)defs.dist={t:'Distorsión angular',o:{cats:pares.map(p=>`${p.a}–${p.b}`),series:[{n:'δ = Δs/L',c:SER[0],v:pares.map(p=>p.dl*1000)}],modo:'group',unid:'‰',refs:[{v:1000/lim,t:`Límite 1/${lim}`}],malo:i=>!pares[i].ok,fmt:x=>F(x,3),catT:'Entre columnas'},
-      nota:'Diferencia de asentamientos entre columnas vecinas dividida entre su distancia, en milésimas. Debe quedar bajo la línea del límite (E.050).'};}
-  if(PLA&&PLA.porD.length){defs.mat={t:'Acero por diámetro',o:{cats:PLA.porD.map(x=>'Ø '+x.b.n),series:[{n:'Peso',c:SER[0],v:PLA.porD.map(x=>x.kg)}],modo:'group',unid:'kg',fmt:x=>F(x,0),catT:'Diámetro'},nota:`Total ${F(PLA.total,0)} kg según la planilla de acero.`};}
-  GRD=defs;const ks=Object.keys(defs);if(!ks.length){host.innerHTML='';return;}if(!defs[grTab])grTab=ks[0];
-  host.innerHTML=`<div class="card"><h3>Gráficos de análisis</h3><div class="grtabs">${ks.map(k=>`<button class="tb${k===grTab?' on':''}" data-g="${k}">${defs[k].t}</button>`).join('')}</div>
-    <div id="grbox" class="grbox"></div><div class="note" id="grnota"></div><details style="margin-top:6px"><summary style="cursor:pointer;font-size:13px;color:var(--ac)">Ver datos en tabla</summary><div id="grtabla" style="overflow-x:auto"></div></details></div>`;
-  const pintar=()=>{const d=defs[grTab];barras($('grbox'),d.o);$('grnota').textContent=d.nota;$('grtabla').innerHTML=tablaDatos(d.o);};
-  host.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{grTab=b.dataset.g;host.querySelectorAll('[data-g]').forEach(x=>x.classList.toggle('on',x===b));pintar();});
-  pintar();if(!plGraficos.ro){plGraficos.ro=new ResizeObserver(()=>{const b=$('grbox');if(b&&GRD&&GRD[grTab])barras(b,GRD[grTab].o);});}plGraficos.ro.disconnect();plGraficos.ro.observe(host);}
+  if(sc.length){const v=sc.map(x=>x.s),im=v.indexOf(Math.max(...v)),in_=v.indexOf(Math.min(...v));
+    cards.push({k:'asent',tit:`El asentamiento máximo es ${F(v[im],2)} cm en ${sc[im].n}; el mínimo, ${F(v[in_],2)} cm en ${sc[in_].n}`,sub:`Asentamiento estimado en servicio (D + L) bajo cada columna${PT?', del análisis de la platea':''}.`,
+      o:{cats:sc.map(x=>x.n),series:[{n:'Asentamiento',c:SER[0],v}],unid:'cm',ejeT:'Asentamiento (cm)',catT:'Columna'},
+      int:`La diferencia entre el mayor y el menor asentamiento es ${F(v[im]-v[in_],2)} cm. ${PT?'En la platea los asentamientos dependen del coeficiente de balasto ks; la platea reparte las cargas y reduce las diferencias entre columnas.':'Las zapatas más grandes y cargadas asientan más, porque el bulbo de presiones alcanza mayor profundidad.'} Lo que daña la estructura no es el asentamiento total, sino la diferencia entre columnas vecinas (distorsión angular).`,
+      rec:`Compara el máximo con el asentamiento tolerable que indique el EMS. Los resultados dependen de Es = ${PL.sue.Es} t/m² y ν = ${PL.sue.nu}: usa los valores del estudio de suelos.`,
+      norma:'Asentamiento inmediato s = q·B·(1 − ν²)·Iw / Es, más consolidación primaria Cc·H/(1 + e₀)·log(σ\'f/σ\'0) si se activa.'});}
+  // 5. Distorsión
+  if(!PT&&ASN.length){const v=ASN.map(p=>p.dl*1000),im=v.indexOf(Math.max(...v)),mal=ASN.filter(p=>!p.ok).length;
+    cards.push({k:'dist',tit:mal?`${mal} par(es) de columnas superan la distorsión admisible 1/${lim}`:`La distorsión más alta es 1/${v[im]>0?F(1000/v[im],0):'∞'} entre ${ASN[im].a} y ${ASN[im].b}: cumple 1/${lim}`,sub:'Distorsión angular δ = Δs / L entre columnas vecinas, en milésimas (‰).',
+      o:{cats:ASN.map(p=>`${p.a} – ${p.b}`),series:[{n:'δ = Δs/L',c:SER[0],v}],unid:'‰',ejeT:'Distorsión angular (‰)',refs:[{v:1000/lim,t:`Límite 1/${lim} = ${F(1000/lim,1)} ‰`}],malo:i=>!ASN[i].ok,fmt:x=>F(x,2),catT:'Entre columnas'},
+      int:`El margen respecto al límite es ${pct(1-Math.max(...v)/(1000/lim))}. Los pares más críticos son los que unen una zapata grande y cargada con una pequeña o de lindero, porque asientan distinto.`,
+      rec:mal?'Para reducir la distorsión: uniformiza las presiones (zapatas más grandes en las columnas que más asientan), une zapatas con vigas de cimentación o evalúa una platea.':'La estructura no presenta riesgo de fisuración por asentamientos diferenciales con los parámetros de suelo ingresados.',
+      norma:'E.050: la distorsión angular admisible depende del tipo de estructura; 1/500 es el valor habitual para edificaciones donde no se admiten grietas (configurable).'});}
+  // 6. Acero
+  if(PLA&&PLA.porD.length){const t=PLA.total,top=PLA.porD.reduce((a,x)=>x.kg>a.kg?x:a);const porEl={};PLA.items.forEach(i=>{const k=i.el.startsWith('Z')?'Zapatas':i.el.startsWith('V')?'Vigas':i.el.startsWith('C')?'Cimientos corridos':'Platea';porEl[k]=(porEl[k]||0)+i.kg;});
+    const ks=Object.keys(porEl);
+    cards.push({k:'acero',tit:`Se requieren ${F(t,0)} kg de acero; el diámetro principal es Ø ${top.b.n} (${pct(top.kg/t)})`,sub:'Peso de acero por diámetro y por tipo de elemento, según la planilla.',
+      o:{cats:PLA.porD.map(x=>'Ø '+x.b.n),series:[{n:'Peso',c:SER[0],v:PLA.porD.map(x=>x.kg)}],unid:'kg',ejeT:'Peso de acero (kg)',fmt:x=>F(x,0),catT:'Diámetro',orden:false},
+      o2:ks.length>1?{cats:ks,series:[{n:'Peso',c:SER[1],v:ks.map(k=>porEl[k])}],unid:'kg',ejeT:'Peso de acero por elemento (kg)',fmt:x=>F(x,0),catT:'Elemento'}:null,
+      int:`La cuantía de obra es ${vol>0?F(t/vol,0):'—'} kg por m³ de concreto. ${vol>0&&t/vol<40?'Es baja: las zapatas están gobernadas por el acero mínimo (0.0018·b·h), algo normal en cimentaciones de edificios bajos.':vol>0&&t/vol>90?'Es alta: revisa si conviene aumentar peraltes para reducir acero.':'Está en el rango habitual de cimentaciones (40–90 kg/m³).'}`,
+      rec:'Para la compra, agrega un 5–8 % por desperdicios y traslapes. Usar pocos diámetros distintos simplifica la habilitación en obra.',
+      norma:'Pesos nominales: Ø3/8" 0.56, Ø1/2" 0.994, Ø5/8" 1.552, Ø3/4" 2.235 y Ø1" 3.973 kg/m.'});}
+  GRD=cards;
+  host.innerHTML=`<div class="card"><h3>Análisis de resultados</h3><div class="kpis">${kpi.map(([t,v,d])=>`<div><small>${t}</small><b>${v}</b><i>${esc(d)}</i></div>`).join('')}</div></div>
+    <div class="grgrid">${cards.map((c,i)=>`<div class="card grcard"><h4>${esc(c.tit)}</h4><p class="grsub">${esc(c.sub)}</p><div class="grbox" id="grb${i}"></div>${c.o2?`<div class="grbox" id="grc${i}" style="margin-top:10px"></div>`:''}
+      <div class="grint"><b>Interpretación.</b> ${esc(c.int)}</div><div class="grint"><b>Recomendación.</b> ${esc(c.rec)}</div><div class="grnorm">${esc(c.norma)}</div>
+      <details><summary>Ver datos en tabla</summary><div style="overflow-x:auto">${tablaDatos(c.o)}</div></details></div>`).join('')}</div>`;
+  const pintar=()=>cards.forEach((c,i)=>{const b=$('grb'+i);if(b)hbarras(b,c.o);if(c.o2&&$('grc'+i))hbarras($('grc'+i),c.o2);});pintar();
+  if(!plGraficos.ro){plGraficos.ro=new ResizeObserver(()=>{if(GRD)GRD.forEach((c,i)=>{const b=$('grb'+i);if(b)hbarras(b,c.o);if(c.o2&&$('grc'+i))hbarras($('grc'+i),c.o2);});});}plGraficos.ro.disconnect();plGraficos.ro.observe(host);}
+
+/* ---------- Explicación de cada resultado de una zapata ---------- */
+function explicarZapata(z,g){const r=z.r,P=[];const pc=x=>F(x*100,0)+' %';
+  if(r&&r.serv&&r.ch){const gv=r.serv.filter(s=>s.cp.ok).reduce((a,s)=>s.cp.qmax/s.lim>(a?a.cp.qmax/a.lim:-1)?s:a,null);
+    if(gv)P.push(['Presión en el suelo',`Con la combinación más desfavorable (${gv.n}), la zapata transmite ${F(gv.cp.qmax/10,2)} kg/cm² en su punto más cargado, el ${pc(gv.cp.qmax/gv.lim)} de lo admisible (${F(gv.lim/10,2)} kg/cm²). ${gv.cp.full?'Toda la base está en contacto con el suelo.':`Solo el ${F(gv.cp.ratio*100,0)} % de la base queda en contacto (hay despegue por el momento sísmico); es admisible si la presión cumple.`}`]);
+    r.ch.pz.forEach(p=>P.push([`Punzonamiento (columna ${p.n})`,`La columna intenta «perforar» la zapata. La fuerza que actúa en el perímetro crítico a d/2 de la cara es Vu = ${F(p.Vu)} t y la resistencia es φVc = ${F(p.phiVc)} t (${pc(p.ratio)} de uso). Se usa αs = ${p.alfa} porque el perímetro tiene ${p.alfa===40?'4 lados (columna interior)':p.alfa===30?'3 lados (columna de borde)':'2 lados (columna de esquina)'}. ${p.ratio>0.9?'Está cerca del límite: el peralte está bien aprovechado.':p.ratio<0.6?'Tiene holgura amplia.':''}`]));
+    P.push(['Cortante por flexión',`En la sección a una distancia d de la cara de la columna, Vu = ${F(r.ch.Vx)} t en X y ${F(r.ch.Vy)} t en Y, frente a φVc = ${F(r.ch.phiVx)} t y ${F(r.ch.phiVy)} t. La zapata no lleva estribos, así que el concreto debe resistir todo el cortante; si no alcanza, se aumenta h.`]);
+    const fx=r.fX.bot,fy=r.fY.bot;P.push(['Flexión y acero',`Los volados funcionan como vigas en voladizo empujadas por el suelo. El momento en la cara de la columna es ${F(r.env.Mxp)} t·m en X y ${F(r.env.Myp)} t·m en Y. El acero requerido (${F(fx.req||0,2)} y ${F(fy.req||0,2)} cm²) se compara con el mínimo 0.0018·b·h (${F(fx.min,2)} cm²); ${(fx.req||0)<fx.min?'gobierna el mínimo, lo habitual en zapatas':'gobierna el cálculo'}. Se colocan ${bTx(fx.bar)} y ${bTx(fy.bar)}.${r.fX.top||r.fY.top?' Además lleva acero superior porque hay momento negativo (zapata con varias columnas o con tracción en la cara superior).':''}`]);
+    const an=Object.entries(r.anc).filter(([,a])=>a.tipo!=='n/a');if(an.length)P.push(['Anclaje',an.map(([d,a])=>`Dirección ${d.toUpperCase()}: la barra necesita ld = ${F(a.ld,0)} cm y hay ${F(a.av,0)} cm disponibles → ${a.tipo==='recto'?'basta la barra recta':a.tipo==='gancho'?'se termina con gancho estándar de 90° (ldh = '+F(a.ldh,0)+' cm)':'no alcanza ni con gancho: aumenta el volado'}.`).join(' ')]);}
+  else if(z.tipo==='Conectada'&&r){P.push(['Zapata conectada',z.esq?`Columna de esquina: dos vigas centradoras equilibran la excentricidad en ambos sentidos. La reacción del suelo es R = ${F(z.esq.R1)} t y la presión uniforme ${F(z.esq.q/10,2)} kg/cm².`:`La columna está en el lindero, así que la zapata no puede centrarse. La viga de conexión equilibra el momento por excentricidad (e = ${F(r.e,2)} m) y el suelo recibe una presión casi uniforme. La reacción R1 = ${F(r.R1)} t es mayor que la carga de la columna; la diferencia la «toma» la columna interior.`],
+    ['Presión',`σ máx = ${F((z.esq?z.esq.q:r.q1)/10,2)} kg/cm² frente a σn = ${F(g.sn/10,2)} kg/cm².`],['Flexión transversal',`El volado a cada lado de la viga (${F(r.ext.vv,2)} m) se diseña como losa en voladizo: ${bTx(r.ext.bar)}.`]);}
+  if(z.asent)P.push(['Asentamiento',`Bajo una presión media de ${F(z.asent.q,1)} t/m² la zapata asentaría ${F(z.asent.se*100,2)} cm (elástico)${z.asent.sc?` + ${F(z.asent.sc*100,2)} cm (consolidación)`:''}. Lo importante es la diferencia con las zapatas vecinas (ver distorsión angular).`]);
+  return P;}
+
+/* ---------- Manual de uso ---------- */
+function renderMan(){const el=$('t_man');if(el.dataset.ok)return;el.dataset.ok=1;
+  const S=[['inicio','1. Qué es Base Viva',`<p>Base Viva diseña cimentaciones superficiales de concreto armado según el Reglamento Nacional de Edificaciones: <b>E.060</b> (concreto armado), <b>E.050</b> (suelos y cimentaciones) y <b>E.030</b> (sismo). Trabaja como CYPECAD en sencillo: defines o importas las columnas con sus cargas y el programa dimensiona, verifica y dibuja toda la cimentación, con planos de expediente, planilla de acero, metrados, gráficos y vista 3D.</p>
+     <p>Unidades: fuerzas en toneladas (t), longitudes en metros (m), secciones y acero en centímetros, presiones del suelo en kg/cm² o t/m².</p>`],
+   ['flujo','2. Flujo de trabajo recomendado',`<ol><li>Llena los <b>Datos generales</b> (barra superior): f'c, fy, σt del EMS, γm, Df, sobrecarga de piso, recubrimiento y factores de sismo. El programa calcula la presión neta σn.</li>
+     <li>En <b>Planta general</b>, importa las reacciones de <b>ETABS</b> o genera una grilla de ejes y corrige las cargas.</li><li>Marca los <b>linderos</b> (límites de propiedad) y las <b>opciones de diseño</b> (vigas de amarre, platea, parámetros del suelo).</li>
+     <li>Revisa el plano: zapatas en rojo o con ⚠ tienen observaciones. Lee los avisos amarillos.</li><li>Ajusta a mano lo necesario: mueve zapatas, dibuja zapatas que agrupen columnas, agrega muros.</li>
+     <li>Revisa el <b>Análisis de resultados</b>, los cuadros, la planilla y los metrados.</li><li>Abre <b>Láminas del expediente</b>, completa el rótulo y exporta a DXF o PDF. Usa la <b>Vista 3D</b> para revisar y presentar.</li></ol>`],
+   ['datos','3. Datos generales',`<table class="rt"><tr><th>Dato</th><th style="text-align:left">Significado</th></tr>
+     <tr><td>f'c, fy</td><td style="text-align:left">Resistencia del concreto y fluencia del acero (kg/cm²).</td></tr><tr><td>σt admisible</td><td style="text-align:left">Capacidad portante admisible del EMS (kg/cm²).</td></tr>
+     <tr><td>γm</td><td style="text-align:left">Peso unitario promedio del relleno y la zapata (≈ 2.0 t/m³).</td></tr><tr><td>Df</td><td style="text-align:left">Profundidad de desplante: del nivel de terreno al fondo de la zapata.</td></tr>
+     <tr><td>s/c</td><td style="text-align:left">Sobrecarga sobre el piso que está encima de la zapata.</td></tr><tr><td>Factor sismo en servicio</td><td style="text-align:left">Reduce el sismo del análisis para verificar el suelo (E.030: 0.8).</td></tr>
+     <tr><td>Incremento σt con sismo</td><td style="text-align:left">Aumento admisible de la presión en combinaciones con sismo (por defecto 1.30). Confírmalo con el EMS.</td></tr></table>
+     <p>La presión neta es <b>σn = σt − γm·Df − s/c</b>: la parte de la capacidad del suelo disponible para las cargas de las columnas.</p>`],
+   ['etabs','4. Importar desde ETABS',`<ol><li>En ETABS, con unidades tonf-m (o kN-m), abre <b>Display → Show Tables</b>.</li><li>Elige <b>Analysis Results → Reactions → Joint Reactions</b>, selecciona los casos Dead, SCP, Live, SX, SY (o los nombres que uses), copia la tabla completa con Ctrl+C y pégala en el cuadro 1.</li>
+     <li>Elige <b>Model → Point Object Connectivity</b> (o Joint Coordinates), copia la tabla y pégala en el cuadro 2.</li><li>Revisa que los nombres de los casos coincidan con los grupos D, L, Sismo X y Sismo Y (separados por comas) y pulsa <b>Importar de ETABS y diseñar</b>.</li>
+     <li>Haz clic en cada columna del plano para revisar sus dimensiones cx, cy.</li></ol>
+     <p>Se suman los casos de cada grupo. Del sismo espectral (pasos Max/Min) se toma el máximo absoluto, y el programa lo aplica con signo + y −. Los momentos se convierten así: <b>Mx = −MY</b> y <b>My = MX</b> de la reacción (Mx flexiona en la dirección X).</p>
+     <p>Si no usas ETABS, pega una tabla simple de Excel: nombre, X, Y, cx, cy, D, L y, opcionalmente, Mx y My.</p>`],
+   ['planta','5. Planta general: herramientas',`<table class="rt"><tr><th>Herramienta</th><th style="text-align:left">Uso</th></tr><tr><td>↖ Seleccionar</td><td style="text-align:left">Clic para ver datos; arrastra una zapata para moverla (pasa a manual); arrastra el fondo para desplazar; rueda = zoom.</td></tr>
+     <tr><td>＋ Columna</td><td style="text-align:left">Clic en el plano: se ajusta a la intersección de ejes más cercana.</td></tr><tr><td>▬ Muro</td><td style="text-align:left">Arrastra a lo largo de un eje para crear un muro con cimiento corrido; luego define su carga por metro.</td></tr>
+     <tr><td>▭ Zapata</td><td style="text-align:left">Dibuja un rectángulo que cubra una o varias columnas: se diseña como zapata única (combinada o múltiple), con acero completo.</td></tr><tr><td>✕ Borrar</td><td style="text-align:left">Clic sobre una columna, muro o zapata manual. También con la tecla Supr.</td></tr></table>
+     <p><b>Diseñar todo</b> recalcula; <b>Encuadrar</b> ajusta la vista. Para editar una zapata automática pulsa «Editar dimensiones»: pasa a manual y puedes fijar B, L, h y su posición. «Volver a automática» la devuelve al diseño del programa.</p>`],
+   ['criterios','6. Cómo diseña el programa',`<ul><li><b>Aisladas:</b> área = P/σn con volados iguales, crecida hasta que toda combinación de servicio cumpla. Bajo gravedad toda la base debe estar en contacto; con sismo se admite despegue parcial si la presión cumple.</li>
+     <li><b>Combinadas:</b> cuando dos zapatas vecinas se traslapan o quedan a menos de 10 cm, se unen en una zapata cuyo centro coincide con la resultante.</li><li><b>Conectadas:</b> una columna en el lindero lleva zapata excéntrica y una viga de conexión (centradora) hasta la columna interior; la viga toma el momento por excentricidad y el momento sísmico. En esquinas se usan dos vigas.</li>
+     <li><b>Vigas de amarre:</b> opcionales, entre todas las zapatas, diseñadas para una fuerza axial igual a una fracción de Pu (10 % por defecto, E.030).</li><li><b>Platea:</b> emparrillado de vigas sobre resortes de Winkler que solo trabajan a compresión; el espesor se obtiene por punzonamiento y cortante.</li>
+     <li><b>Verificaciones:</b> presión real con excentricidad biaxial, punzonamiento (αs 40/30/20), cortante a «d», flexión con acero mínimo 0.0018·b·h, anclaje recto o con gancho, asentamientos y distorsión angular.</li></ul>`],
+   ['resultados','7. Cómo leer los resultados',`<ul><li><b>Colores del plano:</b> verde azulado = aislada, ámbar = combinada, violeta = conectada, verde punteado = manual, rojo = no cumple o se traslapa.</li><li><b>Colorear por:</b> cambia el color de zapatas y áreas según carga, presión, asentamiento o índice de uso (escala de claro = bajo a oscuro = alto).</li>
+     <li><b>Selección:</b> al hacer clic en una zapata se muestran sus verificaciones y, en «Explicación de resultados», qué significa cada una con sus números.</li><li><b>Análisis de resultados:</b> indicadores generales y gráficos; cada gráfico tiene título con la conclusión, interpretación, recomendación y la referencia normativa.</li>
+     <li><b>Índice de uso:</b> demanda/capacidad. Bajo 60 % hay holgura (posible optimización); entre 70 y 100 % el diseño es eficiente; sobre 100 % no cumple.</li><li><b>Cuadro de zapatas:</b> agrupa las zapatas iguales en tipos Z-1, Z-2… «c/gancho» indica que las barras terminan con gancho de 90°.</li></ul>`],
+   ['laminas','8. Láminas del expediente',`<p>Botón <b>Láminas del expediente</b>. Completa el rótulo (proyecto, propietario, ubicación, profesional, CIP, fecha) y la escala. Se generan:</p><ul><li><b>E-01</b> Planta de cimentación: ejes, cotas, zapatas acotadas a ejes, linderos, nivel de fondo, cuadros de zapatas, vigas y cimientos corridos, especificaciones técnicas y rótulo.</li>
+     <li><b>E-02 en adelante</b> Detalles: corte típico de cada tipo de zapata con su acero, elevación y sección de cada viga, cortes de cimiento corrido y platea.</li></ul><p><b>Descargar DXF</b> genera un archivo para AutoCAD en milímetros con capas separadas (EJES, ZAPATAS, VIGAS, ACERO, COTAS, TEXTOS, CUADROS, ROTULO…). <b>Imprimir / guardar PDF</b> usa tamaño A1 horizontal: en el cuadro de impresión elige «Guardar como PDF».</p>
+     <p>Revisa y completa las láminas antes de firmarlas: el responsable del diseño es el ingeniero.</p>`],
+   ['planilla','9. Planilla de acero y metrados',`<p>Debajo de los cuadros: <b>Planilla de acero</b> (cada barra por elemento, con número, longitud y peso, y resumen por diámetro) y <b>Metrados</b> (excavación, relleno, eliminación, solado, concreto, encofrado y acero). Se descargan en CSV para Excel; «Copiar para Partida» los deja listos para pegar en el presupuesto.</p>`],
+   ['tresd','10. Vista 3D y visor de resultados',`<p><b>Resultados (tipo SAFE):</b> mapas de contorno escalonados de presión del suelo, asentamiento y, en platea, momentos M11 y M22 por cara, con isolíneas, valor bajo el cursor, relación de punzonamiento en cada columna (verde ≤ 0.85, amarillo hasta 1.00, rojo > 1.00) y diagramas de momento en vigas de conexión y franjas de la platea. Puedes elegir la combinación de servicio o la envolvente y guardar la imagen.</p><p>Botón <b>Vista 3D</b>: arrastra para girar, clic derecho o Shift + arrastrar para desplazar, rueda para zoom y clic para ver datos. Activa <b>Acero</b> para ver las mallas y estribos dentro del concreto translúcido. El selector «Color» aplica los mismos mapas que el plano. Activa <b>Deformada</b> para ver los asentamientos exagerados (×50 a ×1000); en platea se dibuja la superficie deformada coloreada. «Guardar imagen» descarga un PNG. Necesita internet la primera vez que se abre.</p>`],
+   ['pestanas','11. Otras pestañas',`<p><b>Zapata aislada, combinada, conectada y cimiento corrido:</b> diseñan un elemento individual con su memoria de cálculo paso a paso y su gráfico, útiles para verificar o documentar un caso. <b>Capacidad portante:</b> estimación preliminar con Meyerhof y Vesić; el botón «Usar como σt» la pasa a los datos generales (el valor de diseño debe ser el del EMS).</p>`],
+   ['limites','12. Alcances y limitaciones',`<ul><li>Las cargas y los parámetros del suelo (σt, Es, ks, Cc) son responsabilidad del usuario y deben salir del análisis estructural y del EMS.</li><li>Las combinadas se generan por traslape de dos columnas alineadas; para más columnas o no alineadas, dibuja una zapata manual.</li>
+     <li>Las zapatas de esquina con dos vigas se resuelven de forma conservadora y conviene verificarlas.</li><li>No se consideran nivel freático ni suelos especiales (colapsables, expansivos, licuables).</li><li>Aplastamiento y deslizamiento se verifican solo en la pestaña de zapata aislada.</li>
+     <li>Los resultados se guardan en el navegador del equipo; usa «Guardar» para tener un archivo del proyecto.</li></ul>`],
+   ['faq','13. Preguntas frecuentes',`<p><b>¿Por qué una zapata sale en rojo?</b> Haz clic en ella: la tabla indica qué verificación no cumple y la explicación te dice cómo corregirla.</p><p><b>¿Por qué mi zapata de lindero tiene viga?</b> Porque no puede centrarse bajo la columna; sin viga, la presión se concentraría en el borde.</p>
+     <p><b>¿Por qué el acero es igual en todas?</b> En zapatas suele gobernar el acero mínimo 0.0018·b·h.</p><p><b>¿Cómo uno dos zapatas que se traslapan?</b> Con la herramienta ▭ Zapata, dibuja un rectángulo que cubra ambas columnas.</p>
+     <p><b>¿Por qué no descarga el DXF en la vista de Claude?</b> Ese visor bloquea descargas; en tu sitio web funciona normalmente.</p>`]];
+  el.innerHTML=`<div class="man"><aside class="mannav"><b>Manual de uso</b>${S.map(([id,t])=>`<a href="#man-${id}">${t}</a>`).join('')}<button id="manPrint" style="margin-top:10px">Imprimir manual</button></aside>
+    <article class="mantxt"><h2>Manual de uso de Base Viva</h2><p class="grsub">Diseño de cimentaciones superficiales · E.060 · E.050 · E.030</p>${S.map(([id,t,h])=>`<section id="man-${id}"><h3>${t}</h3>${h}</section>`).join('')}</article></div>`;
+  $('manPrint').onclick=()=>window.print();
+  el.querySelectorAll('.mannav a').forEach(a=>a.onclick=e=>{e.preventDefault();$(a.getAttribute('href').slice(1)).scrollIntoView({behavior:'smooth',block:'start'});});}
+
+/* ===================== VISOR DE RESULTADOS (tipo SAFE / ETABS) ===================== */
+const SAFEP=['#2b3a9b','#2350c8','#1e6be2','#1f8fe8','#29b1e0','#3fc6b8','#69cf7f','#a3d54b','#d8d63a','#f4c02c','#f38f24','#e4561d','#c42a1c'];
+let RS=null;
+function resCampos(){const f={pres:['Presión del suelo (servicio)','kg/cm²'],asent:['Asentamiento','cm']};
+  if(PT&&PT.A){f.Mxb=['Momento M11 (X) · cara inferior','t·m/m'];f.Mxt=['Momento M11 (X) · cara superior','t·m/m'];f.Myb=['Momento M22 (Y) · cara inferior','t·m/m'];f.Myt=['Momento M22 (Y) · cara superior','t·m/m'];}
+  return f;}
+function resCombos(){const z=ZP.find(q=>q.r&&q.r.serv);const n=z?z.r.serv.map(s=>s.n):['D + L'];return['Envolvente (máximo)',...n];}
+// valor del campo en (x,y) del plano, o null
+function resValor(x,y,campo,ci){
+  if(PT&&PT.R){const R=PT.R;if(x<R.x0||x>R.x1||y<R.y0||y>R.y1)return null;
+    const arr=campo==='pres'?PT.A.q:campo==='asent'?PT.A.w:PT.A.env[campo];const f=campo==='pres'?0.1:campo==='asent'?100:1;
+    const u=(x-R.x0)/PT.dx,v=(y-R.y0)/PT.dy,i=Math.min(PT.nx-1,Math.max(0,Math.floor(u))),j=Math.min(PT.ny-1,Math.max(0,Math.floor(v))),a=u-i,b=v-j;
+    const n=(p,q)=>arr[PT.nid(p,q)];return f*((1-a)*(1-b)*n(i,j)+a*(1-b)*n(i+1,j)+(1-a)*b*n(i,j+1)+a*b*n(i+1,j+1));}
+  for(const z of ZP){const R=z.R;if(x<R.x0||x>R.x1||y<R.y0||y>R.y1)continue;
+    if(campo==='asent')return z.asent?z.asent.s*100:0;
+    const lx=x-(R.x0+R.x1)/2,ly=y-(R.y0+R.y1)/2,A=RW(R)*RH(R);
+    if(z.r&&z.r.serv){const ss=ci>0?[z.r.serv[ci-1]].filter(Boolean):z.r.serv;let m=0;for(const s of ss)if(s.cp.ok)m=Math.max(m,Math.max(0,s.cp.a+s.cp.b*lx+s.cp.c*ly));return m/10;}
+    if(z.esq)return z.esq.q/10;if(z.tipo==='Conectada'&&z.r)return z.r.q1/10;return 0;}
+  for(const m of MU){const R=m.R;if(x>=R.x0&&x<=R.x1&&y>=R.y0&&y<=R.y1)return campo==='pres'?m.r.qs/10:null;}
+  return null;}
+function resAbrir(){let ov=$('resov');if(!ov){ov=document.createElement('div');ov.id='resov';document.body.appendChild(ov);}
+  const C=resCampos(),K=resCombos();RS=RS||{campo:'pres',ci:0,val:true,iso:true,punz:true,diag:true,ejes:true,niv:12};if(!C[RS.campo])RS.campo='pres';
+  ov.innerHTML=`<div class="lamtb"><b style="font-size:15px">Resultados</b>
+    <select id="rsCampo">${Object.entries(C).map(([k,[t]])=>`<option value="${k}"${RS.campo===k?' selected':''}>${t}</option>`).join('')}</select>
+    <select id="rsComb"${PT?' disabled title="La platea muestra la envolvente"':''}>${K.map((t,i)=>`<option value="${i}"${RS.ci===i?' selected':''}>${esc(t)}</option>`).join('')}</select>
+    <label class="f" style="width:auto;flex-direction:row;align-items:center;gap:5px">Niveles<select id="rsNiv">${[6,8,10,12,13].map(n=>`<option${RS.niv===n?' selected':''}>${n}</option>`).join('')}</select></label>
+    ${[['val','Valores'],['iso','Isolíneas'],['punz','Punzonamiento'],['diag','Diagramas'],['ejes','Ejes']].map(([k,t])=>`<label class="chk" style="margin:0"><input type="checkbox" data-rs="${k}"${RS[k]?' checked':''}>${t}</label>`).join('')}
+    <button id="rsFit">Encuadrar</button><button id="rsPng">Guardar imagen</button><button id="rsX">Cerrar</button></div>
+    <div id="rsbox"><canvas id="rscv"></canvas><div id="rsleg"></div><div id="rsread"></div><div id="rsnota"></div></div>`;
+  $('rsX').onclick=()=>ov.remove();
+  $('rsCampo').onchange=e=>{RS.campo=e.target.value;resDibujar();};$('rsComb').onchange=e=>{RS.ci=+e.target.value;resDibujar();};$('rsNiv').onchange=e=>{RS.niv=+e.target.value;resDibujar();};
+  ov.querySelectorAll('[data-rs]').forEach(i=>i.onchange=()=>{RS[i.dataset.rs]=i.checked;resDibujar();});
+  $('rsFit').onclick=()=>{RS.v=null;resDibujar();};
+  $('rsPng').onclick=()=>{const a=document.createElement('a');a.href=$('rscv').toDataURL('image/png');a.download=`resultados-${RS.campo}-base-viva.png`;a.click();};
+  const cv=$('rscv');let drag=null;
+  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY};});
+  cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
+    if(drag&&RS.v){RS.v.cx-=(e.clientX-drag.x)/RS.v.s;RS.v.cy+=(e.clientY-drag.y)/RS.v.s;drag={x:e.clientX,y:e.clientY};resDibujar();return;}
+    if(!RS.v)return;const x=(px-RS.v.W/2)/RS.v.s+RS.v.cx,y=RS.v.cy-(py-RS.v.H/2)/RS.v.s,val=resValor(x,y,RS.campo,RS.ci);const C2=resCampos()[RS.campo];
+    $('rsread').textContent=`X = ${F(x)} m · Y = ${F(y)} m${val!=null?` · ${C2[0]}: ${F(val,C2[1]==='kg/cm²'?3:2)} ${C2[1]}`:''}`;});
+  cv.addEventListener('pointerup',()=>drag=null);
+  cv.addEventListener('wheel',e=>{e.preventDefault();if(!RS.v)return;const r=cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,x=(px-RS.v.W/2)/RS.v.s+RS.v.cx,y=RS.v.cy-(py-RS.v.H/2)/RS.v.s;
+    RS.v.s=Math.max(5,Math.min(500,RS.v.s*(e.deltaY<0?1.15:1/1.15)));RS.v.cx=x-(px-RS.v.W/2)/RS.v.s;RS.v.cy=y+(py-RS.v.H/2)/RS.v.s;resDibujar();},{passive:false});
+  new ResizeObserver(()=>resDibujar()).observe($('rsbox'));resDibujar();}
+
+function resDibujar(){const cv=$('rscv'),box=$('rsbox');if(!cv||!box)return;const W=box.clientWidth,H=box.clientHeight;if(!W||!H)return;
+  const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+  const byId=Object.fromEntries(PL.cols.map(q=>[q.id,q])),C=resCampos()[RS.campo];
+  const regs=PT&&PT.R?[PT.R]:[...ZP.map(z=>z.R),...MU.map(m=>m.R)];const pts=regs.flatMap(R=>[[R.x0,R.y0],[R.x1,R.y1]]);PL.cols.forEach(q=>pts.push([q.x,q.y]));
+  if(!pts.length)return;const xa=Math.min(...pts.map(p=>p[0]))-1.2,xb=Math.max(...pts.map(p=>p[0]))+1.2,ya=Math.min(...pts.map(p=>p[1]))-1.2,yb=Math.max(...pts.map(p=>p[1]))+1.2;
+  if(!RS.v||RS.v.W!==W||RS.v.H!==H){const s=Math.min((W-150)/(xb-xa),(H-40)/(yb-ya));RS.v=RS.v&&RS.v.W?{...RS.v,W,H}:{cx:(xa+xb)/2+60/s,cy:(ya+yb)/2,s,W,H};}
+  const V=RS.v,X=x=>W/2+(x-V.cx)*V.s,Y=y=>H/2-(y-V.cy)*V.s;
+  c.fillStyle='#ffffff';c.fillRect(0,0,W,H);
+  // muestreo del campo
+  const malla=[];let mn=1e9,mx=-1e9;
+  const muestra=R=>{const nx=Math.max(6,Math.min(80,Math.round(RW(R)*V.s/5))),ny=Math.max(6,Math.min(80,Math.round(RH(R)*V.s/5)));const v=new Float64Array((nx+1)*(ny+1));
+    for(let i=0;i<=nx;i++)for(let j=0;j<=ny;j++){const x=R.x0+RW(R)*i/nx,y=R.y0+RH(R)*j/ny;let val=resValor(Math.min(R.x1-1e-6,Math.max(R.x0+1e-6,x)),Math.min(R.y1-1e-6,Math.max(R.y0+1e-6,y)),RS.campo,RS.ci);if(val==null)val=NaN;v[i*(ny+1)+j]=val;if(isFinite(val)){mn=Math.min(mn,val);mx=Math.max(mx,val);}}
+    malla.push({R,nx,ny,v});};
+  regs.forEach(muestra);
+  if(!(mx>mn)){mx=mn+1e-6;}const nl=RS.niv,paso=(mx-mn)/nl,cols=Array.from({length:nl},(_,k)=>SAFEP[Math.round(k*(SAFEP.length-1)/Math.max(1,nl-1))]);
+  const colorDe=v=>cols[Math.max(0,Math.min(nl-1,Math.floor((v-mn)/paso-1e-9)))];
+  // relleno por celdas (niveles escalonados)
+  for(const m of malla){const {R,nx,ny,v}=m,dx=RW(R)/nx,dy=RH(R)/ny;
+    for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const q=[v[i*(ny+1)+j],v[(i+1)*(ny+1)+j],v[i*(ny+1)+j+1],v[(i+1)*(ny+1)+j+1]].filter(isFinite);if(!q.length)continue;const val=q.reduce((a,b)=>a+b)/q.length;
+      c.fillStyle=colorDe(val);c.fillRect(X(R.x0+i*dx)-0.3,Y(R.y0+(j+1)*dy)-0.3,dx*V.s+0.8,dy*V.s+0.8);}}
+  // isolíneas (marching squares)
+  if(RS.iso){c.strokeStyle='rgba(20,30,40,.55)';c.lineWidth=0.8;
+    for(const m of malla){const {R,nx,ny,v}=m,dx=RW(R)/nx,dy=RH(R)/ny,g=(i,j)=>v[i*(ny+1)+j];
+      for(let k=1;k<nl;k++){const L=mn+k*paso;c.beginPath();
+        for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const a=g(i,j),b=g(i+1,j),d=g(i,j+1),e=g(i+1,j+1);if(![a,b,d,e].every(isFinite))continue;
+          const P=[];const it=(p,q,x1,y1,x2,y2)=>{if((p<L)!==(q<L)){const t=(L-p)/(q-p);P.push([x1+(x2-x1)*t,y1+(y2-y1)*t]);}};
+          const x0=R.x0+i*dx,y0=R.y0+j*dy;it(a,b,x0,y0,x0+dx,y0);it(b,e,x0+dx,y0,x0+dx,y0+dy);it(d,e,x0,y0+dy,x0+dx,y0+dy);it(a,d,x0,y0,x0,y0+dy);
+          for(let p=0;p+1<P.length;p+=2){c.moveTo(X(P[p][0]),Y(P[p][1]));c.lineTo(X(P[p+1][0]),Y(P[p+1][1]));}}
+        c.stroke();}}}
+  // contornos de elementos
+  c.strokeStyle='#1d2327';c.lineWidth=1.4;regs.forEach(R=>c.strokeRect(X(R.x0),Y(R.y1),RW(R)*V.s,RH(R)*V.s));
+  c.strokeStyle='#6b5a44';c.lineWidth=1;VG.forEach(v=>{c.setLineDash(v.tipo==='VA'?[4,3]:[]);c.strokeRect(X(v.R.x0),Y(v.R.y1),RW(v.R)*V.s,RH(v.R)*V.s);});c.setLineDash([]);
+  // ejes
+  if(RS.ejes){c.font='600 12px system-ui';c.textAlign='center';PL.ejesX.forEach(e=>{c.strokeStyle='#9aa3a6';c.setLineDash([10,4,2,4]);c.beginPath();c.moveTo(X(e.p),Y(yb));c.lineTo(X(e.p),Y(ya));c.stroke();c.setLineDash([]);
+      c.fillStyle='#fff';c.beginPath();c.arc(X(e.p),Y(yb)-12,11,0,7);c.fill();c.strokeStyle='#3a464a';c.stroke();c.fillStyle='#1d2327';c.fillText(e.n,X(e.p),Y(yb)-8);});
+    PL.ejesY.forEach(e=>{c.strokeStyle='#9aa3a6';c.setLineDash([10,4,2,4]);c.beginPath();c.moveTo(X(xa),Y(e.p));c.lineTo(X(xb),Y(e.p));c.stroke();c.setLineDash([]);
+      c.fillStyle='#fff';c.beginPath();c.arc(X(xa)-12,Y(e.p),11,0,7);c.fill();c.strokeStyle='#3a464a';c.stroke();c.fillStyle='#1d2327';c.fillText(e.n,X(xa)-12,Y(e.p)+4);});}
+  // columnas
+  c.fillStyle='#3d474b';PL.cols.forEach(q=>c.fillRect(X(q.x-q.cx/2),Y(q.y+q.cy/2),q.cx*V.s,q.cy*V.s));
+  // diagramas: vigas de conexión y franjas de la platea
+  const pDiag=(pts,esc,colF,colL)=>{if(pts.length<2)return;c.beginPath();pts.forEach((p,i)=>{const sx=X(p.x+p.nx*p.m*esc),sy=Y(p.y+p.ny*p.m*esc);i?c.lineTo(sx,sy):c.moveTo(sx,sy);});
+    for(let i=pts.length-1;i>=0;i--)c.lineTo(X(pts[i].x),Y(pts[i].y));c.closePath();c.fillStyle=colF;c.fill();c.beginPath();pts.forEach((p,i)=>{const sx=X(p.x+p.nx*p.m*esc),sy=Y(p.y+p.ny*p.m*esc);i?c.lineTo(sx,sy):c.moveTo(sx,sy);});c.strokeStyle=colL;c.lineWidth=1.3;c.stroke();};
+  const etiq=(x,y,t,col)=>{c.font='600 11px system-ui';c.textAlign='center';const w=c.measureText(t).width+8;c.fillStyle='rgba(255,255,255,.9)';c.fillRect(X(x)-w/2,Y(y)-9,w,15);c.fillStyle=col;c.fillText(t,X(x),Y(y)+2);};
+  if(RS.diag){const vc=VG.filter(v=>v.tipo==='VC'&&v.v);const Mm=Math.max(1e-6,...vc.map(v=>Math.max(v.v.Mn,v.v.Mp)));
+    vc.forEach(v=>{const a=byId[v.cols[0]],b=byId[v.cols[1]];if(!a||!b)return;const L=Math.hypot(b.x-a.x,b.y-a.y),ux=(b.x-a.x)/L,uy=(b.y-a.y)/L,nx=-uy,ny=ux,hor=Math.abs(ux)>0.5,c1s=hor?a.cx:a.cy,esc=0.9/Mm;
+      const ss=v.v.ss,top=[],bot=[];for(let i=0;i<ss.length;i+=Math.max(1,Math.floor(ss.length/120))){const s=ss[i]-c1s/2,x=a.x+ux*s,y=a.y+uy*s;top.push({x,y,nx,ny,m:-v.v.Mmin[i]});bot.push({x,y,nx:-nx,ny:-ny,m:v.v.Mmax[i]});}
+      pDiag(top,esc,'rgba(196,42,28,.30)','#c42a1c');pDiag(bot,esc,'rgba(35,80,200,.25)','#2350c8');
+      const im=top.reduce((p,q)=>q.m>p.m?q:p);etiq(im.x+nx*im.m*esc,im.y+ny*im.m*esc+0.12,`${v.lab} M− ${F(v.v.Mn,1)}`,'#c42a1c');});
+    if(PT&&PT.A){const env=PT.A.env;let Mm2=1e-6;['Mxb','Mxt','Myb','Myt'].forEach(k=>{for(const q of env[k])Mm2=Math.max(Mm2,q);});const esc=Math.min(PT.dx,PT.dy)*1.6/Mm2;
+      const fran=(eje,dir)=>{const pts1=[],pts2=[];if(dir==='x'){const j=Math.round((eje-PT.R.y0)/PT.dy);if(j<0||j>PT.ny)return;for(let i=0;i<=PT.nx;i++){const id=PT.nid(i,j),x=PT.R.x0+i*PT.dx;pts1.push({x,y:eje,nx:0,ny:1,m:env.Mxt[id]});pts2.push({x,y:eje,nx:0,ny:-1,m:env.Mxb[id]});}}
+        else{const i=Math.round((eje-PT.R.x0)/PT.dx);if(i<0||i>PT.nx)return;for(let j=0;j<=PT.ny;j++){const id=PT.nid(i,j),y=PT.R.y0+j*PT.dy;pts1.push({x:eje,y,nx:-1,ny:0,m:env.Myt[id]});pts2.push({x:eje,y,nx:1,ny:0,m:env.Myb[id]});}}
+        pDiag(pts1,esc,'rgba(196,42,28,.28)','#c42a1c');pDiag(pts2,esc,'rgba(35,80,200,.22)','#2350c8');};
+      if(RS.campo.startsWith('Mx')||RS.campo==='pres'||RS.campo==='asent')PL.ejesY.forEach(e=>fran(e.p,'x'));if(RS.campo.startsWith('My'))PL.ejesX.forEach(e=>fran(e.p,'y'));}}
+  // valores
+  if(RS.val){c.font='600 11px system-ui';c.textAlign='center';const dec=C[1]==='kg/cm²'?2:C[1]==='cm'?2:1;
+    if(PT&&PT.R){PL.cols.forEach(q=>{const v=resValor(q.x,q.y,RS.campo,RS.ci);if(v!=null)etiq(q.x,q.y-q.cy/2-0.28,F(v,dec),'#1d2327');});}
+    else ZP.forEach(z=>{let best=-1e9,bx=0,by=0;const R=z.R;for(let i=0;i<=8;i++)for(let j=0;j<=8;j++){const x=R.x0+RW(R)*(0.02+0.96*i/8),y=R.y0+RH(R)*(0.02+0.96*j/8),v=resValor(x,y,RS.campo,RS.ci);if(v!=null&&v>best){best=v;bx=x;by=y;}}
+      if(best>-1e9){c.fillStyle='#1d2327';c.beginPath();c.arc(X(bx),Y(by),2.5,0,7);c.fill();etiq((R.x0+R.x1)/2,R.y0+RH(R)*0.18,`${z.lab} máx ${F(best,dec)}`,'#1d2327');}});}
+  // punzonamiento (estilo SAFE: relación en cada columna)
+  if(RS.punz){const rat={};ZP.forEach(z=>{if(z.r&&z.r.ch&&z.r.ch.pz)z.r.ch.pz.forEach(p=>rat[p.n]=p.ratio);});if(PT&&PT.A)PT.A.pz.forEach(p=>rat[p.n]=p.ratio);
+    c.font='700 11px system-ui';c.textAlign='center';PL.cols.forEach(q=>{const r=rat[q.n];if(r==null)return;const t=F(r,2),w=c.measureText(t).width+10,x=X(q.x+q.cx/2)+w/2+3,y=Y(q.y+q.cy/2)-2;
+      c.fillStyle=r>1?'#c42a1c':r>0.85?'#f4c02c':'#3fb36a';c.fillRect(x-w/2,y-10,w,15);c.strokeStyle='#1d2327';c.lineWidth=0.8;c.strokeRect(x-w/2,y-10,w,15);c.fillStyle=r>0.85&&r<=1?'#1d2327':'#fff';c.fillText(t,x,y+1.5);});}
+  // leyenda escalonada
+  $('rsleg').innerHTML=`<div class="rslt">${esc(C[0])}<br><span>${esc(C[1])}${!PT&&RS.campo==='pres'?' · '+esc(resCombos()[RS.ci]):''}</span></div>`+
+    cols.map((col,k)=>({col,a:mn+k*paso,b:mn+(k+1)*paso})).reverse().map(t=>`<div class="rsli"><i style="background:${t.col}"></i>${F(t.b,C[1]==='cm'||C[1]==='kg/cm²'?2:1)}</div>`).join('')+`<div class="rsli"><i style="background:none;border:0"></i>${F(mn,C[1]==='cm'||C[1]==='kg/cm²'?2:1)}</div>`+
+    (RS.punz?`<div class="rslt" style="margin-top:10px">Punzonamiento<br><span>Vu / φVc</span></div><div class="rsli"><i style="background:#3fb36a"></i>≤ 0.85</div><div class="rsli"><i style="background:#f4c02c"></i>0.85 – 1.00</div><div class="rsli"><i style="background:#c42a1c"></i>> 1.00</div>`:'')+
+    (RS.diag&&(VG.some(v=>v.tipo==='VC')||PT)?`<div class="rslt" style="margin-top:10px">Diagramas de momento</div><div class="rsli"><i style="background:rgba(196,42,28,.5)"></i>M− (tracción arriba)</div><div class="rsli"><i style="background:rgba(35,80,200,.45)"></i>M+ (tracción abajo)</div>`:'');
+  const txt={pres:'Presión de contacto suelo–cimentación. En zapatas rígidas varía linealmente por la excentricidad; la platea muestra la envolvente del análisis sobre resortes. Compárala con σn y con el incremento por sismo.',
+    asent:PT?'Descenso de cada punto de la platea (envolvente de servicio). Las diferencias entre columnas definen la distorsión angular.':'Asentamiento de cada zapata (rígida: desciende de forma uniforme). Las diferencias entre zapatas vecinas definen la distorsión angular.',
+    Mxb:'Momento por metro que tracciona la cara inferior en la dirección X: define el acero inferior paralelo a X.',Mxt:'Momento por metro que tracciona la cara superior en X (entre columnas): define el acero superior paralelo a X.',
+    Myb:'Momento por metro que tracciona la cara inferior en la dirección Y.',Myt:'Momento por metro que tracciona la cara superior en la dirección Y.'};
+  $('rsnota').textContent=txt[RS.campo]||'';}
 
 /* ---- Orquestación ---- */
-const renders={pla:renderPla,ais:renderAis,com:renderCom,con:renderCon,cor:renderCor,sue:renderSue};
+const renders={man:renderMan,pla:renderPla,ais:renderAis,com:renderCom,con:renderCon,cor:renderCor,sue:renderSue};
 let active='pla';
 function renderAll(){const g=G();$('snv').textContent=`${F(g.sn)} t/m² = ${F(g.sn/10,2)} kg/cm²`;
   try{renders[active]();}catch(e){$('r_'+active).innerHTML=`<div class="err">Error de cálculo: ${e.message}</div>`;console.error(e);}
