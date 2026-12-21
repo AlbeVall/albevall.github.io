@@ -80,6 +80,8 @@ button.pri{background:var(--ac);color:#fff;border-color:var(--ac)}button.sm{font
 #lamov{position:fixed;inset:0;background:#e6e8e4;z-index:50;overflow:auto;padding:12px 16px}
 .lamtb{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.lamtb select{font:inherit;padding:5px;border-radius:5px;border:1px solid var(--ln)}
 .lamrot{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.lamrot input,.lamrot select{font:inherit;font-size:13px;padding:4px 6px;border:1px solid var(--ln);border-radius:5px;width:100%}
+#v3dov{position:fixed;inset:0;background:#e6e8e4;z-index:50;padding:12px 16px;display:flex;flex-direction:column;gap:10px}#v3dbox{position:relative;flex:1;min-height:300px;border-radius:10px;overflow:hidden;background:#f4f6f3;box-shadow:0 2px 10px rgba(0,0,0,.12)}#v3dcv{position:absolute;inset:0}#v3dcv canvas{display:block;touch-action:none}
+#v3dinfo{position:absolute;left:12px;top:12px;background:#fff;border:1px solid var(--ln);border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.5;max-width:340px;box-shadow:0 2px 8px rgba(0,0,0,.1)}#v3dmsg{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);pointer-events:none}.v3dhelp{position:absolute;right:12px;bottom:10px;font-size:12px;color:var(--mut);background:rgba(255,255,255,.8);padding:3px 8px;border-radius:6px}
 #lamview svg{width:100%;max-width:none;height:auto;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.15)}#lamprint{display:none}
 @page lam{size:841mm 594mm;margin:0}
 @media print{body.lamon>*:not(#lamov){display:none!important}body.lamon #lamov{position:static;padding:0;background:#fff;overflow:visible}body.lamon .lamtb,body.lamon .lamrot,body.lamon #lamview{display:none!important}body.lamon #lamprint{display:block!important}.lampg{page:lam;break-after:page;width:841mm;height:594mm}.lampg svg{width:841mm;height:594mm;max-width:none}}
@@ -1299,7 +1301,7 @@ function renderPla(){
     $('i_pla').innerHTML=`<div class="card"><h3>Herramientas</h3><div class="tools">
       <button class="tb on" data-tool="sel" title="Seleccionar, mover zapatas y desplazar la vista">↖ Seleccionar</button><button class="tb" data-tool="col" title="Clic en el plano para poner una columna">＋ Columna</button>
       <button class="tb" data-tool="muro" title="Arrastra a lo largo de un eje para dibujar un muro con cimiento corrido">▬ Muro</button><button class="tb" data-tool="zap" title="Arrastra un rectángulo que cubra una o más columnas">▭ Zapata</button><button class="tb" data-tool="del" title="Clic para borrar">✕ Borrar</button></div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button id="plDis" class="pri">Diseñar todo</button><button id="plFitB">Encuadrar</button><button id="plLam" class="pri">Láminas del expediente</button></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button id="plDis" class="pri">Diseñar todo</button><button id="plFitB">Encuadrar</button><button id="plLam" class="pri">Láminas del expediente</button><button id="pl3d" class="pri">Vista 3D</button></div>
       <label class="chk" style="margin-top:8px"><input type="checkbox" id="plVerAs">Mostrar asentamientos en el plano</label>
       <div id="plmsg" class="wl" hidden style="margin:8px 0 0"></div></div>
       <div class="card"><h3>Selección</h3><div id="plside"></div></div>
@@ -1336,7 +1338,7 @@ function renderPla(){
       <div id="plwarn" style="margin-top:12px"></div><div id="pltab" style="margin-top:12px"></div>`;
     document.querySelectorAll('.tb').forEach(b=>b.onclick=()=>{plTool=b.dataset.tool;document.querySelectorAll('.tb').forEach(x=>x.classList.toggle('on',x===b));$('plcv').style.cursor=plTool==='sel'?'default':'crosshair';});
     $('plDis').onclick=()=>{plUpdate(true);plMsg('Planta rediseñada.');};$('plFitB').onclick=()=>{plFit();plDraw();};$('plImp').onclick=plImportarSimple;$('plImpE').onclick=plImportarETABS;
-    $('plLam').onclick=()=>lamAbrir();$('plVerAs').onchange=e=>{plVerAs=e.target.checked;plDraw();};
+    $('plLam').onclick=()=>lamAbrir();$('pl3d').onclick=()=>v3dAbrir();$('plVerAs').onchange=e=>{plVerAs=e.target.checked;plDraw();};
     $('plGen').onclick=()=>{if(PL.cols.length&&!confirmar())return;plGenerar(PL);plSel=null;plUpdate(true);plFit();plDraw();};
     const set=(id,fn)=>{const e=$(id);if(e)e.onchange=()=>{fn(e);plUpdate(true);};};
     ['gx','gy'].forEach(k=>$('pl_'+k).onchange=e=>{PL[k]=e.target.value;plSave();});
@@ -1535,6 +1537,107 @@ function lamAbrir(){let ov=$('lamov');
   $('lamDxf').onclick=()=>{const b=new Blob([lamDXF(LAMS)],{type:'application/dxf'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='laminas-cimentacion-base-viva.dxf';a.click();};
   $('lamPdf').onclick=()=>{$('lamprint').innerHTML=LAMS.map(h=>`<div class="lampg">${lamSVG(h.L)}</div>`).join('');window.print();};
   document.body.classList.add('lamon');pintar();}
+
+/* ===================== VISTA 3D (Three.js r128, se carga al abrir) ===================== */
+const THREE_URL='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+let V3D=null;
+function cargarThree(){return new Promise((ok,mal)=>{if(window.THREE)return ok();const s=document.createElement('script');s.src=THREE_URL;s.onload=()=>ok();s.onerror=()=>mal(new Error('No se pudo cargar la librería 3D (revisa tu conexión a internet).'));document.head.appendChild(s);});}
+function v3dAbrir(){let ov=$('v3dov');if(!ov){ov=document.createElement('div');ov.id='v3dov';document.body.appendChild(ov);}
+  const op=V3D&&V3D.op||{acero:false,terreno:true,ejes:true,etiq:true,cols:true};
+  ov.innerHTML=`<div class="lamtb"><b style="font-size:15px">Vista 3D de la cimentación</b>
+    ${[['acero','Acero'],['terreno','Terreno'],['ejes','Ejes'],['etiq','Etiquetas'],['cols','Columnas']].map(([k,t])=>`<label class="chk" style="margin:0"><input type="checkbox" data-v3="${k}"${op[k]?' checked':''}>${t}</label>`).join('')}
+    <button data-vw="iso">Isométrica</button><button data-vw="sup">Superior</button><button data-vw="fx">Frontal</button><button id="v3dPng">Guardar imagen</button><button id="v3dX">Cerrar</button></div>
+    <div id="v3dbox"><div id="v3dcv"></div><div id="v3dinfo" hidden></div><div id="v3dmsg">Cargando la vista 3D…</div>
+    <div class="v3dhelp">Arrastrar: girar · Clic derecho o Shift + arrastrar: desplazar · Rueda: zoom · Clic: ver datos</div></div>`;
+  $('v3dX').onclick=()=>{if(V3D){cancelAnimationFrame(V3D.raf);V3D.ren&&V3D.ren.dispose();}ov.remove();};
+  cargarThree().then(()=>{$('v3dmsg').remove();v3dConstruir(op);}).catch(e=>{$('v3dmsg').textContent=e.message;});}
+
+function v3dConstruir(op){
+  const T=window.THREE,box=$('v3dcv'),W=box.clientWidth||1000,H=box.clientHeight||620,g=G(),Df=g.Df,rec=g.rec/100;
+  const ren=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});ren.setPixelRatio(Math.min(2,window.devicePixelRatio||1));ren.setSize(W,H);ren.setClearColor(0xf4f6f3);box.innerHTML='';box.appendChild(ren.domElement);
+  const sc=new T.Scene(),cam=new T.PerspectiveCamera(40,W/H,0.05,500);
+  sc.add(new T.HemisphereLight(0xffffff,0x8a8070,0.85));const dl=new T.DirectionalLight(0xffffff,0.55);dl.position.set(8,20,12);sc.add(dl);
+  const byId=Object.fromEntries(PL.cols.map(c=>[c.id,c]));
+  // planta (x,y) → 3D (x, z vertical, -y)
+  const grupos={acero:new T.Group(),terreno:new T.Group(),ejes:new T.Group(),etiq:new T.Group(),cols:new T.Group()};Object.values(grupos).forEach(o=>sc.add(o));
+  const sel=[],conc=[];const col=c=>new T.Color(c);
+  const caja=(x0,x1,y0,y1,z0,z1,color,data,parent=sc,opac=1)=>{const geo=new T.BoxGeometry(Math.max(x1-x0,0.01),Math.max(z1-z0,0.01),Math.max(y1-y0,0.01));
+    const m=new T.Mesh(geo,new T.MeshStandardMaterial({color:col(color),roughness:0.85,metalness:0,transparent:true,opacity:opac}));m.userData.op0=opac;if(opac===1)conc.push(m);m.position.set((x0+x1)/2,(z0+z1)/2,-(y0+y1)/2);
+    const e=new T.LineSegments(new T.EdgesGeometry(geo),new T.LineBasicMaterial({color:0x1d2327,transparent:true,opacity:0.55}));m.add(e);parent.add(m);if(data){m.userData=data;sel.push(m);}return m;};
+  const linea=(pts,color,parent)=>{const geo=new T.BufferGeometry().setFromPoints(pts.map(p=>new T.Vector3(p[0],p[2],-p[1])));parent.add(new T.Line(geo,new T.LineBasicMaterial({color:col(color)})));};
+  const segs=(arr,color,parent)=>{const v=[];arr.forEach(([a,b])=>{v.push(a[0],a[2],-a[1],b[0],b[2],-b[1]);});const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(v,3));parent.add(new T.LineSegments(geo,new T.LineBasicMaterial({color:col(color)})));};
+  const texto=(s,x,y,z,parent,size=0.45,colr='#1d2327',fondo='rgba(255,255,255,.85)')=>{const cv=document.createElement('canvas'),cx=cv.getContext('2d');const f=48;cx.font=`700 ${f}px Arial`;const w=cx.measureText(s).width+24;cv.width=w;cv.height=f+20;
+    cx.font=`700 ${f}px Arial`;cx.fillStyle=fondo;cx.fillRect(0,0,w,f+20);cx.fillStyle=colr;cx.textBaseline='middle';cx.fillText(s,12,(f+20)/2);
+    const sp=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(cv),depthTest:false}));sp.scale.set(size*w/(f+20),size,1);sp.position.set(x,z,-y);sp.renderOrder=10;parent.add(sp);};
+  const pts=[];ZP.forEach(z=>pts.push([z.R.x0,z.R.y0],[z.R.x1,z.R.y1]));MU.forEach(m=>pts.push([m.R.x0,m.R.y0],[m.R.x1,m.R.y1]));if(PT&&PT.R)pts.push([PT.R.x0,PT.R.y0],[PT.R.x1,PT.R.y1]);PL.cols.forEach(c=>pts.push([c.x,c.y]));
+  if(!pts.length)pts.push([0,0],[5,5]);
+  const xa=Math.min(...pts.map(p=>p[0]))-1.5,xb=Math.max(...pts.map(p=>p[0]))+1.5,ya=Math.min(...pts.map(p=>p[1]))-1.5,yb=Math.max(...pts.map(p=>p[1]))+1.5;
+  // terreno (semitransparente) y niveles
+  {const tm=caja(xa,xb,ya,yb,-0.02,0,0xb8a888,null,grupos.terreno,0.28);tm.material.depthWrite=false;tm.renderOrder=-1;}
+  const gr=new T.GridHelper(Math.max(xb-xa,yb-ya),Math.round(Math.max(xb-xa,yb-ya)),0x9a8f78,0xc9c0ad);gr.position.set((xa+xb)/2,0.001,-(ya+yb)/2);gr.material.transparent=true;gr.material.opacity=0.35;grupos.terreno.add(gr);
+  texto(`N.T.N. ±0.00`,xa+0.2,yb,0.25,grupos.etiq,0.32,'#6d5d45');texto(`N.F.C. −${F(Df)}`,xa+0.2,yb,-Df,grupos.etiq,0.32,'#6d5d45');
+  // ejes
+  PL.ejesX.forEach(e=>{linea([[e.p,ya,0.01],[e.p,yb,0.01]],0x8b979b,grupos.ejes);texto(e.n,e.p,yb+0.5,0.05,grupos.ejes,0.55,'#1d2327','#fff');});
+  PL.ejesY.forEach(e=>{linea([[xa,e.p,0.01],[xb,e.p,0.01]],0x8b979b,grupos.ejes);texto(e.n,xa-0.5,e.p,0.05,grupos.ejes,0.55,'#1d2327','#fff');});
+  // linderos
+  [['izq',1],['der',1],['inf',0],['sup',0]].forEach(([k,v])=>{if(LN[k]==null)return;const p=LN[k];const P=v?[[p,ya,0],[p,yb,0],[p,yb,-Df-0.3],[p,ya,-Df-0.3],[p,ya,0]]:[[xa,p,0],[xb,p,0],[xb,p,-Df-0.3],[xa,p,-Df-0.3],[xa,p,0]];linea(P,0xb3261e,grupos.terreno);});
+  const ZC={Aislada:0x7fbcbc,Combinada:0xe9c27a,Conectada:0xa898d4,Excéntrica:0xe39a92,Manual:0x9cc58a};
+  const zb=-Df;// fondo de cimentación
+  // solado + zapatas
+  ZP.forEach(z=>{const R=z.R;caja(R.x0-0.05,R.x1+0.05,R.y0-0.05,R.y1+0.05,zb-0.10,zb,0xcfcfc8);
+    caja(R.x0,R.x1,R.y0,R.y1,zb,zb+z.h,(!z.ok||z.clash)?0xe39a92:ZC[z.tipo]||0x9cc58a,{t:'z',z});
+    texto(z.lab,(R.x0+R.x1)/2,(R.y0+R.y1)/2,zb+z.h+0.25,grupos.etiq,0.38);
+    // acero de la zapata
+    const r=z.r;const capa=(lay,dir,zz)=>{if(!lay)return;const s=lay.bar.s/100,ss=[];const X=dir==='x';const a0=X?R.y0+rec:R.x0+rec,a1=X?R.y1-rec:R.x1-rec;
+      for(let a=a0;a<=a1+1e-6;a+=s){if(X)ss.push([[R.x0+rec,a,zz],[R.x1-rec,a,zz]]);else ss.push([[a,R.y0+rec,zz],[a,R.y1-rec,zz]]);}segs(ss,0xa0521d,grupos.acero);};
+    if(r&&r.fX){capa(r.fX.bot,'x',zb+rec);capa(r.fY.bot,'y',zb+rec+0.016);capa(r.fX.top,'x',zb+z.h-rec);capa(r.fY.top,'y',zb+z.h-rec-0.016);}
+    else if(z.tipo==='Conectada'&&r&&r.ext){const b={bar:z.esq?z.bar:r.ext.bar},bl={bar:z.esq?z.bar:r.ext.lmin};const hor=RW(z.R)>=RH(z.R);capa(hor?b:bl,'x',zb+rec);capa(hor?bl:b,'y',zb+rec+0.016);}});
+  if(PT&&PT.R){const R=PT.R;caja(R.x0-0.05,R.x1+0.05,R.y0-0.05,R.y1+0.05,zb-0.10,zb,0xcfcfc8);caja(R.x0,R.x1,R.y0,R.y1,zb,zb+PT.h,PT.ok?0x7fbcbc:0xe39a92,{t:'p'});
+    texto(`PLATEA e = ${F(PT.h)}`,(R.x0+R.x1)/2,(R.y0+R.y1)/2,zb+PT.h+0.3,grupos.etiq,0.42);
+    const m=(lay,dir,zz)=>{const s=lay.base.s/100,ss=[];const X=dir==='x';for(let a=(X?R.y0:R.x0)+rec;a<=(X?R.y1:R.x1)-rec;a+=s)ss.push(X?[[R.x0+rec,a,zz],[R.x1-rec,a,zz]]:[[a,R.y0+rec,zz],[a,R.y1-rec,zz]]);segs(ss,0xa0521d,grupos.acero);};
+    m(PT.D.xb,'x',zb+rec);m(PT.D.yb,'y',zb+rec+0.016);m(PT.D.xt,'x',zb+PT.h-rec);m(PT.D.yt,'y',zb+PT.h-rec-0.016);}
+  // vigas de cimentación (fondo en el fondo de cimentación)
+  VG.forEach(v=>{const R=v.R;caja(R.x0,R.x1,R.y0,R.y1,zb,zb+v.h,v.ok?(v.tipo==='VC'?0xc4a27c:0xd9c4a3):0xe39a92,{t:'v',v});
+    const hor=RW(R)>RH(R);texto(v.lab,(R.x0+R.x1)/2,(R.y0+R.y1)/2,zb+v.h+0.2,grupos.etiq,0.32,'#7a4a1e');
+    const ss=[];const off=[[0.06,0.06],[v.b-0.06,0.06],[0.06,v.h-0.06],[v.b-0.06,v.h-0.06]];off.forEach(([o,zz])=>{if(hor)ss.push([[R.x0,R.y0+o,zb+zz],[R.x1,R.y0+o,zb+zz]]);else ss.push([[R.x0+o,R.y0,zb+zz],[R.x0+o,R.y1,zb+zz]]);});
+    const sE=(v.tipo==='VC'?v.v.sE:v.am.sE)/100,L=hor?RW(R):RH(R);for(let s=0.05;s<L;s+=sE){const a=(hor?R.x0:R.y0)+s;const p=hor?[[a,R.y0+0.04],[a,R.y1-0.04]]:[[R.x0+0.04,a],[R.x1-0.04,a]];
+      ss.push([[p[0][0],p[0][1],zb+0.04],[p[1][0],p[1][1],zb+0.04]],[[p[1][0],p[1][1],zb+0.04],[p[1][0],p[1][1],zb+v.h-0.04]],[[p[1][0],p[1][1],zb+v.h-0.04],[p[0][0],p[0][1],zb+v.h-0.04]],[[p[0][0],p[0][1],zb+v.h-0.04],[p[0][0],p[0][1],zb+0.04]]);}
+    segs(ss,0xa0521d,grupos.acero);});
+  // cimientos corridos, sobrecimiento y arranque de muro
+  MU.forEach(m=>{const R=m.R,w=PL.muros[m.i];caja(R.x0,R.x1,R.y0,R.y1,zb,zb+m.h,m.ok?0xd8cdb8:0xe39a92,{t:'m',m});
+    const t=w.t/2;const hor=m.hor;const Rw=hor?{x0:R.x0,x1:R.x1,y0:w.y0-t,y1:w.y0+t}:{x0:w.x0-t,x1:w.x0+t,y0:R.y0,y1:R.y1};
+    caja(Rw.x0-0.025,Rw.x1+0.025,Rw.y0-0.025,Rw.y1+0.025,zb+m.h,0.30,0xbdb5a6);caja(Rw.x0,Rw.x1,Rw.y0,Rw.y1,0.30,1.20,0xc98f6a,null,grupos.cols,0.9);
+    texto(m.lab,(R.x0+R.x1)/2,(R.y0+R.y1)/2,zb+m.h+0.25,grupos.etiq,0.32,'#6d5d45');});
+  // columnas (arranque hasta +1.20)
+  PL.cols.forEach(c=>{const z=ZP.find(q=>q.cols.includes(c.id));const zt=z?zb+z.h:PT?zb+PT.h:zb;caja(c.x-c.cx/2,c.x+c.cx/2,c.y-c.cy/2,c.y+c.cy/2,zt,1.2,0x6b7579,{t:'c',c},grupos.cols);
+    texto(c.n,c.x,c.y,1.45,grupos.etiq,0.3,'#3a464a');});
+  // cámara y control orbital propio
+  const tgt=new T.Vector3((xa+xb)/2,-Df/2,-(ya+yb)/2),span=Math.max(xb-xa,yb-ya);
+  const st={th:-0.75,ph:0.95,r:span*1.25,tgt};
+  const aplicar=()=>{st.ph=Math.max(0.05,Math.min(Math.PI/2-0.01,st.ph));const s=Math.sin(st.ph);cam.position.set(st.tgt.x+st.r*s*Math.sin(st.th),st.tgt.y+st.r*Math.cos(st.ph),st.tgt.z+st.r*s*Math.cos(st.th));cam.lookAt(st.tgt);pedir();};
+  let pend=false;const pedir=()=>{if(pend)return;pend=true;V3D.raf=requestAnimationFrame(()=>{pend=false;ren.render(sc,cam);});};
+  V3D={ren,sc,cam,st,op,grupos,raf:0};
+  const vis=()=>{Object.entries(grupos).forEach(([k,o])=>o.visible=!!op[k]);conc.forEach(m=>{m.material.opacity=op.acero?0.3:1;});pedir();};vis();aplicar();
+  const el=ren.domElement;let drag=null;el.addEventListener('contextmenu',e=>e.preventDefault());
+  el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,b:(e.button===2||e.shiftKey)?'pan':'rot',mv:0};});
+  el.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.mv+=Math.abs(dx)+Math.abs(dy);
+    if(drag.b==='rot'){st.th-=dx*0.008;st.ph-=dy*0.008;}else{const k=st.r*0.0016;const right=new T.Vector3().subVectors(cam.position,st.tgt).cross(cam.up).normalize();
+      st.tgt.addScaledVector(right,dx*k);st.tgt.y+=dy*k;}aplicar();});
+  el.addEventListener('pointerup',e=>{const d=drag;drag=null;if(!d||d.mv>4)return;const r=el.getBoundingClientRect(),m=new T.Vector2(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);
+    const rc=new T.Raycaster();rc.setFromCamera(m,cam);const hit=rc.intersectObjects(sel.filter(o=>{let p=o;while(p){if(p.visible===false)return false;p=p.parent;}return true;}),false)[0];
+    const info=$('v3dinfo');if(!hit){info.hidden=true;return;}const u=hit.object.userData;let h='';
+    if(u.t==='z'){const z=u.z;h=`<b>${z.lab} · ${z.tipo}</b><br>${F(RW(z.R))} × ${F(RH(z.R))} × ${F(z.h)} m<br>Columnas: ${esc(z.cols.map(i=>byId[i]?.n).join(', '))}<br>${esc(z.acero)}<br>${okT(z.ok&&!z.clash)}`;}
+    else if(u.t==='v')h=`<b>${u.v.lab} · ${u.v.tipo==='VC'?'Viga de conexión':'Viga de amarre'}</b><br>${F(u.v.b)} × ${F(u.v.h)} m<br>${esc(u.v.acero)}<br>${okT(u.v.ok)}`;
+    else if(u.t==='m')h=`<b>${u.m.lab} · Cimiento corrido</b><br>B × h = ${F(u.m.B)} × ${F(u.m.h)} m · ${F(u.m.len)} m<br>${esc(u.m.acero)}<br>${okT(u.m.ok)}`;
+    else if(u.t==='c'){const c=u.c;h=`<b>Columna ${esc(c.n)}</b><br>${F(c.cx)} × ${F(c.cy)} m<br>D = ${F(c.D[0])} t · L = ${F(c.L[0])} t`;}
+    else if(u.t==='p')h=`<b>Platea</b><br>${F(PT.B)} × ${F(PT.L)} × ${F(PT.h)} m<br>${esc(PT.acero)}<br>${okT(PT.ok)}`;
+    info.innerHTML=h;info.hidden=false;});
+  el.addEventListener('wheel',e=>{e.preventDefault();st.r=Math.max(1,Math.min(300,st.r*(e.deltaY>0?1.12:1/1.12)));aplicar();},{passive:false});
+  document.querySelectorAll('[data-v3]').forEach(i=>i.onchange=()=>{op[i.dataset.v3]=i.checked;vis();});
+  document.querySelectorAll('[data-vw]').forEach(b=>b.onclick=()=>{const v=b.dataset.vw;st.tgt.set((xa+xb)/2,-Df/2,-(ya+yb)/2);st.r=span*1.25;
+    if(v==='iso'){st.th=-0.75;st.ph=0.95;}else if(v==='sup'){st.th=0;st.ph=0.05;}else{st.th=0;st.ph=Math.PI/2-0.05;st.r=span*1.05;}aplicar();});
+  $('v3dPng').onclick=()=>{ren.render(sc,cam);const a=document.createElement('a');a.href=ren.domElement.toDataURL('image/png');a.download='cimentacion-3d-base-viva.png';a.click();};
+  new ResizeObserver(()=>{const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;ren.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();pedir();}).observe(box);}
 
 /* ---- Orquestación ---- */
 const renders={pla:renderPla,ais:renderAis,com:renderCom,con:renderCon,cor:renderCor,sue:renderSue};
