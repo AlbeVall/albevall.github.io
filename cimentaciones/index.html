@@ -85,6 +85,10 @@ button.pri{background:var(--ac);color:#fff;border-color:var(--ac)}button.sm{font
 #lamview svg{width:100%;max-width:none;height:auto;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.15)}#lamprint{display:none}
 @page lam{size:841mm 594mm;margin:0}
 @media print{body.lamon>*:not(#lamov){display:none!important}body.lamon #lamov{position:static;padding:0;background:#fff;overflow:visible}body.lamon .lamtb,body.lamon .lamrot,body.lamon #lamview{display:none!important}body.lamon #lamprint{display:block!important}.lampg{page:lam;break-after:page;width:841mm;height:594mm}.lampg svg{width:841mm;height:594mm;max-width:none}}
+.grtabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.grbox{--gr-grid:#eceeea;--gr-axis:#9aa3a6;--gr-ref:#5f6b70;min-height:200px}
+.grax{font-size:11px;fill:#5f6b70;font-family:system-ui,sans-serif}.grleg{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mut);margin:2px 0 6px}.grleg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}.grleg i.ref{height:0;border-top:2px dashed #5f6b70;border-radius:0;vertical-align:3px}
+.grtip{position:fixed;z-index:80;background:#fff;border:1px solid var(--ln);border-radius:8px;padding:8px 10px;font-size:12.5px;box-shadow:0 4px 14px rgba(0,0,0,.14);pointer-events:none;min-width:150px}.grtip i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+#v3dleg{position:absolute;right:12px;top:12px;background:#fff;border:1px solid var(--ln);border-radius:8px;padding:8px 10px;width:220px}
 footer{padding:16px 22px;color:var(--mut);font-size:11.5px;border-top:1px solid var(--ln)}
 @media print{header .act,nav,.gen,.tab.on>aside,footer{display:none!important}.tab.on{display:block}details.memo{display:block}details.memo>*{display:block}body{background:#fff}.card,.sum div{break-inside:avoid}}
 </style>
@@ -379,8 +383,8 @@ function plDef(){return{gx:'4.50, 5.00, 4.50',gy:'5.00, 5.50',ccx:0.40,ccy:0.40,
   opt:{amarre:false,pAm:0.10,bAm:0.25,hAm:0.45,ratio:2},
   sue:{Es:1500,nu:0.30,lim:500,cons:false,Cc:0.25,e0:0.80,H:3,gs:1.80},
   pla:{on:false,h:0,vol:0.50,ks:0,campo:'q'},
-  rot:{proy:'',prop:'',ubic:'',prof:'',cip:'',fecha:'',lam:'E',esc:0}};}
-function plMigrar(p){const d=plDef();for(const k in d)if(p[k]===undefined)p[k]=d[k];['opt','sue','pla','rot','lind'].forEach(k=>p[k]={...d[k],...(p[k]||{})});
+  rot:{proy:'',prop:'',ubic:'',prof:'',cip:'',fecha:'',lam:'E',esc:0},vis:{modo:'tipo'}};}
+function plMigrar(p){const d=plDef();for(const k in d)if(p[k]===undefined)p[k]=d[k];['opt','sue','pla','rot','lind','vis'].forEach(k=>p[k]={...d[k],...(p[k]||{})});
   p.cols.forEach(c=>{if(!Array.isArray(c.D)){const D=c.D,L=c.L;c.D=[+D||0,0,0];c.L=[+L||0,0,0];c.Sx=[0,c.Mx||0,0];c.Sy=[0,0,c.My||0];delete c.Mx;delete c.My;}
     c.D=V3(c.D);c.L=V3(c.L);c.Sx=V3(c.Sx);c.Sy=V3(c.Sy);});
   p.man.forEach(m=>{if(m.h===undefined)m.h=0;});p.muros=Array.isArray(p.muros)?p.muros:[];return p;}
@@ -1078,10 +1082,13 @@ function plDraw(){
   if(PT&&PT.R){const R=PT.R,cf=plCampo();
     if(cf){let mx=0;for(const v of cf.a)mx=Math.max(mx,v*cf.f);for(let i=0;i<=PT.nx;i++)for(let j=0;j<=PT.ny;j++){const v=cf.a[PT.nid(i,j)]*cf.f;const x=R.x0+i*PT.dx,y=R.y0+j*PT.dy;
         const a0=Math.max(R.x0,x-PT.dx/2),a1=Math.min(R.x1,x+PT.dx/2),b0=Math.max(R.y0,y-PT.dy/2),b1=Math.min(R.y1,y+PT.dy/2);
-        s+=`<rect x="${SX(a0)}" y="${SY(b1)}" width="${(a1-a0)*PV.s+.6}" height="${(b1-b0)*PV.s+.6}" fill="${heat(mx>0?v/mx:0)}"/>`;}
-      const lw=150;for(let i=0;i<30;i++)s+=`<rect x="${W-lw-20+i*lw/30}" y="12" width="${lw/30+.5}" height="9" fill="${heat(i/29)}"/>`;
+        s+=`<rect x="${SX(a0)}" y="${SY(b1)}" width="${(a1-a0)*PV.s+.6}" height="${(b1-b0)*PV.s+.6}" fill="${seqC(mx>0?v/mx:0)}"/>`;}
+      const lw=150;for(let i=0;i<30;i++)s+=`<rect x="${W-lw-20+i*lw/30}" y="12" width="${lw/30+.5}" height="9" fill="${seqC(i/29)}"/>`;
       s+=`<text x="${W-lw-20}" y="34" font-size="10.5">0</text><text x="${W-20}" y="34" font-size="10.5" text-anchor="end">${F(mx)} ${CAMPOS[cf.k][1]}</text><text x="${W-20}" y="48" font-size="10.5" text-anchor="end" fill="#5f6b70">${CAMPOS[cf.k][0]}</text>`;}
     s+=`<rect x="${SX(R.x0)}" y="${SY(R.y1)}" width="${RW(R)*PV.s}" height="${RH(R)*PV.s}" fill="none" stroke="${PT.ok?'#0f5e66':'#b3261e'}" stroke-width="2"/>`;}
+  const modo=PL.vis.modo||'tipo',rango=plRango(modo,byId,G());
+  if(!PT&&(modo==='carga'||modo==='asent')){const C=plCampoIDW(modo,byId);if(C){const rg=Math.max(C.mx-C.mn,1e-9);for(let i=0;i<C.nx;i++)for(let j=0;j<C.ny;j++){const x=C.x0+i*C.dx,y=C.y0+j*C.dy;
+      s+=`<rect x="${SX(x)}" y="${SY(y+C.dy)}" width="${C.dx*PV.s+.6}" height="${C.dy*PV.s+.6}" fill="${seqC((C.v[i*C.ny+j]-C.mn)/rg)}" fill-opacity=".45"/>`;}}}
   PL.ejesX.forEach(e=>{s+=`<line x1="${SX(e.p)}" y1="${SY(yb)}" x2="${SX(e.p)}" y2="${SY(ya)}" stroke="#8b979b" stroke-dasharray="14 4 2 4"/><circle cx="${SX(e.p)}" cy="${SY(yb)-13}" r="12" fill="#fff" stroke="#3a464a"/><text x="${SX(e.p)}" y="${SY(yb)-9}" text-anchor="middle" font-size="12" font-weight="700">${esc(e.n)}</text>`;});
   PL.ejesY.forEach(e=>{s+=`<line x1="${SX(xa)}" y1="${SY(e.p)}" x2="${SX(xb)}" y2="${SY(e.p)}" stroke="#8b979b" stroke-dasharray="14 4 2 4"/><circle cx="${SX(xa)-13}" cy="${SY(e.p)}" r="12" fill="#fff" stroke="#3a464a"/><text x="${SX(xa)-13}" y="${SY(e.p)+4}" text-anchor="middle" font-size="12" font-weight="700">${esc(e.n)}</text>`;});
   for(let i=1;i<PL.ejesX.length;i++){const a=PL.ejesX[i-1].p,b=PL.ejesX[i].p,y=SY(yb)+16;s+=`<line x1="${SX(a)}" y1="${y}" x2="${SX(b)}" y2="${y}" stroke="#9aa3a6"/><text x="${(SX(a)+SX(b))/2}" y="${y-4}" text-anchor="middle" font-size="10.5" fill="#5f6b70">${F(b-a)}</text>`;}
@@ -1092,16 +1099,20 @@ function plDraw(){
     if(PV.s>18)s+=`<text x="${SX((R.x0+R.x1)/2)}" y="${SY((R.y0+R.y1)/2)+(m.hor?-RH(R)*PV.s/2-4:4)}" ${m.hor?'':`transform="rotate(-90 ${SX((R.x0+R.x1)/2)} ${SY((R.y0+R.y1)/2)})"`} text-anchor="middle" font-size="10.5" fill="#6d5d45" font-weight="600" paint-order="stroke" stroke="#fbfbf9" stroke-width="3">${m.lab} ${F(m.B)}×${F(m.h)}</text>`;});
   VG.forEach((v,i)=>{const R=v.R,sel=plSel&&plSel.t==='v'&&plSel.i===i;s+=`<rect x="${SX(R.x0)}" y="${SY(R.y1)}" width="${RW(R)*PV.s}" height="${RH(R)*PV.s}" fill="${v.tipo==='VA'?'#e8dcc8':'#d6c7b3'}" stroke="${sel?'#1565c0':v.ok?'#7a4a1e':'#b3261e'}" stroke-width="${sel?2.5:1.2}" ${v.tipo==='VA'?'stroke-dasharray="4 2"':''}/>`;});
   ZP.forEach((z,i)=>{let R=z.R;if(plAct&&plAct.k==='mov'&&plAct.i===i)R={x0:R.x0+plAct.dx,x1:R.x1+plAct.dx,y0:R.y0+plAct.dy,y1:R.y1+plAct.dy};
-    const [fi,st]=ZCOL[z.tipo]||ZCOL.Manual,sel=plSel&&plSel.t==='z'&&plSel.i===i,bad=!z.ok||z.clash;
-    s+=`<rect x="${SX(R.x0)}" y="${SY(R.y1)}" width="${RW(R)*PV.s}" height="${RH(R)*PV.s}" fill="${fi}" fill-opacity=".85" stroke="${sel?'#1565c0':bad?'#b3261e':st}" stroke-width="${sel?3:bad?2.2:1.4}" ${z.tipo==='Manual'?'stroke-dasharray="6 3"':''}/>`;
-    if(PV.s>14){const cx=SX((R.x0+R.x1)/2),ty=SY(R.y1)+13;s+=`<text x="${cx}" y="${ty}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${bad?'#b3261e':st}">${z.lab||''}${bad?' ⚠':''}</text>`;
+    let [fi,st]=ZCOL[z.tipo]||ZCOL.Manual;const sel=plSel&&plSel.t==='z'&&plSel.i===i,bad=!z.ok||z.clash;const zv=modo!=='tipo'?zVal(z,modo,byId,G()):null;
+    if(zv!=null){fi=seqC((zv-rango.min)/Math.max(rango.max-rango.min,1e-9));st=(zv-rango.min)/Math.max(rango.max-rango.min,1e-9)>0.55?'#0e3d7e':'#1757ac';}
+    s+=`<rect x="${SX(R.x0)}" y="${SY(R.y1)}" width="${RW(R)*PV.s}" height="${RH(R)*PV.s}" fill="${fi}" fill-opacity="${zv!=null?1:.85}" stroke="${sel?'#1565c0':bad?'#b3261e':st}" stroke-width="${sel?3:bad?2.2:1.4}" ${z.tipo==='Manual'?'stroke-dasharray="6 3"':''}/>`;
+    if(PV.s>14){const cx=SX((R.x0+R.x1)/2),ty=SY(R.y1)+13,tt=zv!=null?(zv-rango.min)/Math.max(rango.max-rango.min,1e-9):0;s+=`<text x="${cx}" y="${ty}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${bad?'#b3261e':tt>0.55?'#fff':st}">${z.lab||''}${bad?' ⚠':''}</text>`;
+      if(zv!=null&&PV.s>20){const t=(zv-rango.min)/Math.max(rango.max-rango.min,1e-9);s+=`<text x="${cx}" y="${SY(R.y1)+27}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${t>0.55?'#fff':'#0e3d7e'}">${F(zv,modo==='carga'||modo==='uso'?0:2)}${modo==='uso'?' %':''}</text>`;}
       if(plVerAs&&z.asent)s+=`<text x="${cx}" y="${SY(R.y0)-5}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1565c0">s = ${F(z.asent.s*100,2)} cm</text>`;
-      else if(PV.s>26)s+=`<text x="${cx}" y="${SY(R.y0)-5}" text-anchor="middle" font-size="10" fill="#3a464a">${F(RW(R))}×${F(RH(R))} h${F(z.h)}</text>`;}});
+      else if(PV.s>26&&zv==null)s+=`<text x="${cx}" y="${SY(R.y0)-5}" text-anchor="middle" font-size="10" fill="#3a464a">${F(RW(R))}×${F(RH(R))} h${F(z.h)}</text>`;}});
   VG.forEach(v=>{const R=v.R;if(PV.s>18)s+=`<text x="${SX((R.x0+R.x1)/2)}" y="${SY((R.y0+R.y1)/2)+(RW(R)>RH(R)?-PV.s*v.b/2-4:4)}" text-anchor="middle" font-size="10.5" fill="#7a4a1e" font-weight="600" paint-order="stroke" stroke="#fbfbf9" stroke-width="3">${v.lab} ${F(v.b)}×${F(v.h)}</text>`;});
   PL.cols.forEach(c=>{const sel=plSel&&plSel.t==='c'&&plSel.id===c.id;s+=`<rect x="${SX(c.x-c.cx/2)}" y="${SY(c.y+c.cy/2)}" width="${Math.max(3,c.cx*PV.s)}" height="${Math.max(3,c.cy*PV.s)}" fill="${sel?'#1565c0':'#3d474b'}"/>`;
     if(PV.s>30)s+=`<text x="${SX(c.x+c.cx/2)+3}" y="${SY(c.y-c.cy/2)+11}" font-size="9.5" fill="#5f6b70">${esc(c.n)}</text>`;});
   if(plAct&&plAct.k==='rect'){const a=plAct.a,b=plAct.b;s+=`<rect x="${SX(Math.min(a[0],b[0]))}" y="${SY(Math.max(a[1],b[1]))}" width="${Math.abs(b[0]-a[0])*PV.s}" height="${Math.abs(b[1]-a[1])*PV.s}" fill="#3f7a2a" fill-opacity=".12" stroke="#3f7a2a" stroke-dasharray="6 3"/><text x="${SX(Math.max(a[0],b[0]))+4}" y="${SY(Math.min(a[1],b[1]))}" font-size="11" fill="#3f7a2a">${F(Math.abs(b[0]-a[0]))} × ${F(Math.abs(b[1]-a[1]))}</text>`;}
   if(plAct&&plAct.k==='muro'){const a=plAct.a,b=plAct.b;s+=`<line x1="${SX(a[0])}" y1="${SY(a[1])}" x2="${SX(b[0])}" y2="${SY(b[1])}" stroke="#6d5d45" stroke-width="4" stroke-dasharray="6 3"/><text x="${SX(b[0])+6}" y="${SY(b[1])-6}" font-size="11" fill="#6d5d45">${F(Math.hypot(b[0]-a[0],b[1]-a[1]))} m</text>`;}
+  if(rango&&!PT){const lw=170,lx=W-lw-20,ly=H-34;for(let i=0;i<30;i++)s+=`<rect x="${lx+i*lw/30}" y="${ly}" width="${lw/30+.5}" height="9" fill="${seqC(i/29)}"/>`;
+    s+=`<text x="${lx}" y="${ly+22}" font-size="10.5">${F(rango.min,modo==='presion'||modo==='asent'?2:0)}</text><text x="${lx+lw}" y="${ly+22}" font-size="10.5" text-anchor="end">${F(rango.max,modo==='presion'||modo==='asent'?2:0)} ${MODOS[modo][1]}</text><text x="${lx+lw}" y="${ly-6}" font-size="10.5" text-anchor="end" fill="#5f6b70">${MODOS[modo][0]}</text>`;}
   const m=PV.s>60?1:PV.s>25?2:5;s+=`<g transform="translate(16,${H-18})"><line x1="0" y1="0" x2="${m*PV.s}" y2="0" stroke="#1d2327" stroke-width="2"/><text x="${m*PV.s+6}" y="4" font-size="11">${m} m</text></g>`;
   $('plcv').innerHTML=`<svg id="plsvg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="max-width:none">${s}</svg>`;}
 
@@ -1256,7 +1267,7 @@ function plCols(){const el=$('plcols');if(!el)return;
   el.innerHTML=`<table class="ld"><tr><th>Col.</th><th>D (t)</th><th>L (t)</th><th title="Tiene cargas de sismo">S</th></tr>${PL.cols.map(c=>`<tr><th style="font-weight:500">${esc(c.n)}</th><td><input data-id="${c.id}" data-k="D" type="number" step="any" value="${c.D[0]}"></td><td><input data-id="${c.id}" data-k="L" type="number" step="any" value="${c.L[0]}"></td><td style="font-size:11.5px;color:#5f6b70">${c.Sx.some(v=>v)||c.Sy.some(v=>v)?'✓':''}</td></tr>`).join('')}</table>`;
   el.querySelectorAll('input').forEach(i=>i.onchange=()=>{const c=PL.cols.find(q=>q.id===+i.dataset.id);c[i.dataset.k][0]=parseFloat(i.value)||0;plUpdate(true);});}
 
-function plUpdate(re){if(re)plDisenar(PL,G());plDraw();plSide();plTables();plCols();plSave();}
+function plUpdate(re){if(re)plDisenar(PL,G());plDraw();plSide();plTables();plGraficos();plCols();plSave();}
 
 /* ---------- Importación ---------- */
 function tablaPegada(t){const ls=t.split(/\r?\n/).map(l=>l.replace(/\s+$/,'')).filter(l=>l.trim());if(!ls.length)return null;
@@ -1302,7 +1313,7 @@ function renderPla(){
       <button class="tb on" data-tool="sel" title="Seleccionar, mover zapatas y desplazar la vista">↖ Seleccionar</button><button class="tb" data-tool="col" title="Clic en el plano para poner una columna">＋ Columna</button>
       <button class="tb" data-tool="muro" title="Arrastra a lo largo de un eje para dibujar un muro con cimiento corrido">▬ Muro</button><button class="tb" data-tool="zap" title="Arrastra un rectángulo que cubra una o más columnas">▭ Zapata</button><button class="tb" data-tool="del" title="Clic para borrar">✕ Borrar</button></div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button id="plDis" class="pri">Diseñar todo</button><button id="plFitB">Encuadrar</button><button id="plLam" class="pri">Láminas del expediente</button><button id="pl3d" class="pri">Vista 3D</button></div>
-      <label class="chk" style="margin-top:8px"><input type="checkbox" id="plVerAs">Mostrar asentamientos en el plano</label>
+      <label class="f" style="margin-top:8px"><span>Colorear zapatas y áreas por</span><select id="plModo">${Object.entries(MODOS).map(([k,[t]])=>`<option value="${k}"${PL.vis.modo===k?' selected':''}>${t}</option>`).join('')}</select></label><label class="chk" style="margin-top:6px"><input type="checkbox" id="plVerAs">Mostrar asentamientos en el plano</label>
       <div id="plmsg" class="wl" hidden style="margin:8px 0 0"></div></div>
       <div class="card"><h3>Selección</h3><div id="plside"></div></div>
       <div class="card"><h3>Importar desde ETABS</h3>
@@ -1335,10 +1346,10 @@ function renderPla(){
       <div class="card"><h3>Cargas por columna (servicio)</h3><div id="plcols" style="max-height:330px;overflow:auto"></div><div class="note">Haz clic en una columna del plano para editar sus momentos y cargas de sismo.</div></div>`;
     $('r_pla').innerHTML=`<div class="chips" id="plchips"></div><div class="card" style="padding:8px"><div id="plcv" class="cv"></div>
       <div class="leg">${Object.entries(ZCOL).map(([t,[f,s]])=>`<span><i style="background:${f};border-color:${s}"></i>${t}</span>`).join('')}<span><i style="background:#d6c7b3;border-color:#7a4a1e"></i>Viga de conexión</span><span><i style="background:#e8dcc8;border-color:#7a4a1e;border-style:dashed"></i>Viga de amarre</span><span><i style="background:#e9e4da;border-color:#6d5d45"></i>Cimiento corrido</span><span><i style="background:none;border:0;border-top:2px dashed #b3261e;height:0"></i>Lindero</span></div></div>
-      <div id="plwarn" style="margin-top:12px"></div><div id="pltab" style="margin-top:12px"></div>`;
+      <div id="plwarn" style="margin-top:12px"></div><div id="plgraf" style="margin-top:12px"></div><div id="pltab" style="margin-top:12px"></div>`;
     document.querySelectorAll('.tb').forEach(b=>b.onclick=()=>{plTool=b.dataset.tool;document.querySelectorAll('.tb').forEach(x=>x.classList.toggle('on',x===b));$('plcv').style.cursor=plTool==='sel'?'default':'crosshair';});
     $('plDis').onclick=()=>{plUpdate(true);plMsg('Planta rediseñada.');};$('plFitB').onclick=()=>{plFit();plDraw();};$('plImp').onclick=plImportarSimple;$('plImpE').onclick=plImportarETABS;
-    $('plLam').onclick=()=>lamAbrir();$('pl3d').onclick=()=>v3dAbrir();$('plVerAs').onchange=e=>{plVerAs=e.target.checked;plDraw();};
+    $('plLam').onclick=()=>lamAbrir();$('pl3d').onclick=()=>v3dAbrir();$('plVerAs').onchange=e=>{plVerAs=e.target.checked;plDraw();};$('plModo').onchange=e=>{PL.vis.modo=e.target.value;plSave();plDraw();};
     $('plGen').onclick=()=>{if(PL.cols.length&&!confirmar())return;plGenerar(PL);plSel=null;plUpdate(true);plFit();plDraw();};
     const set=(id,fn)=>{const e=$(id);if(e)e.onchange=()=>{fn(e);plUpdate(true);};};
     ['gx','gy'].forEach(k=>$('pl_'+k).onchange=e=>{PL[k]=e.target.value;plSave();});
@@ -1546,12 +1557,16 @@ function v3dAbrir(){let ov=$('v3dov');if(!ov){ov=document.createElement('div');o
   const op=V3D&&V3D.op||{acero:false,terreno:true,ejes:true,etiq:true,cols:true};
   ov.innerHTML=`<div class="lamtb"><b style="font-size:15px">Vista 3D de la cimentación</b>
     ${[['acero','Acero'],['terreno','Terreno'],['ejes','Ejes'],['etiq','Etiquetas'],['cols','Columnas']].map(([k,t])=>`<label class="chk" style="margin:0"><input type="checkbox" data-v3="${k}"${op[k]?' checked':''}>${t}</label>`).join('')}
-    <button data-vw="iso">Isométrica</button><button data-vw="sup">Superior</button><button data-vw="fx">Frontal</button><button id="v3dPng">Guardar imagen</button><button id="v3dX">Cerrar</button></div>
+    <select id="v3dModo" style="max-width:230px">${Object.entries(MODOS).map(([k,[t]])=>`<option value="${k}"${PL.vis.modo===k?' selected':''}>Color: ${t}</option>`).join('')}</select><button data-vw="iso">Isométrica</button><button data-vw="sup">Superior</button><button data-vw="fx">Frontal</button><button id="v3dPng">Guardar imagen</button><button id="v3dX">Cerrar</button></div>
     <div id="v3dbox"><div id="v3dcv"></div><div id="v3dinfo" hidden></div><div id="v3dmsg">Cargando la vista 3D…</div>
     <div class="v3dhelp">Arrastrar: girar · Clic derecho o Shift + arrastrar: desplazar · Rueda: zoom · Clic: ver datos</div></div>`;
+  $('v3dModo').onchange=e=>{PL.vis.modo=e.target.value;plSave();plDraw();if(V3D){cancelAnimationFrame(V3D.raf);V3D.ren.dispose();}v3dConstruir(op);v3dLeyenda();};
   $('v3dX').onclick=()=>{if(V3D){cancelAnimationFrame(V3D.raf);V3D.ren&&V3D.ren.dispose();}ov.remove();};
-  cargarThree().then(()=>{$('v3dmsg').remove();v3dConstruir(op);}).catch(e=>{$('v3dmsg').textContent=e.message;});}
+  cargarThree().then(()=>{$('v3dmsg').remove();v3dConstruir(op);v3dLeyenda();}).catch(e=>{$('v3dmsg').textContent=e.message;});}
 
+function v3dLeyenda(){const box=$('v3dbox');if(!box)return;let l=$('v3dleg');if(!l){l=document.createElement('div');l.id='v3dleg';box.appendChild(l);}
+  const md=PL.vis.modo||'tipo';if(md==='tipo'){l.hidden=true;return;}const r=plRango(md,Object.fromEntries(PL.cols.map(c=>[c.id,c])),G());l.hidden=false;
+  l.innerHTML=`<div style="font-size:12px;color:var(--mut);margin-bottom:4px">${MODOS[md][0]}</div><div style="height:10px;border-radius:2px;background:linear-gradient(90deg,${SEQ.join(',')})"></div><div style="display:flex;justify-content:space-between;font-size:12px;margin-top:3px"><span>${F(r.min,2)}</span><span>${F(r.max,2)} ${MODOS[md][1]}</span></div>`;}
 function v3dConstruir(op){
   const T=window.THREE,box=$('v3dcv'),W=box.clientWidth||1000,H=box.clientHeight||620,g=G(),Df=g.Df,rec=g.rec/100;
   const ren=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});ren.setPixelRatio(Math.min(2,window.devicePixelRatio||1));ren.setSize(W,H);ren.setClearColor(0xf4f6f3);box.innerHTML='';box.appendChild(ren.domElement);
@@ -1585,7 +1600,7 @@ function v3dConstruir(op){
   const zb=-Df;// fondo de cimentación
   // solado + zapatas
   ZP.forEach(z=>{const R=z.R;caja(R.x0-0.05,R.x1+0.05,R.y0-0.05,R.y1+0.05,zb-0.10,zb,0xcfcfc8);
-    caja(R.x0,R.x1,R.y0,R.y1,zb,zb+z.h,(!z.ok||z.clash)?0xe39a92:ZC[z.tipo]||0x9cc58a,{t:'z',z});
+    const md=PL.vis.modo||'tipo',rg3=plRango(md,byId,g);caja(R.x0,R.x1,R.y0,R.y1,zb,zb+z.h,md!=='tipo'?seqC((zVal(z,md,byId,g)-rg3.min)/Math.max(rg3.max-rg3.min,1e-9)):(!z.ok||z.clash)?0xe39a92:ZC[z.tipo]||0x9cc58a,{t:'z',z});
     texto(z.lab,(R.x0+R.x1)/2,(R.y0+R.y1)/2,zb+z.h+0.25,grupos.etiq,0.38);
     // acero de la zapata
     const r=z.r;const capa=(lay,dir,zz)=>{if(!lay)return;const s=lay.bar.s/100,ss=[];const X=dir==='x';const a0=X?R.y0+rec:R.x0+rec,a1=X?R.y1-rec:R.x1-rec;
@@ -1638,6 +1653,87 @@ function v3dConstruir(op){
     if(v==='iso'){st.th=-0.75;st.ph=0.95;}else if(v==='sup'){st.th=0;st.ph=0.05;}else{st.th=0;st.ph=Math.PI/2-0.05;st.r=span*1.05;}aplicar();});
   $('v3dPng').onclick=()=>{ren.render(sc,cam);const a=document.createElement('a');a.href=ren.domElement.toDataURL('image/png');a.download='cimentacion-3d-base-viva.png';a.click();};
   new ResizeObserver(()=>{const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;ren.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();pedir();}).observe(box);}
+
+/* ===================== MAPAS DE COLOR Y GRÁFICOS DE ANÁLISIS ===================== */
+const SEQ=['#e4effc','#cce3fd','#b6d5f8','#9dc8f7','#84b9f3','#6aabf1','#519ced','#338ced','#257de0','#2370cd','#1b64be','#1757ac','#0f4a96','#0e3d7e'];
+const SER=['#257de0','#f47230','#00b894','#f2a600'];const MAL='#d03b3b';
+function seqC(t){t=Math.max(0,Math.min(1,isFinite(t)?t:0));const x=t*(SEQ.length-1),i=Math.floor(x),f=x-i;if(i>=SEQ.length-1)return SEQ.at(-1);
+  const h=s=>[1,3,5].map(k=>parseInt(s.slice(k,k+2),16)),a=h(SEQ[i]),b=h(SEQ[i+1]);return`rgb(${a.map((v,j)=>Math.round(v+(b[j]-v)*f)).join(',')})`;}
+const MODOS={tipo:['Tipo de zapata',''],carga:['Carga de servicio P (D+L)','t'],presion:['Presión máxima en el suelo','kg/cm²'],asent:['Asentamiento','cm'],uso:['Índice de uso (demanda / capacidad)','%']};
+// valores por zapata para colorear
+function zVal(z,modo,byId,g){
+  if(modo==='carga')return z.cols.reduce((s,id)=>s+(byId[id]?byId[id].D[0]+byId[id].L[0]:0),0);
+  if(modo==='presion')return zPres(z)/10;
+  if(modo==='asent')return z.asent?z.asent.s*100:0;
+  if(modo==='uso')return zUso(z,g).max*100;return 0;}
+function zPres(z){const r=z.r;if(z.esq)return z.esq.q;if(r&&r.serv&&r.qmax!=null)return r.qmax;if(z.tipo==='Conectada'&&r)return r.q1;return 0;}
+function zUso(z,g){const r=z.r,o={pres:0,punz:0,corte:0,max:0};if(!r)return o;
+  if(r.serv&&r.ch){o.pres=Math.max(0,...r.serv.filter(s=>s.cp.ok).map(s=>s.cp.qmax/s.lim));o.punz=Math.max(0,...r.ch.pz.map(p=>p.ratio));o.corte=Math.max(r.ch.Vx/r.ch.phiVx,r.ch.Vy/r.ch.phiVy);}
+  else if(z.tipo==='Conectada'){o.pres=(z.esq?z.esq.q:r.q1)/g.sn;o.corte=r.ext.ce.Vu/r.ext.ce.phiV;}
+  o.max=Math.max(o.pres,o.punz,o.corte);return o;}
+function plRango(modo,byId,g){if(modo==='tipo')return null;const v=ZP.map(z=>zVal(z,modo,byId,g));if(modo==='uso')return{min:0,max:Math.max(100,...v)};return{min:Math.min(...v,0),max:Math.max(...v,1e-6)};}
+// campo interpolado (IDW) para colorear áreas de la planta
+function plCampoIDW(modo,byId){const pts=[];
+  if(modo==='carga')PL.cols.forEach(c=>pts.push([c.x,c.y,c.D[0]+c.L[0]]));
+  else if(modo==='asent'){if(PT&&PT.sCol)PT.cols.forEach((c,i)=>pts.push([c.x,c.y,PT.sCol[i]*100]));else ZP.forEach(z=>{if(z.asent)z.cols.forEach(id=>{const c=byId[id];if(c)pts.push([c.x,c.y,z.asent.s*100]);});});}
+  else return null;if(pts.length<2)return null;
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.min(...xs)-1,x1=Math.max(...xs)+1,y0=Math.min(...ys)-1,y1=Math.max(...ys)+1;
+  const nx=48,ny=Math.max(8,Math.round(48*(y1-y0)/(x1-x0))),dx=(x1-x0)/nx,dy=(y1-y0)/ny,v=new Float64Array(nx*ny);let mn=1e9,mx=-1e9;
+  for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const x=x0+(i+.5)*dx,y=y0+(j+.5)*dy;let sw=0,s=0,ex=null;for(const p of pts){const d2=(p[0]-x)**2+(p[1]-y)**2;if(d2<1e-6){ex=p[2];break;}const w=1/(d2*d2);sw+=w;s+=w*p[2];}
+    const val=ex!=null?ex:s/sw;v[i*ny+j]=val;mn=Math.min(mn,val);mx=Math.max(mx,val);}
+  return{x0,y0,dx,dy,nx,ny,v,mn,mx};}
+
+/* ---------- Gráfico de barras en SVG (vertical, apiladas o agrupadas) ---------- */
+let grTip=null;
+function grTooltip(){if(!grTip){grTip=document.createElement('div');grTip.className='grtip';grTip.hidden=true;document.body.appendChild(grTip);}return grTip;}
+function barras(el,o){// o:{cats,series:[{n,c,v}],modo:'stack'|'group',unid,refs:[{v,t}],fmt,malo:(i,k)=>bool}
+  const W=Math.max(320,el.clientWidth||600),H=o.alto||240,pl=48,pr=12,pt=16,pb=o.cats.length>10?58:34,iw=W-pl-pr,ih=H-pt-pb;
+  const fmt=o.fmt||(x=>F(x,2));const n=o.cats.length,S=o.series;
+  const tot=o.cats.map((_,i)=>o.modo==='stack'?S.reduce((s,se)=>s+Math.max(0,se.v[i]),0):Math.max(...S.map(se=>se.v[i])));
+  let ymax=Math.max(1e-6,...tot,...(o.refs||[]).map(r=>r.v))*1.1;const pot=10**Math.floor(Math.log10(ymax)),st=[1,2,2.5,5,10].map(k=>k*pot).find(s=>ymax/s<=5);ymax=Math.ceil(ymax/st)*st;
+  const Y=v=>pt+ih-(v/ymax)*ih,band=iw/n,gap=Math.min(10,band*0.25),bw=band-gap;let s='';
+  for(let v=0;v<=ymax+1e-9;v+=st){s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--gr-grid)" stroke-width="1"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" class="grax">${F(v,st<1?1:0)}</text>`;}
+  const rr=(x,y,w,h,c,top)=>{if(h<=0)return'';const r=Math.min(4,w/2,h);return top?`<path d="M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z" fill="${c}"/>`:`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;};
+  o.cats.forEach((cat,i)=>{const x0=pl+i*band+gap/2;
+    if(o.modo==='stack'){let acc=0;const vis=S.filter(se=>se.v[i]>0);S.forEach((se,k)=>{const v=Math.max(0,se.v[i]);if(!v)return;const y1=Y(acc+v),y0=Y(acc);const ultimo=se===vis.at(-1);
+        s+=rr(x0,y1+(acc>0?0:0),bw,Math.max(0,y0-y1-(acc>0?2:0)),se.c,ultimo);acc+=v;});}
+    else{const w=(bw-(S.length-1)*2)/S.length;S.forEach((se,k)=>{const v=Math.max(0,se.v[i]),bad=o.malo&&o.malo(i,k);s+=rr(x0+k*(w+2),Y(v),w,Y(0)-Y(v),bad?MAL:se.c,true);if(bad)s+=`<text x="${x0+k*(w+2)+w/2}" y="${Y(v)-4}" text-anchor="middle" class="grax" style="fill:${MAL};font-weight:700">!</text>`;});}
+    const lx=x0+bw/2,ly=pt+ih+14;s+=n>10?`<text x="${lx}" y="${ly-4}" transform="rotate(-45 ${lx} ${ly-4})" text-anchor="end" class="grax">${esc(cat)}</text>`:`<text x="${lx}" y="${ly}" text-anchor="middle" class="grax">${esc(cat)}</text>`;
+    s+=`<rect x="${pl+i*band}" y="${pt}" width="${band}" height="${ih}" fill="transparent" data-i="${i}"/>`;});
+  (o.refs||[]).forEach(r=>{s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(r.v)}" y2="${Y(r.v)}" stroke="var(--gr-ref)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="${W-pr}" y="${Y(r.v)-5}" text-anchor="end" class="grax" style="fill:var(--gr-ref)">${esc(r.t)}</text>`;});
+  s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--gr-axis)"/><text x="${pl}" y="${pt-4}" class="grax">${esc(o.unid||'')}</text>`;
+  const leg=S.length>1||o.leg?`<div class="grleg">${S.map(se=>`<span><i style="background:${se.c}"></i>${esc(se.n)}</span>`).join('')}${(o.refs||[]).map(r=>`<span><i class="ref"></i>${esc(r.t)}</span>`).join('')}</div>`:'';
+  el.innerHTML=leg+`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="max-width:none">${s}</svg>`;
+  const tip=grTooltip();el.querySelectorAll('rect[data-i]').forEach(r=>{const i=+r.dataset.i;
+    r.addEventListener('pointermove',e=>{tip.innerHTML=`<b>${esc(o.cats[i])}</b>${S.map(se=>`<div><i style="background:${se.c}"></i>${esc(se.n)}: <b>${fmt(se.v[i])}</b> ${esc(o.unid||'')}</div>`).join('')}${o.extra?o.extra(i):''}`;tip.hidden=false;
+      tip.style.left=Math.min(innerWidth-240,e.clientX+14)+'px';tip.style.top=(e.clientY+14)+'px';r.setAttribute('fill','rgba(15,94,102,.06)');});
+    r.addEventListener('pointerleave',()=>{tip.hidden=true;r.setAttribute('fill','transparent');});});}
+function tablaDatos(o){const fmt=o.fmt||(x=>F(x,2));return`<table class="rt" style="margin-top:6px"><tr><th>${esc(o.catT||'Elemento')}</th>${o.series.map(s=>`<th>${esc(s.n)}${o.unid?` (${esc(o.unid)})`:''}</th>`).join('')}</tr>${o.cats.map((c,i)=>`<tr><td>${esc(c)}</td>${o.series.map(s=>`<td>${fmt(s.v[i])}</td>`).join('')}</tr>`).join('')}</table>`;}
+
+let grTab='pres',GRD=null;
+function plGraficos(){const host=$('plgraf');if(!host)return;const g=G(),byId=Object.fromEntries(PL.cols.map(c=>[c.id,c]));
+  const etq=z=>`${z.lab} ${z.cols.map(i=>byId[i]?.n).join('/')}`;const zs=[...ZP].sort((a,b)=>(a.lab||'').localeCompare(b.lab||'',undefined,{numeric:true}));
+  const defs={};
+  if(zs.length){defs.pres={t:'Presión en el suelo',o:{cats:zs.map(etq),series:[{n:'σ máx. de servicio',c:SER[0],v:zs.map(z=>zPres(z)/10)}],modo:'group',unid:'kg/cm²',
+      refs:[{v:g.sn/10,t:`σ neta ${F(g.sn/10,2)}`},{v:g.ka*g.sn/10,t:`× ${g.ka} con sismo`}],malo:i=>!zs[i].ok&&zPres(zs[i])/10>g.sn/10,catT:'Zapata'},
+      nota:'Máxima presión entre todas las combinaciones de servicio. La línea inferior es la presión neta admisible para gravedad y la superior la admisible con sismo.'};
+    defs.uso={t:'Índice de uso',o:{cats:zs.map(etq),series:[{n:'Presión',c:SER[0],v:zs.map(z=>zUso(z,g).pres*100)},{n:'Punzonamiento',c:SER[1],v:zs.map(z=>zUso(z,g).punz*100)},{n:'Cortante',c:SER[2],v:zs.map(z=>zUso(z,g).corte*100)}],
+      modo:'group',unid:'%',refs:[{v:100,t:'Capacidad 100 %'}],malo:(i,k)=>[zUso(zs[i],g).pres,zUso(zs[i],g).punz,zUso(zs[i],g).corte][k]>1.0001,fmt:x=>F(x,0),catT:'Zapata'},
+      nota:'Demanda / capacidad de cada verificación. Valores bajos indican zapatas holgadas que se pueden optimizar; sobre 100 % no cumplen (en rojo).'};}
+  const cs=PL.cols.filter(c=>c.D[0]+c.L[0]>0);
+  if(cs.length){const hayS=cs.some(c=>c.Sx[0]||c.Sy[0]);defs.carga={t:'Cargas por columna',o:{cats:cs.map(c=>c.n),series:[{n:'Muerta D',c:SER[0],v:cs.map(c=>c.D[0])},{n:'Viva L',c:SER[1],v:cs.map(c=>c.L[0])},...(hayS?[{n:'Sismo |P|',c:SER[2],v:cs.map(c=>Math.max(Math.abs(c.Sx[0]),Math.abs(c.Sy[0])))}]:[])],
+      modo:'stack',unid:'t',catT:'Columna',fmt:x=>F(x,1)},nota:'Carga axial de servicio por columna, apilada por caso. El sismo se muestra en valor absoluto.'};}
+  let sc=[];if(PT&&PT.sCol)sc=PT.cols.map((c,i)=>({n:c.n,s:PT.sCol[i]*100}));else{const m={};ZP.forEach(z=>{if(z.asent)z.cols.forEach(id=>m[id]=z.asent.s*100);});sc=PL.cols.filter(c=>m[c.id]!=null).map(c=>({n:c.n,s:m[c.id]}));}
+  if(sc.length){defs.asent={t:'Asentamientos',o:{cats:sc.map(x=>x.n),series:[{n:'Asentamiento',c:SER[0],v:sc.map(x=>x.s)}],modo:'group',unid:'cm',catT:'Columna'},nota:'Asentamiento estimado en servicio (D + L) bajo cada columna.'};
+    const lim=PL.sue.lim||500;const pares=PT?null:ASN;if(pares&&pares.length)defs.dist={t:'Distorsión angular',o:{cats:pares.map(p=>`${p.a}–${p.b}`),series:[{n:'δ = Δs/L',c:SER[0],v:pares.map(p=>p.dl*1000)}],modo:'group',unid:'‰',refs:[{v:1000/lim,t:`Límite 1/${lim}`}],malo:i=>!pares[i].ok,fmt:x=>F(x,3),catT:'Entre columnas'},
+      nota:'Diferencia de asentamientos entre columnas vecinas dividida entre su distancia, en milésimas. Debe quedar bajo la línea del límite (E.050).'};}
+  if(PLA&&PLA.porD.length){defs.mat={t:'Acero por diámetro',o:{cats:PLA.porD.map(x=>'Ø '+x.b.n),series:[{n:'Peso',c:SER[0],v:PLA.porD.map(x=>x.kg)}],modo:'group',unid:'kg',fmt:x=>F(x,0),catT:'Diámetro'},nota:`Total ${F(PLA.total,0)} kg según la planilla de acero.`};}
+  GRD=defs;const ks=Object.keys(defs);if(!ks.length){host.innerHTML='';return;}if(!defs[grTab])grTab=ks[0];
+  host.innerHTML=`<div class="card"><h3>Gráficos de análisis</h3><div class="grtabs">${ks.map(k=>`<button class="tb${k===grTab?' on':''}" data-g="${k}">${defs[k].t}</button>`).join('')}</div>
+    <div id="grbox" class="grbox"></div><div class="note" id="grnota"></div><details style="margin-top:6px"><summary style="cursor:pointer;font-size:13px;color:var(--ac)">Ver datos en tabla</summary><div id="grtabla" style="overflow-x:auto"></div></details></div>`;
+  const pintar=()=>{const d=defs[grTab];barras($('grbox'),d.o);$('grnota').textContent=d.nota;$('grtabla').innerHTML=tablaDatos(d.o);};
+  host.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{grTab=b.dataset.g;host.querySelectorAll('[data-g]').forEach(x=>x.classList.toggle('on',x===b));pintar();});
+  pintar();if(!plGraficos.ro){plGraficos.ro=new ResizeObserver(()=>{const b=$('grbox');if(b&&GRD&&GRD[grTab])barras(b,GRD[grTab].o);});}plGraficos.ro.disconnect();plGraficos.ro.observe(host);}
 
 /* ---- Orquestación ---- */
 const renders={pla:renderPla,ais:renderAis,com:renderCom,con:renderCon,cor:renderCor,sue:renderSue};
