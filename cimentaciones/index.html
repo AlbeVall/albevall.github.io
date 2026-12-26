@@ -1300,35 +1300,74 @@ function plCols(){const el=$('plcols');if(!el)return;
 function plUpdate(re){if(re)plDisenar(PL,G());plDraw();plSide();plTables();plGraficos();plCols();plSave();}
 
 /* ---------- Importación ---------- */
-function tablaPegada(t){const ls=t.split(/\r?\n/).map(l=>l.replace(/\s+$/,'')).filter(l=>l.trim());if(!ls.length)return null;
-  const sp=l=>l.includes('\t')?l.split('\t'):l.includes(';')?l.split(';'):l.trim().split(/\s{2,}|\s(?=[-\d.])/);
-  let hi=ls.findIndex(l=>/FZ|(^|\t| )X(\t| |$)/i.test(l)&&/[a-z]/i.test(l));if(hi<0)return null;
-  const H=sp(ls[hi]).map(h=>h.trim().toLowerCase());const rows=ls.slice(hi+1).map(sp).filter(r=>r.length>=Math.min(3,H.length)&&!/^(tonf|kn|kgf|m|mm)\b/i.test(r.join(' ').trim()));
-  return{H,rows};}
-const num2=v=>parseFloat(String(v).replace(',','.'));
-function plImportarETABS(){const tr=$('pl_er').value,tc=$('pl_ec').value,f=$('pl_eu').value==='kn'?1/9.80665:1;
-  const R=tablaPegada(tr);if(!R){plMsg('No encontré la tabla de reacciones: copia desde ETABS la tabla «Joint Reactions» con su encabezado (Story, Label, Unique Name, Output Case, FX, FY, FZ, MX, MY, MZ).');return;}
-  const ix=n=>R.H.findIndex(h=>n.some(k=>h===k));const iU=ix(['unique name','uniquename']),iL=ix(['label','joint','point']),iC=ix(['output case','outputcase','load case','case']),iS=ix(['step type','steptype']);
-  const iFZ=ix(['fz']),iMX=ix(['mx']),iMY=ix(['my']);if(iFZ<0||iC<0){plMsg('La tabla de reacciones necesita las columnas Output Case y FZ.');return;}
+const num2=v=>{let q=String(v===undefined||v===null?'':v).trim().replace(/\s/g,'');const c=q.lastIndexOf(','),d=q.lastIndexOf('.');
+  if(c>=0&&d>=0)q=c>d?q.replace(/\./g,'').replace(',','.'):q.replace(/,/g,'');else if(c>=0)q=(q.match(/,/g).length>1)?q.replace(/,/g,''):q.replace(',','.');return parseFloat(q);};
+const esNum=v=>/^[-+]?[\d.,]+(e[-+]?\d+)?$/i.test(String(v||'').trim());
+const nh=h=>String(h||'').trim().toLowerCase().replace(/[\s_]+/g,'');
+/* Lee una tabla con encabezado (y fila de unidades) o, si no lo trae, deduce las columnas con el orden de ETABS */
+function tablaPegada(t){const ls=String(t||'').split(/\r?\n/).filter(l=>l.trim());if(!ls.length)return null;
+  const sp=l=>(l.includes('\t')?l.split('\t'):l.includes(';')?l.split(';'):l.trim().split(/\s{2,}|\s(?=[-\d.])/)).map(x=>x.trim());
+  const M=ls.map(sp);const hi=M.findIndex(r=>{const h=r.map(nh);return h.includes('fz')||(h.includes('x')&&h.includes('y'));});
+  if(hi>=0){const H=M[hi].map(nh);let rows=M.slice(hi+1),U=null;
+    if(rows.length&&!rows[0].some(esNum)&&rows[0].some(c=>/^(tonf|kn|kgf|kip|lb|n|m|mm|cm|ft|in)(-\w+)?$/i.test(c)))U=rows.shift().map(c=>c.toLowerCase());
+    return{H,U,rows:rows.filter(r=>r.filter(Boolean).length>=Math.min(3,H.length)),con:true};}
+  // sin encabezado: Joint Reactions = Story, Label, Unique Name, Output Case, …, FX FY FZ MX MY MZ
+  const m=M.find(r=>r.length>=3);if(!m)return null;const n=m.length;let fin=n-1;while(fin>=0&&!esNum(m[fin]))fin--;let ini=fin;while(ini>0&&esNum(m[ini-1]))ini--;
+  const H=Array(n).fill('');
+  if(n>=10&&fin-ini>=5&&!esNum(m[3])&&m[3]){['story','label','uniquename','outputcase'].forEach((h,k)=>H[k]=h);['fx','fy','fz','mx','my','mz'].forEach((h,k)=>H[fin-5+k]=h);
+    for(let k=4;k<fin-5;k++)if(M.some(r=>/^(max|min)$/i.test(r[k]||'')))H[k]='steptype';}
+  else if(n>=5&&fin-ini>=2&&fin>=4){H[0]='uniquename';['x','y','z'].forEach((h,k)=>H[fin-2+k]=h);}
+  else return null;
+  return{H,U:null,rows:M.filter(r=>r.length>=fin+1),con:false};}
+const esReac=T=>!!T&&T.H.includes('fz')&&['uniquename','label','joint','point'].some(h=>T.H.includes(h))&&['outputcase','loadcase','case'].some(h=>T.H.includes(h));
+const esCoord=T=>!!T&&T.H.includes('x')&&T.H.includes('y')&&!T.H.includes('fz')&&['uniquename','point','joint','label','name'].some(h=>T.H.includes(h));
+/* Lector mínimo de .xlsx (sin librerías): devuelve [{n,filas}] */
+async function xlsxHojas(buf){const b=new Uint8Array(buf),dv=new DataView(buf),td=new TextDecoder();let e=b.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('no es un archivo .xlsx');
+  const E=new Map();let o=dv.getUint32(e+16,true);for(let k=dv.getUint16(e+10,true);k>0;k--){const nl=dv.getUint16(o+28,true);E.set(td.decode(b.subarray(o+46,o+46+nl)).replace(/\\/g,'/'),{m:dv.getUint16(o+10,true),cs:dv.getUint32(o+20,true),p:dv.getUint32(o+42,true)});o+=46+nl+dv.getUint16(o+30,true)+dv.getUint16(o+32,true);}
+  const xml=async n=>{const q=E.get(n);if(!q)return null;const a=q.p+30+dv.getUint16(q.p+26,true)+dv.getUint16(q.p+28,true),d=b.subarray(a,a+q.cs);
+    const t=q.m===0?td.decode(d):await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();return new DOMParser().parseFromString(t,'application/xml');};
+  const T=(d,t)=>[...d.getElementsByTagNameNS('*',t)],txt=x=>T(x,'t').map(y=>y.textContent).join('');
+  const wb=await xml('xl/workbook.xml'),rl=await xml('xl/_rels/workbook.xml.rels');if(!wb||!rl)throw new Error('no es un libro de Excel');
+  const ss=await xml('xl/sharedStrings.xml'),S=ss?T(ss,'si').map(txt):[];const R=new Map(T(rl,'Relationship').map(r=>[r.getAttribute('Id'),r.getAttribute('Target')]));
+  const out=[];for(const h of T(wb,'sheet')){const id=h.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')||h.getAttribute('r:id');const tg=R.get(id)||'';const d=await xml(tg[0]==='/'?tg.slice(1):'xl/'+tg);if(!d)continue;
+    const filas=T(d,'row').map(r=>{const f=[];let k=0;for(const c of T(r,'c')){const a=(c.getAttribute('r')||'').replace(/\d/g,'');if(a)k=[...a].reduce((s,q)=>s*26+q.charCodeAt(0)-64,0)-1;const v=T(c,'v')[0],t=c.getAttribute('t');f[k++]=t==='s'?S[+v?.textContent]:t==='inlineStr'?txt(c):v?v.textContent:'';}
+      return Array.from(f,x=>String(x===undefined?'':x).replace(/[\t\r\n]+/g,' '));});out.push({n:h.getAttribute('name')||'',filas});}
+  return out;}
+async function plLeerExcel(file){if(!file)return;try{const hs=await xlsxHojas(await file.arrayBuffer());let R=null,C=null;
+    for(const h of hs){const t=h.filas.map(f=>f.join('\t')).join('\n'),T=tablaPegada(t);if(!T||!T.con)continue;const dis=/design/i.test(h.n+' '+(h.filas[0]||[]).join(' '));
+      if(esReac(T)){if(!R||(R.dis&&!dis))R={t,dis};}else if(esCoord(T)){const pr=/point object|joint coord/i.test(h.n+' '+(h.filas[0]||[]).join(' '));if(!C||(pr&&!C.pr))C={t,pr};}}
+    if(R)$('pl_er').value=R.t;if(C)$('pl_ec').value=C.t;
+    if(!R||!C){plMsg(`El Excel no trae ${!R&&!C?'las tablas «Joint Reactions» ni «Point Object Connectivity»':!R?'la tabla «Joint Reactions»':'la tabla «Point Object Connectivity»'}. Hojas encontradas: ${hs.map(h=>h.n).join(', ')}.`);return;}
+    plImportarETABS();}catch(err){plMsg('No pude leer el archivo: '+err.message+'. Debe ser un .xlsx exportado desde ETABS.');}}
+function plImportarETABS(){let tr=$('pl_er').value,tc=$('pl_ec').value;
+  if(!tr.trim()){plMsg('El cuadro 1 está vacío: pega ahí la tabla «Joint Reactions» o sube el Excel exportado de ETABS.');return;}
+  let R=tablaPegada(tr),Cc=tablaPegada(tc);if(!esReac(R)&&esReac(Cc))[R,Cc]=[Cc,R];
+  if(!esReac(R)){plMsg('Lo pegado en el cuadro 1 no es la tabla «Joint Reactions». Primera línea leída: «'+tr.trim().split(/\r?\n/)[0].replace(/\t/g,' | ').slice(0,110)+'». Cópiala completa o sube el Excel de ETABS.');return;}
+  const ix=n=>R.H.findIndex(h=>n.includes(h));const iU=ix(['uniquename']),iL=ix(['label','joint','point']),iC=ix(['outputcase','loadcase','case']),iS=ix(['steptype']);
+  const iFZ=ix(['fz']),iMX=ix(['mx']),iMY=ix(['my']);
+  const FU={tonf:1,kn:1/9.80665,kgf:0.001,n:1/9806.65},LU={m:1,cm:0.01,mm:0.001};let f=$('pl_eu').value==='kn'?FU.kn:1,fm=f;
+  if(R.U){const u=R.U[iFZ]||'',w=(R.U[iMX]||'').split('-');if(u&&!FU[u]){plMsg(`Unidades «${u}» no admitidas: cambia ETABS a tonf-m o kN-m y vuelve a exportar.`);return;}
+    if(u){f=FU[u];fm=(FU[w[0]]||f)*(LU[w[1]]||1);}}
+  const sinCaso=new Set();
   const lista=s=>s.split(/[,;]+/).map(x=>x.trim().toLowerCase()).filter(Boolean);
   const map={D:lista($('pl_cD').value),L:lista($('pl_cL').value),Sx:lista($('pl_cX').value),Sy:lista($('pl_cY').value)};
   const tipo=cs=>{cs=cs.toLowerCase();for(const k of['D','L','Sx','Sy'])if(map[k].includes(cs))return k;return null;};
   const J=new Map();
-  R.rows.forEach(r=>{const key=String(r[iU>=0?iU:iL]||'').trim();const k=tipo(String(r[iC]||'').trim());if(!key||!k)return;
-    const v=[num2(r[iFZ])*f,(iMY>=0?-num2(r[iMY]):0)*f,(iMX>=0?num2(r[iMX]):0)*f];if(v.some(isNaN))return;
+  R.rows.forEach(r=>{const key=String(r[iU>=0?iU:iL]||'').trim();const cn=String(r[iC]||'').trim(),k=tipo(cn);if(!k&&cn)sinCaso.add(cn);if(!key||!k)return;
+    const v=[num2(r[iFZ])*f,(iMY>=0?-num2(r[iMY]):0)*fm,(iMX>=0?num2(r[iMX]):0)*fm];if(v.some(isNaN))return;
     if(!J.has(key))J.set(key,{lab:String(r[iL>=0?iL:iU]||key).trim(),D:[0,0,0],L:[0,0,0],Sx:[0,0,0],Sy:[0,0,0],seen:{}});const j=J.get(key);
     if(k==='Sx'||k==='Sy'){for(let i=0;i<3;i++)j[k][i]=Math.max(j[k][i],Math.abs(v[i]));}
     else{const step=iS>=0?String(r[iS]||'').toLowerCase():'';const tag=String(r[iC]).trim().toLowerCase();if(step&&step!=='max'&&j.seen[tag]&&step==='min')return;j.seen[tag]=1;for(let i=0;i<3;i++)j[k][i]+=v[i];}});
-  if(!J.size){plMsg('No se reconoció ningún caso de carga. Revisa los nombres de los casos (Dead, Live, SX, SY…).');return;}
+  if(!J.size){plMsg(`Ningún caso coincide con los grupos D, L, Sismo X, Sismo Y. Casos de tu tabla: ${[...sinCaso].slice(0,15).join(', ')}. Escríbelos en su grupo y vuelve a importar.`);return;}
   // coordenadas
-  const Cc=tablaPegada(tc);const xy=new Map();
-  if(Cc){const iu=Cc.H.findIndex(h=>['unique name','uniquename','point','joint','label','name'].includes(h)),ix2=Cc.H.indexOf('x'),iy=Cc.H.indexOf('y'),icx=Cc.H.findIndex(h=>h==='cx'||h==='b'),icy=Cc.H.findIndex(h=>h==='cy'||h==='h');
-    if(iu>=0&&ix2>=0&&iy>=0)Cc.rows.forEach(r=>{const k=String(r[iu]||'').trim();const x=num2(r[ix2]),y=num2(r[iy]);if(k&&!isNaN(x)&&!isNaN(y))xy.set(k,{x,y,cx:icx>=0?num2(r[icx]):NaN,cy:icy>=0?num2(r[icy]):NaN});});}
+  const xy=new Map();if(!esCoord(Cc))Cc=null;const lu=Cc&&Cc.U?(LU[Cc.U[Cc.H.indexOf('x')]]||1):1;
+  if(Cc){const iu=Cc.H.findIndex(h=>['uniquename','point','joint','label','name'].includes(h)),ix2=Cc.H.indexOf('x'),iy=Cc.H.indexOf('y'),icx=Cc.H.findIndex(h=>h==='cx'||h==='b'),icy=Cc.H.findIndex(h=>h==='cy'||h==='h');
+    if(iu>=0&&ix2>=0&&iy>=0)Cc.rows.forEach(r=>{const k=String(r[iu]||'').trim();const x=num2(r[ix2]),y=num2(r[iy]);if(k&&!isNaN(x)&&!isNaN(y))xy.set(k,{x:x*lu,y:y*lu,cx:icx>=0?num2(r[icx]):NaN,cy:icy>=0?num2(r[icy]):NaN});});}
   const cols=[];let falta=0;
   J.forEach((j,key)=>{const p=xy.get(key)||xy.get(j.lab);if(!p){falta++;return;}cols.push({id:0,n:j.lab||key,x:r2(p.x),y:r2(p.y),cx:p.cx>0?p.cx:PL.ccx,cy:p.cy>0?p.cy:PL.ccy,D:j.D.map(r2),L:j.L.map(r2),Sx:j.Sx.map(r2),Sy:j.Sy.map(r2)});});
   if(!cols.length){plMsg('No pude ubicar los apoyos: pega también la tabla de coordenadas (Point Object Connectivity o Joint Coordinates) con Unique Name, X e Y.');return;}
   PL.cols=cols.map(c=>({...c,id:PL.nid++}));PL.man=[];plEjesDeColumnas(PL);plSel=null;plUpdate(true);plFit();plDraw();
-  plMsg(`${cols.length} apoyos importados desde ETABS${falta?` (${falta} sin coordenadas, omitidos)`:''}. Revisa cx y cy de cada columna.`);}
+  plMsg(`${cols.length} apoyos importados desde ETABS${falta?` (${falta} sin coordenadas, omitidos)`:''}. ${['D','L','Sx','Sy'].filter(k=>!cols.some(c=>c[k].some(v=>v))).map(k=>`Sin cargas de ${({D:'muerta',L:'viva',Sx:'sismo X',Sy:'sismo Y'})[k]}. `).join('')}${sinCaso.size?`Casos no usados: ${[...sinCaso].slice(0,12).join(', ')}${sinCaso.size>12?'…':''}. `:''}Revisa cx y cy de cada columna.`);}
 function plImportarSimple(){const t=$('plpaste').value.trim();if(!t){plMsg('Pega primero las filas de columnas.');return;}
   const cols=[];t.split(/\r?\n/).forEach(l=>{const p=l.trim().split(/\t|;|\s+/).filter(Boolean);if(p.length<7)return;const v=p.slice(1).map(num2);if(v.slice(0,6).some(isNaN))return;
     cols.push({id:0,n:p[0],x:v[0],y:v[1],cx:v[2],cy:v[3],D:[v[4],0,0],L:[v[5],0,0],Sx:[0,v[6]||0,0],Sy:[0,0,v[7]||0]});});
@@ -1347,7 +1386,9 @@ function renderPla(){
       <div id="plmsg" class="wl" hidden style="margin:8px 0 0"></div></div>
       <div class="card"><h3>Selección</h3><div id="plside"></div></div>
       <div class="card"><h3>Importar desde ETABS</h3>
-        <div class="note" style="margin-top:0">En ETABS (unidades tonf-m o kN-m): <b>Display → Show Tables</b>. Copia con Ctrl+C la tabla completa, con encabezados, y pégala aquí.</div>
+        <div class="note" style="margin-top:0"><b>Lo más fácil:</b> en ETABS, <b>Display → Show Tables</b>, marca Joint Reactions y Point Object Connectivity, expórtalas a Excel y sube el archivo.</div>
+        <label class="f" style="margin-top:6px"><span>Subir Excel de ETABS (.xlsx)</span><input type="file" id="pl_ex" accept=".xlsx"></label>
+        <div class="note">O copia cada tabla con Ctrl+C y pégala (con o sin encabezados):</div>
         <label class="f" style="margin-top:6px"><span>1. Analysis Results → Reactions → <b>Joint Reactions</b></span><textarea id="pl_er" rows="4" class="ta" placeholder="Story	Label	Unique Name	Output Case	Case Type	Step Type	FX	FY	FZ	MX	MY	MZ"></textarea></label>
         <label class="f" style="margin-top:6px"><span>2. Model → <b>Point Object Connectivity</b> (o Joint Coordinates)</span><textarea id="pl_ec" rows="3" class="ta" placeholder="Unique Name	Is Auto Point	IsSpecial	Story	PointBay	X	Y	Z"></textarea></label>
         <div class="fg" style="margin-top:6px">${fIn('pl_cD','Casos muerta (D)','Dead, CM, SCP, PP, CMA, Muerta','')}${fIn('pl_cL','Casos viva (L)','Live, CV, CVT, Viva, Live Roof','')}${fIn('pl_cX','Sismo X','SX, SDX, Sismo X, SXX, Dinamico X','')}${fIn('pl_cY','Sismo Y','SY, SDY, Sismo Y, SYY, Dinamico Y','')}
@@ -1378,7 +1419,7 @@ function renderPla(){
       <div class="leg">${Object.entries(ZCOL).map(([t,[f,s]])=>`<span><i style="background:${f};border-color:${s}"></i>${t}</span>`).join('')}<span><i style="background:#d6c7b3;border-color:#7a4a1e"></i>Viga de conexión</span><span><i style="background:#e8dcc8;border-color:#7a4a1e;border-style:dashed"></i>Viga de amarre</span><span><i style="background:#e9e4da;border-color:#6d5d45"></i>Cimiento corrido</span><span><i style="background:none;border:0;border-top:2px dashed #b3261e;height:0"></i>Lindero</span></div></div>
       <div id="plwarn" style="margin-top:12px"></div><div id="plgraf" style="margin-top:12px"></div><div id="pltab" style="margin-top:12px"></div>`;
     document.querySelectorAll('.tb').forEach(b=>b.onclick=()=>{plTool=b.dataset.tool;document.querySelectorAll('.tb').forEach(x=>x.classList.toggle('on',x===b));$('plcv').style.cursor=plTool==='sel'?'default':'crosshair';});
-    $('plDis').onclick=()=>{plUpdate(true);plMsg('Planta rediseñada.');};$('plFitB').onclick=()=>{plFit();plDraw();};$('plImp').onclick=plImportarSimple;$('plImpE').onclick=plImportarETABS;
+    $('plDis').onclick=()=>{plUpdate(true);plMsg('Planta rediseñada.');};$('plFitB').onclick=()=>{plFit();plDraw();};$('plImp').onclick=plImportarSimple;$('plImpE').onclick=plImportarETABS;$('pl_ex').onchange=e=>{const a=e.target.files[0];plLeerExcel(a).then(()=>{e.target.value='';});};
     $('plLam').onclick=()=>lamAbrir();$('pl3d').onclick=()=>v3dAbrir();$('plRes').onclick=()=>resAbrir();$('plMem').onclick=()=>memAbrir();$('plVerAs').onchange=e=>{plVerAs=e.target.checked;plDraw();};$('plModo').onchange=e=>{PL.vis.modo=e.target.value;plSave();plDraw();};
     $('plGen').onclick=()=>{if(PL.cols.length&&!confirmar())return;plGenerar(PL);plSel=null;plUpdate(true);plFit();plDraw();};
     const set=(id,fn)=>{const e=$(id);if(e)e.onchange=()=>{fn(e);plUpdate(true);};};
