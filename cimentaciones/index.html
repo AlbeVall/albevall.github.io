@@ -634,6 +634,10 @@ function plDisenar(PL,g){
     if(L.der)LN.der=Math.max(...cols.filter(c=>on(c,'der')).map(c=>c.x+c.cx/2));
     if(L.inf)LN.inf=Math.min(...cols.filter(c=>on(c,'inf')).map(c=>c.y-c.cy/2));
     if(L.sup)LN.sup=Math.max(...cols.filter(c=>on(c,'sup')).map(c=>c.y+c.cy/2));}
+  // terreno enviado desde el edificio: manda sobre los linderos marcados a mano
+  const TR=PL.ter&&PL.terOn!==false&&PL.ter.pts&&PL.ter.pts.length>2?PL.ter.pts:null;
+  if(TR&&cols.length){const tx=TR.map(p=>p[0]),ty=TR.map(p=>p[1]),f={izq:Math.min(...cols.map(c=>c.x-c.cx/2)),der:Math.max(...cols.map(c=>c.x+c.cx/2)),inf:Math.min(...cols.map(c=>c.y-c.cy/2)),sup:Math.max(...cols.map(c=>c.y+c.cy/2))},t={izq:Math.min(...tx),der:Math.max(...tx),inf:Math.min(...ty),sup:Math.max(...ty)};
+    for(const k in t){const hol=(k==='izq'||k==='inf')?f[k]-t[k]:t[k]-f[k];LN[k]=hol>0.10||hol<-1e-6?t[k]:f[k];if(hol<-0.005)WR.push(`Hay columnas que salen ${F(-hol*100,0)} cm del terreno (lado ${({izq:'izquierdo',der:'derecho',inf:'inferior',sup:'superior'})[k]}): corrígelo en el edificio.`);}}
   const cruza=R=>{const o=[];if(LN.izq!=null&&R.x0<LN.izq-1e-6)o.push('izq');if(LN.der!=null&&R.x1>LN.der+1e-6)o.push('der');if(LN.inf!=null&&R.y0<LN.inf-1e-6)o.push('inf');if(LN.sup!=null&&R.y1>LN.sup+1e-6)o.push('sup');return o;};
   const meter=R=>{let dx=0,dy=0;if(LN.izq!=null&&R.x0<LN.izq)dx=LN.izq-R.x0;if(LN.der!=null&&R.x1>LN.der)dx=LN.der-R.x1;if(LN.inf!=null&&R.y0<LN.inf)dy=LN.inf-R.y0;if(LN.sup!=null&&R.y1>LN.sup)dy=LN.sup-R.y1;return{x0:R.x0+dx,x1:R.x1+dx,y0:R.y0+dy,y1:R.y1+dy};};
   const hmin=PL.hmin||0.5,O=PL.opt;
@@ -1186,6 +1190,7 @@ function plDraw(){
   const xa=Math.min(...xs,0)-1.4,xb=Math.max(...xs,0)+1.4,ya=Math.min(...ys,0)-1.4,yb=Math.max(...ys,0)+1.4;
   if(PV.s>12){for(let x=Math.floor(WX(0));x<=WX(W);x++)s+=`<line x1="${SX(x)}" y1="0" x2="${SX(x)}" y2="${H}" stroke="#eef0ec"/>`;
     for(let y=Math.floor(WY(H));y<=WY(0);y++)s+=`<line x1="0" y1="${SY(y)}" x2="${W}" y2="${SY(y)}" stroke="#eef0ec"/>`;}
+  if(PL.ter&&PL.terOn!==false&&PL.ter.pts)s+=`<polygon points="${PL.ter.pts.map(p=>SX(p[0])+','+SY(p[1])).join(' ')}" fill="#b9c7a2" fill-opacity=".22" stroke="#6d8a4a" stroke-width="2"/>`;
   const lnS=`stroke="#b3261e" stroke-width="2" stroke-dasharray="10 5"`;
   if(LN.izq!=null)s+=`<line x1="${SX(LN.izq)}" y1="${SY(yb)}" x2="${SX(LN.izq)}" y2="${SY(ya)}" ${lnS}/>`;
   if(LN.der!=null)s+=`<line x1="${SX(LN.der)}" y1="${SY(yb)}" x2="${SX(LN.der)}" y2="${SY(ya)}" ${lnS}/>`;
@@ -1382,7 +1387,11 @@ function plCols(){const el=$('plcols');if(!el)return;
   el.innerHTML=`<table class="ld"><tr><th>Col.</th><th>D (t)</th><th>L (t)</th><th title="Tiene cargas de sismo">S</th></tr>${PL.cols.map(c=>`<tr><th style="font-weight:500">${esc(c.n)}</th><td><input data-id="${c.id}" data-k="D" type="number" step="any" value="${c.D[0]}"></td><td><input data-id="${c.id}" data-k="L" type="number" step="any" value="${c.L[0]}"></td><td style="font-size:11.5px;color:#5f6b70">${c.Sx.some(v=>v)||c.Sy.some(v=>v)?'✓':''}</td></tr>`).join('')}</table>`;
   el.querySelectorAll('input').forEach(i=>i.onchange=()=>{const c=PL.cols.find(q=>q.id===+i.dataset.id);c[i.dataset.k][0]=parseFloat(i.value)||0;plUpdate(true);});}
 
-function plUpdate(re){if(re)plDisenar(PL,G());plPlacasUI();plDraw();plSide();plTables();plGraficos();plCols();plSave();flujoCim();}
+/* terreno de forma libre: ninguna zapata ni la platea puede pasar del polígono */
+function terFuera(R){const P=PL.ter&&PL.terOn!==false?PL.ter.pts:null;if(!P||P.length<3)return false;const d=(x,y)=>{let q=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[a,b]=P[i],[c,e]=P[j],L=Math.hypot(c-a,e-b)||1,t=Math.max(0,Math.min(1,((x-a)*(c-a)+(y-b)*(e-b))/(L*L)));if(Math.hypot(x-a-t*(c-a),y-b-t*(e-b))<.006)return true;if((b>y)!==(e>y)&&x<(c-a)*(y-b)/(e-b)+a)q=!q;}return q;};
+  if([[R.x0,R.y0],[R.x1,R.y0],[R.x1,R.y1],[R.x0,R.y1]].some(p=>!d(...p)))return true;return P.some(([x,y])=>x>R.x0+.006&&x<R.x1-.006&&y>R.y0+.006&&y<R.y1-.006);}
+function terRevisa(){if(!PL.ter||PL.terOn===false)return;ZP.forEach(z=>{if(terFuera(z.R)){z.ok=false;z.nota='Sale del terreno. '+(z.nota||'');}});if(PL.pla.on&&PT&&terFuera({...PT.R})){PT.ok=false;WR.push('La platea es rectangular y sale del terreno, que no lo es: usa zapatas o ajusta los volados. Este resultado no sirve para tu lote.');}}
+function plUpdate(re){if(re){plDisenar(PL,G());terRevisa();}plPlacasUI();plDraw();plSide();plTables();plGraficos();plCols();plSave();flujoCim();}
 
 /* ---------- Importación ---------- */
 const num2=v=>{let q=String(v===undefined||v===null?'':v).trim().replace(/\s/g,'');const c=q.lastIndexOf(','),d=q.lastIndexOf('.');
@@ -1466,7 +1475,7 @@ const lsj=k=>{try{return JSON.parse(localStorage.getItem(k));}catch(e){return nu
 function plTraerEdificio(vivo){const e=vivo===true?lsj('bv_edificio_actual'):lsj('bv_edificio_reacciones')||lsj('bv_edificio_actual');if(!e||!Array.isArray(e.apoyos)||!e.apoyos.length){plMsg('Todavía no hay resultados: modela y analiza el edificio, y pulsa «Pasar a cimentación».');return;}
   // conserva suelo, linderos y opciones; también las zapatas manuales cuyos apoyos siguen existiendo
   const nm=Object.fromEntries(PL.cols.map(c=>[c.id,c.n])),man=PL.etabs&&PL.etabs.origen==='edificio'?PL.man.map(m=>({...m,ns:m.cols.map(i=>nm[i])})):[],hz=PL.etabs?PL.etabs.hz:0.6;
-  PL.etabs={joints:e.apoyos.map(a=>({...a,fijo:true})),placas:'',origen:'edificio',t:0.25,hz,firma:e.firma,nom:e.nom,okEd:e.ok,fc:e.fc};PL.cols=[];plArmar();const id=Object.fromEntries(PL.cols.map(c=>[c.n,c.id])),q=man.filter(m=>m.ns.length&&m.ns.every(n=>id[n]!=null&&(c=>c.x>m.R.x0&&c.x<m.R.x1&&c.y>m.R.y0&&c.y<m.R.y1)(PL.cols.find(c=>c.n===n))));
+  PL.ter=e.ter||null;PL.etabs={joints:e.apoyos.map(a=>({...a,fijo:true})),placas:'',origen:'edificio',t:0.25,hz,firma:e.firma,nom:e.nom,okEd:e.ok,fc:e.fc};PL.cols=[];plArmar();const id=Object.fromEntries(PL.cols.map(c=>[c.n,c.id])),q=man.filter(m=>m.ns.length&&m.ns.every(n=>id[n]!=null&&(c=>c.x>m.R.x0&&c.x<m.R.x1&&c.y>m.R.y0&&c.y<m.R.y1)(PL.cols.find(c=>c.n===n))));
   if(q.length){PL.man=q.map(({ns,...m})=>({...m,cols:ns.map(n=>id[n])}));plUpdate(true);}try{localStorage.setItem('bv_edificio_reacciones',JSON.stringify(e));}catch(x){}plFit();plDraw();
   plMsg(`${PL.cols.length} apoyos recibidos del edificio «${e.nom}».${man.length?` Zapatas manuales conservadas: ${q.length} de ${man.length}.`:''}`);}
 /* Rigidez de cada apoyo (t/m y t·m/rad) para analizar el edificio sobre el suelo */
@@ -1475,7 +1484,7 @@ function rigApoyos(){const g=G(),k={},by=Object.fromEntries(PL.cols.map(c=>[c.id
 /* Estado compartido con el edificio */
 function flujoCim(){const E=PL&&PL.etabs&&PL.etabs.origen==='edificio'?PL.etabs:null,v=lsj('bv_edificio_actual'),viejo=E&&v&&v.firma&&v.firma!==E.firma;let ok=false,txt='';
   if(PL&&PL.cols.length){const mal=ZP.filter(z=>!z.ok||z.clash).length+VG.filter(z=>!z.ok).length+MU.filter(m=>!m.ok).length+(PL.pla.on?(PT&&PT.ok?0:1):0),el=PL.pla.on?(PT?`Platea ${F(PT.B)} × ${F(PT.L)} × ${F(PT.h)} m`:'Platea sin equilibrio'):`${ZP.length} zapata${ZP.length===1?'':'s'}`;ok=!mal&&(PL.pla.on?!!PT:ZP.length>0);txt=`${el}: ${ok?'cumple':mal+' con observaciones'}`;}
-  if(E)try{localStorage.setItem('bv_cimentacion_estado',JSON.stringify({firma:E.firma,ok,txt,k:rigApoyos()}));}catch(x){}
+  if(E)try{localStorage.setItem('bv_cimentacion_estado',JSON.stringify({firma:E.firma,ok,txt,k:rigApoyos(),geo:{Df:G().Df,z:PL.pla.on?(PT?[{n:'Platea',...PT.R,h:PT.h}]:[]):ZP.map((z,i)=>({n:'Z-'+(i+1),...z.R,h:z.h||0}))}}));}catch(x){}
   const p=(k,n,t,c,d,a)=>`<button data-f="${k}" class="${c}"${a?' aria-current="step"':''}><i>${c==='ok'?'✓':n}</i><span><b>${t}</b><small>${esc(d)}</small></span></button>`,sv=v?`«${v.nom}»`:'Sin modelo';
   $('fl').innerHTML=p('planta',1,'Modelo',v?'ok':'',sv)+p('sis',2,'Análisis E.030',v?'ok':'',v?'Calculado':'Pendiente')+p('vig',3,'Diseño E.060',v?(v.ok?'ok':'bad'):'',v?(v.ok?'Todo cumple':'Con observaciones'):'Pendiente')+p('',4,'Cimentación E.050',txt?(viejo?'warn':ok?'ok':'bad'):'',viejo?'Desactualizada':txt||'Sin cargas',true);
   const k=$('lk');k.hidden=!(viejo||(E&&E.okEd===false));if(viejo){k.innerHTML='<b>El edificio cambió después de pasar las cargas.</b> <button id="lkA" class="pri">Actualizar cargas</button> <span>Se conservan el suelo, los linderos y tus zapatas manuales.</span>';$('lkA').onclick=()=>plTraerEdificio(true);}else if(E&&E.okEd===false)k.innerHTML='<span>El edificio tiene elementos o derivas que no cumplen: toma esta cimentación como preliminar.</span>';}
@@ -1536,7 +1545,7 @@ function renderPla(){
         ${fIn('pl_ccx','Columna cx',PL.ccx,'m','type="number" step="0.05"')}${fIn('pl_ccy','Columna cy',PL.ccy,'m','type="number" step="0.05"')}${fIn('pl_cm','CM por piso',PL.cm,'t/m²','type="number" step="0.05"')}${fIn('pl_cv','CV por piso',PL.cv,'t/m²','type="number" step="0.05"')}${fIn('pl_np','N.° de pisos',PL.np,'','type="number" step="1"')}</div>
         <button id="plGen" style="margin-top:10px">Generar planta con estas luces</button></div>
       <div class="card"><h3>Opciones de diseño</h3><div class="fg">${fIn('pl_hmin','Peralte mínimo zapatas',PL.hmin,'m','type="number" step="0.05"')}${fIn('po_ratio','B/L zapata en lindero',PL.opt.ratio,'','type="number" step="0.25"')}</div>
-        <div style="margin-top:8px"><b style="font-size:12px;color:var(--mut)">Límite de propiedad (lindero)</b><div class="tools" style="margin-top:4px">${[['izq','Izquierda'],['der','Derecha'],['inf','Abajo'],['sup','Arriba']].map(([k,t])=>`<label class="chk" style="margin:0 10px 0 0"><input type="checkbox" class="pllin" data-k="${k}"${PL.lind[k]?' checked':''}>${t}</label>`).join('')}</div></div>
+        <div style="margin-top:8px"><b style="font-size:12px;color:var(--mut)">Límite de propiedad (lindero)</b><div class="tools" style="margin-top:4px">${[['izq','Izquierda'],['der','Derecha'],['inf','Abajo'],['sup','Arriba']].map(([k,t])=>`<label class="chk" style="margin:0 10px 0 0"><input type="checkbox" class="pllin" data-k="${k}"${PL.lind[k]?' checked':''}${PL.ter&&PL.terOn!==false?' disabled':''}>${t}</label>`).join('')}</div>${PL.ter?`<label class="chk" style="margin-top:4px"><input type="checkbox" id="pl_ter"${PL.terOn!==false?' checked':''}>Usar el terreno definido en el edificio (${PL.ter.pts.length} lados)</label>`:''}</div>
         <label class="chk" style="margin-top:8px"><input type="checkbox" id="po_amarre"${PL.opt.amarre?' checked':''}>Vigas de amarre entre todas las zapatas (E.030)</label>
         <div class="fg">${fIn('po_pAm','Fuerza axial (fracción de Pu)',PL.opt.pAm,'','type="number" step="0.01"')}${fIn('po_bAm','b mínimo',PL.opt.bAm,'m','type="number" step="0.05"')}${fIn('po_hAm','h mínimo',PL.opt.hAm,'m','type="number" step="0.05"')}</div>
         <div class="note">La E.030 pide elementos de conexión entre zapatas aisladas en suelos blandos; confirma el caso con el EMS.</div>
@@ -1562,7 +1571,7 @@ function renderPla(){
     ['h','vol','ks'].forEach(k=>set('pp_'+k,e=>PL.pla[k]=parseFloat(e.value)||0));set('pp_on',e=>{PL.pla.on=e.checked;plSel=null;});
     $('pp_campo').onchange=e=>{PL.pla.campo=e.target.value;plSave();plDraw();};
     ['Es','nu','lim','Cc','e0','H','gs'].forEach(k=>set('ps_'+k,e=>PL.sue[k]=parseFloat(e.value)||0));set('ps_cons',e=>PL.sue.cons=e.checked);
-    document.querySelectorAll('.pllin').forEach(i=>i.onchange=()=>{PL.lind[i.dataset.k]=i.checked;plUpdate(true);});
+    if($('pl_ter'))$('pl_ter').onchange=e=>{PL.terOn=e.target.checked;plUpdate(true);};document.querySelectorAll('.pllin').forEach(i=>i.onchange=()=>{PL.lind[i.dataset.k]=i.checked;plUpdate(true);});
     plBind();}
   plUpdate(true);if(!plFitted){plFit();plDraw();plFitted=true;}}
 let confirmarPend=0;function confirmar(){if(Date.now()-confirmarPend<5000)return true;confirmarPend=Date.now();plMsg('Esto reemplaza las columnas, muros y zapatas actuales. Pulsa «Generar planta» otra vez para confirmar.');return false;}
@@ -1800,6 +1809,7 @@ function v3dConstruir(op){
   PL.ejesY.forEach(e=>{linea([[xa,e.p,0.01],[xb,e.p,0.01]],0x8b979b,grupos.ejes);texto(e.n,xa-0.5,e.p,0.05,grupos.ejes,0.55,'#1d2327','#fff');});
   // linderos
   [['izq',1],['der',1],['inf',0],['sup',0]].forEach(([k,v])=>{if(LN[k]==null)return;const p=LN[k];const P=v?[[p,ya,0],[p,yb,0],[p,yb,-Df-0.3],[p,ya,-Df-0.3],[p,ya,0]]:[[xa,p,0],[xb,p,0],[xb,p,-Df-0.3],[xa,p,-Df-0.3],[xa,p,0]];linea(P,0xb3261e,grupos.terreno);});
+  if(PL.ter&&PL.terOn!==false&&PL.ter.pts)linea([...PL.ter.pts,PL.ter.pts[0]].map(p=>[p[0],p[1],0.02]),0x5f8f3f,grupos.terreno);
   const ZC={Aislada:0x7fbcbc,Combinada:0xe9c27a,Conectada:0xa898d4,Excéntrica:0xe39a92,Manual:0x9cc58a};
   const zb=-Df;// fondo de cimentación
   // solado + zapatas
