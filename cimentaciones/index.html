@@ -115,6 +115,7 @@ body{font-size:calc(14px*var(--fs,1))}.grax{font-size:calc(11px*var(--fs,1))!imp
 @media print{body.memon>*:not(#memov){display:none!important}body.memon #memov{position:static;padding:0;background:#fff;overflow:visible}body.memon #memov .lamtb{display:none!important}body.memon #memdoc{box-shadow:none;padding:0;max-width:none;margin:0}body.memon .mport,body.memon .mind{break-after:page}}
 footer{padding:16px 22px;color:var(--mut);font-size:11.5px;border-top:1px solid var(--ln)}
 @media print{header .act,nav,.gen,.tab.on>aside,footer{display:none!important}.tab.on{display:block}details.memo{display:block}details.memo>*{display:block}body{background:#fff}.card,.sum div{break-inside:avoid}}
+#fl{display:flex;gap:8px;padding:10px 22px;background:#eef3f1;border-bottom:1px solid var(--ln);overflow-x:auto;align-items:stretch}#fl>button{display:flex;align-items:center;gap:9px;text-align:left;padding:7px 14px 7px 9px;border-radius:9px;white-space:nowrap;background:#fff;border:1px solid var(--ln);color:var(--ink)}#fl>button[aria-current]{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}#fl i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;background:#e3e7e4;color:#4a5a58}#fl .ok i{background:var(--okb);color:var(--ok)}#fl .bad i{background:var(--badb);color:var(--bad)}#fl .warn i{background:var(--warnb);color:var(--warn)}#fl b{display:block;font-size:13.5px}#fl small{color:var(--mut);font-size:12px}@media print{#fl{display:none!important}}#lk{background:var(--warnb);color:var(--warn);border-bottom:1px solid #ecd593;padding:8px 22px;font-size:13.5px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}#lk{position:sticky;top:0;z-index:20}#lk[hidden]{display:none}header .act{flex-wrap:wrap}@media(max-width:900px){.tab.on,#t_pla.on{grid-template-columns:minmax(0,1fr)}.gen label.f{width:calc(50% - 7px)}header .act{margin-left:0}main,.gen,nav,#fl,#lk{padding-left:14px;padding-right:14px}.tab>div{min-width:0}#pltab,#plgraf,#plcmp{overflow-x:auto}}
 </style>
 </head>
 <body>
@@ -122,14 +123,15 @@ footer{padding:16px 22px;color:var(--mut);font-size:11.5px;border-top:1px solid 
   <h1>Base Viva <span>· diseño de cimentaciones superficiales</span></h1>
   <div class="sub">E.060 Concreto Armado · E.050 Suelos y Cimentaciones · E.030</div>
   <div class="act">
-    <button id="bEdi" title="Modelar y diseñar el edificio">🏢 Edificio</button>
+    <button id="bEdi" title="Volver al modelo del edificio">← Edificio</button>
     <button id="bCfg" title="Colores, textos, unidades y títulos">⚙ Visualización</button>
-    <button id="bSave" title="Guardar datos del proyecto (.json)">Guardar</button>
+    <button id="bSave" title="Guarda edificio y cimentación en un solo archivo">Guardar proyecto</button>
     <button id="bOpen" title="Abrir proyecto (.json)">Abrir</button>
     <button id="bPrint" title="Imprimir memoria de la pestaña activa">Imprimir memoria</button>
     <input type="file" id="fOpen" accept=".json" hidden>
   </div>
 </header>
+<div id="fl" role="navigation" aria-label="Etapas del proyecto"></div><div id="lk" role="status" hidden></div>
 <section class="gen" id="gen"></section>
 <nav id="nav">
   <button data-t="pla" class="on">Planta general</button>
@@ -1378,7 +1380,7 @@ function plCols(){const el=$('plcols');if(!el)return;
   el.innerHTML=`<table class="ld"><tr><th>Col.</th><th>D (t)</th><th>L (t)</th><th title="Tiene cargas de sismo">S</th></tr>${PL.cols.map(c=>`<tr><th style="font-weight:500">${esc(c.n)}</th><td><input data-id="${c.id}" data-k="D" type="number" step="any" value="${c.D[0]}"></td><td><input data-id="${c.id}" data-k="L" type="number" step="any" value="${c.L[0]}"></td><td style="font-size:11.5px;color:#5f6b70">${c.Sx.some(v=>v)||c.Sy.some(v=>v)?'✓':''}</td></tr>`).join('')}</table>`;
   el.querySelectorAll('input').forEach(i=>i.onchange=()=>{const c=PL.cols.find(q=>q.id===+i.dataset.id);c[i.dataset.k][0]=parseFloat(i.value)||0;plUpdate(true);});}
 
-function plUpdate(re){if(re)plDisenar(PL,G());plPlacasUI();plDraw();plSide();plTables();plGraficos();plCols();plSave();}
+function plUpdate(re){if(re)plDisenar(PL,G());plPlacasUI();plDraw();plSide();plTables();plGraficos();plCols();plSave();flujoCim();}
 
 /* ---------- Importación ---------- */
 const num2=v=>{let q=String(v===undefined||v===null?'':v).trim().replace(/\s/g,'');const c=q.lastIndexOf(','),d=q.lastIndexOf('.');
@@ -1458,10 +1460,23 @@ function etDeTabla(filas,js,fu){const hi=filas.findIndex(r=>r.map(nh).includes('
   filas.slice(hi+1).forEach(r=>{const b=[...new Set(ip.map(i=>by.get(String(r[i]||'').trim())).filter(Boolean))];for(let i=1;i<b.length;i++)if(etDir(b[0],b[i]))pares.push([b[0],b[i]]);});return etCadenas(fu.js,pares);}
 let ETI=null;
 function plArmar(){const E=PL.etabs;if(!E)return;ETI=etArmar(E,PL.ccx,PL.ccy,PL.cols);PL.cols=ETI.cols.map(c=>({...c,id:PL.nid++}));PL.man=[];plEjesDeColumnas(PL);plSel=null;plUpdate(true);}
-function plTraerEdificio(){let e=null;try{e=JSON.parse(localStorage.getItem('bv_edificio_reacciones'));}catch(x){}if(!e||!Array.isArray(e.apoyos)||!e.apoyos.length){plMsg('Todavía no hay reacciones: abre «Edificio» y pulsa «Enviar a cimentación».');return;}
-  PL.etabs={joints:e.apoyos.map(a=>({...a,fijo:true})),placas:'',origen:'edificio',t:0.25,hz:0.6};PL.cols=[];plArmar();plFit();plDraw();plMsg(`${PL.cols.length} apoyos traídos del edificio «${e.nom}», con sismo con signo.`);}
+const lsj=k=>{try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}};
+function plTraerEdificio(vivo){const e=vivo===true?lsj('bv_edificio_actual'):lsj('bv_edificio_reacciones')||lsj('bv_edificio_actual');if(!e||!Array.isArray(e.apoyos)||!e.apoyos.length){plMsg('Todavía no hay resultados: modela y analiza el edificio, y pulsa «Pasar a cimentación».');return;}
+  // conserva suelo, linderos y opciones; también las zapatas manuales cuyos apoyos siguen existiendo
+  const nm=Object.fromEntries(PL.cols.map(c=>[c.id,c.n])),man=PL.etabs&&PL.etabs.origen==='edificio'?PL.man.map(m=>({...m,ns:m.cols.map(i=>nm[i])})):[],hz=PL.etabs?PL.etabs.hz:0.6;
+  PL.etabs={joints:e.apoyos.map(a=>({...a,fijo:true})),placas:'',origen:'edificio',t:0.25,hz,firma:e.firma,nom:e.nom,okEd:e.ok,fc:e.fc};PL.cols=[];plArmar();const id=Object.fromEntries(PL.cols.map(c=>[c.n,c.id])),q=man.filter(m=>m.ns.length&&m.ns.every(n=>id[n]!=null&&(c=>c.x>m.R.x0&&c.x<m.R.x1&&c.y>m.R.y0&&c.y<m.R.y1)(PL.cols.find(c=>c.n===n))));
+  if(q.length){PL.man=q.map(({ns,...m})=>({...m,cols:ns.map(n=>id[n])}));plUpdate(true);}try{localStorage.setItem('bv_edificio_reacciones',JSON.stringify(e));}catch(x){}plFit();plDraw();
+  plMsg(`${PL.cols.length} apoyos recibidos del edificio «${e.nom}».${man.length?` Zapatas manuales conservadas: ${q.length} de ${man.length}.`:''}`);}
+/* Estado compartido con el edificio */
+function flujoCim(){const E=PL&&PL.etabs&&PL.etabs.origen==='edificio'?PL.etabs:null,v=lsj('bv_edificio_actual'),viejo=E&&v&&v.firma&&v.firma!==E.firma;let ok=false,txt='';
+  if(PL&&PL.cols.length){const mal=ZP.filter(z=>!z.ok||z.clash).length+VG.filter(z=>!z.ok).length+MU.filter(m=>!m.ok).length+(PL.pla.on?(PT&&PT.ok?0:1):0),el=PL.pla.on?(PT?`Platea ${F(PT.B)} × ${F(PT.L)} × ${F(PT.h)} m`:'Platea sin equilibrio'):`${ZP.length} zapata${ZP.length===1?'':'s'}`;ok=!mal&&(PL.pla.on?!!PT:ZP.length>0);txt=`${el}: ${ok?'cumple':mal+' con observaciones'}`;}
+  if(E)try{localStorage.setItem('bv_cimentacion_estado',JSON.stringify({firma:E.firma,ok,txt}));}catch(x){}
+  const p=(k,n,t,c,d,a)=>`<button data-f="${k}" class="${c}"${a?' aria-current="step"':''}><i>${c==='ok'?'✓':n}</i><span><b>${t}</b><small>${esc(d)}</small></span></button>`,sv=v?`«${v.nom}»`:'Sin modelo';
+  $('fl').innerHTML=p('planta',1,'Modelo',v?'ok':'',sv)+p('sis',2,'Análisis E.030',v?'ok':'',v?'Calculado':'Pendiente')+p('vig',3,'Diseño E.060',v?(v.ok?'ok':'bad'):'',v?(v.ok?'Todo cumple':'Con observaciones'):'Pendiente')+p('',4,'Cimentación E.050',txt?(viejo?'warn':ok?'ok':'bad'):'',viejo?'Desactualizada':txt||'Sin cargas',true);
+  const k=$('lk');k.hidden=!(viejo||(E&&E.okEd===false));if(viejo){k.innerHTML='<b>El edificio cambió después de pasar las cargas.</b> <button id="lkA" class="pri">Actualizar cargas</button> <span>Se conservan el suelo, los linderos y tus zapatas manuales.</span>';$('lkA').onclick=()=>plTraerEdificio(true);}else if(E&&E.okEd===false)k.innerHTML='<span>El edificio tiene elementos o derivas que no cumplen: toma esta cimentación como preliminar.</span>';}
+addEventListener('storage',e=>{if(e.key==='bv_edificio_actual')flujoCim();});
 function plPlacasUI(){const h=$('pl_plac');if(!h)return;const E=PL.etabs;h.hidden=!E;if(!E)return;if(!ETI)ETI=etArmar(E,PL.ccx,PL.ccy,PL.cols);const I=ETI.info,e=I.estX&&I.estY;
-  if(E.origen==='edificio'){h.innerHTML=`<h3>Cargas del edificio de Base Viva</h3><div class="fg">${fIn('pq_h','Altura de la base al fondo de cimentación',E.hz,'m','type="number" step="0.05"')}</div><div class="note"><b>Sismo con signo.</b> Las secciones y placas vienen del modelo. Ajuste para equilibrar la vertical: X ×${F(I.fac.X)}, Y ×${F(I.fac.Y)}.</div>`;$('pq_h').onchange=e=>{E.hz=Math.max(0,parseFloat(e.target.value)||0);plArmar();};return;}
+  if(E.origen==='edificio'){h.innerHTML=`<h3>Cargas del edificio «${esc(E.nom||'')}»</h3><div class="fg">${fIn('pq_h','Altura de la base al fondo de cimentación',E.hz,'m','type="number" step="0.05"')}</div><div class="note"><b>Sismo con signo.</b> Las secciones y placas vienen del modelo. Ajuste para equilibrar la vertical: X ×${F(I.fac.X)}, Y ×${F(I.fac.Y)}.</div>`;$('pq_h').onchange=e=>{E.hz=Math.max(0,parseFloat(e.target.value)||0);plArmar();};return;}
   h.innerHTML=`<h3>Placas y sismo del modelo importado</h3>
     <label class="f"><span>Placas: apoyos (Label) unidos con «+», separadas por comas</span><textarea id="pq_tx" rows="3" class="ta">${esc(E.placas)}</textarea></label>
     <div class="note">${E.origen==='tabla'?'Tomadas de «Wall Object Connectivity».':E.origen==='manual'?'Editadas por ti.':'<b>Deducidas de las reacciones: confírmalas con tu plano.</b>'} Una placa en L se escribe en dos tramos.</div>
@@ -1495,7 +1510,7 @@ function renderPla(){
       <label class="f" style="margin-top:8px"><span>Colorear zapatas y áreas por</span><select id="plModo">${Object.entries(MODOS).map(([k,[t]])=>`<option value="${k}"${PL.vis.modo===k?' selected':''}>${t}</option>`).join('')}</select></label><label class="chk" style="margin-top:6px"><input type="checkbox" id="plVerAs">Mostrar asentamientos en el plano</label>
       <div id="plmsg" class="wl" hidden style="margin:8px 0 0"></div></div>
       <div class="card"><h3>Selección</h3><div id="plside"></div></div>
-      <div class="card"><h3>Traer del edificio</h3><div class="note" style="margin:0 0 8px">Usa las reacciones del edificio modelado en Base Viva.</div><button id="plEdi" class="pri">Traer reacciones</button></div>
+      <div class="card"><h3>Traer del edificio</h3><div class="note" style="margin:0 0 8px">Usa los últimos resultados del edificio modelado en Base Viva.</div><button id="plEdi" class="pri">Traer reacciones</button></div>
       <div class="card"><h3>Importar desde ETABS</h3>
         <div class="note" style="margin-top:0"><b>Lo más fácil:</b> en ETABS, <b>Display → Show Tables</b>, marca Joint Reactions, Point Object Connectivity y Wall Object Connectivity (placas), incluye los casos de sismo estático X e Y, expórtalas a Excel y sube el archivo.</div>
         <label class="f" style="margin-top:6px"><span>Subir Excel de ETABS (.xlsx)</span><input type="file" id="pl_ex" accept=".xlsx"></label>
@@ -1531,7 +1546,7 @@ function renderPla(){
       <div class="leg">${Object.entries(ZCOL).map(([t,[f,s]])=>`<span><i style="background:${f};border-color:${s}"></i>${t}</span>`).join('')}<span><i style="background:#d6c7b3;border-color:#7a4a1e"></i>Viga de conexión</span><span><i style="background:#e8dcc8;border-color:#7a4a1e;border-style:dashed"></i>Viga de amarre</span><span><i style="background:#e9e4da;border-color:#6d5d45"></i>Cimiento corrido</span><span><i style="background:none;border:0;border-top:2px dashed #b3261e;height:0"></i>Lindero</span></div></div>
       <div id="plcmp" style="margin-top:12px"></div><div id="plwarn" style="margin-top:12px"></div><div id="plgraf" style="margin-top:12px"></div><div id="pltab" style="margin-top:12px"></div>`;
     document.querySelectorAll('.tb').forEach(b=>b.onclick=()=>{plTool=b.dataset.tool;document.querySelectorAll('.tb').forEach(x=>x.classList.toggle('on',x===b));$('plcv').style.cursor=plTool==='sel'?'default':'crosshair';});
-    $('plDis').onclick=()=>{plUpdate(true);plMsg('Planta rediseñada.');};$('plFitB').onclick=()=>{plFit();plDraw();};$('plCmp').onclick=plComparar;$('plEdi').onclick=plTraerEdificio;$('plImp').onclick=plImportarSimple;$('plImpE').onclick=plImportarETABS;$('pl_ex').onchange=e=>{const a=e.target.files[0];plLeerExcel(a).then(()=>{e.target.value='';});};
+    $('plDis').onclick=()=>{plUpdate(true);plMsg('Planta rediseñada.');};$('plFitB').onclick=()=>{plFit();plDraw();};$('plCmp').onclick=plComparar;$('plEdi').onclick=()=>plTraerEdificio(!!lsj('bv_edificio_actual'));$('plImp').onclick=plImportarSimple;$('plImpE').onclick=plImportarETABS;$('pl_ex').onchange=e=>{const a=e.target.files[0];plLeerExcel(a).then(()=>{e.target.value='';});};
     $('plLam').onclick=()=>lamAbrir();$('pl3d').onclick=()=>v3dAbrir();$('plRes').onclick=()=>resAbrir();$('plMem').onclick=()=>memAbrir();$('plVerAs').onchange=e=>{plVerAs=e.target.checked;plDraw();};$('plModo').onchange=e=>{PL.vis.modo=e.target.value;plSave();plDraw();};
     $('plGen').onclick=()=>{if(PL.cols.length&&!confirmar())return;PL.etabs=null;ETI=null;plGenerar(PL);plSel=null;plUpdate(true);plFit();plDraw();};
     const set=(id,fn)=>{const e=$(id);if(e)e.onchange=()=>{fn(e);plUpdate(true);};};
@@ -2523,12 +2538,12 @@ document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.quer
 let tmr;document.addEventListener('input',e=>{if(e.target.closest('#t_pla'))return;if(e.target.matches('input,select')&&e.target.id!=='a_cmb'){clearTimeout(tmr);tmr=setTimeout(renderAll,180);}});
 document.addEventListener('change',e=>{if(e.target.closest('#t_pla'))return;if(e.target.matches('select,input[type=checkbox]')&&e.target.id!=='a_cmb'&&e.target.id!=='fOpen')renderAll();});
 $('bPrint').onclick=()=>window.print();$('bCfg').onclick=()=>cfgAbrir();
-$('bSave').onclick=()=>{const b=new Blob([JSON.stringify(collect(),null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='proyecto-base-viva.json';a.click();};
+$('bSave').onclick=()=>{const b=new Blob([JSON.stringify({tipo:'bv-proyecto',edificio:lsj('bv_edificio_modelo'),reacciones:lsj('bv_edificio_reacciones'),actual:lsj('bv_edificio_actual'),cimentacion:{pl:PL,gen:collect(),estado:lsj('bv_cimentacion_estado')}})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='proyecto-base-viva.json';a.click();};
 $('bOpen').onclick=()=>$('fOpen').click();
-$('fOpen').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{apply(JSON.parse(t));renderAll();});};
+$('fOpen').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const o=JSON.parse(t);if(o.tipo==='bv-proyecto'){const c=o.cimentacion||{},w=(k,v)=>v?localStorage.setItem(k,JSON.stringify(v)):localStorage.removeItem(k);w(PLK,c.pl);w('cimenta_v1',c.gen);w('bv_edificio_modelo',o.edificio);w('bv_edificio_reacciones',o.reacciones);w('bv_cimentacion_estado',c.estado);w('bv_edificio_actual',o.actual);location.reload();return;}apply(o);renderAll();}).catch(()=>plMsg('Ese archivo no es un proyecto de Base Viva.'));e.target.value='';};
 try{const s=localStorage.getItem('cimenta_v1');if(s)apply(JSON.parse(s));}catch(e){}
 aplicarCfg();renderAll();
-$('bEdi').onclick=()=>location.href='edificio.html';
+$('bEdi').onclick=()=>location.href='edificio.html';$('fl').onclick=e=>{const b=e.target.closest('[data-f]');if(b&&b.dataset.f)location.href='edificio.html?ver='+b.dataset.f;};flujoCim();
 if(new URLSearchParams(location.search).get('edificio')){history.replaceState(null,'',location.pathname);plTraerEdificio();}
 }
 </script>
