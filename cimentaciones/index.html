@@ -924,8 +924,10 @@ function plateaFEM(PL,g,cols,LN){
   capa(D.xb,'x','inferior ∥X');capa(D.yb,'y','inferior ∥Y');capa(D.xt,'x','superior ∥X');capa(D.yt,'y','superior ∥Y');
   let wmax=0;for(const v of A.w)if(v>wmax)wmax=v;
   const sCol=cols.map((c,ci)=>A.w[nid(colNodes[ci].near[0],colNodes[ci].near[1])]);
+  // giro de cada apoyo por un momento unitario, con contacto completo: rigidez para el edificio
+  const rGiro=()=>{const K=ensamblar(h,new Uint8Array(NN).fill(1));if(!K)return null;return cols.map((c,ci)=>['x','y'].map(e=>{const cn=colNodes[ci],X=e==='x',s=X?cn.sx:cn.sy,m=X?cn.mx:cn.my,o=X?2:1,f=q=>X?xn(q[0]):yn(q[1]),Fv=new Float64Array(n);cn.ns.forEach(q=>{const id=3*nid(q[0],q[1]);if(s>1e-9)Fv[id]+=(f(q)-m)/s;else Fv[id+o]+=1/cn.ns.length;});const u=bandSolve(K,n,bw,Fv);let t=0;cn.ns.forEach(q=>{const id=3*nid(q[0],q[1]);t+=s>1e-9?u[id]*(f(q)-m)/s:u[id+o]/cn.ns.length;});return 1/Math.max(1e-12,t);}));};
   const acero=`inf ${bTx(D.xb.base)} ∥X y ∥Y${D.xb.extra||D.yb.extra?' + bastones':''} · sup ${bTx(D.xt.base)}${D.xt.extra||D.yt.extra?' + bastones':''}`;
-  return{R:{x0,x1,y0,y1},B,L,h,ks,nx,ny,dx,dy,nid,NX,NY,A,D,serv:A.serv,qmax:Math.max(...A.serv.map(s=>s.qmax)),wmax,sCol,okSuelo:A.okSuelo,okP:A.okP,okV:A.okV,
+  return{rGiro,R:{x0,x1,y0,y1},B,L,h,ks,nx,ny,dx,dy,nid,NX,NY,A,D,serv:A.serv,qmax:Math.max(...A.serv.map(s=>s.qmax)),wmax,sCol,okSuelo:A.okSuelo,okP:A.okP,okV:A.okV,
     noConv:[...noConv],ok:!noConv.size&&A.okSuelo&&A.okP&&A.okV&&Object.values(D).every(x=>x.ok),barras,acero,cols};}
 
 /* ===================== INTERFAZ ===================== */
@@ -1467,10 +1469,13 @@ function plTraerEdificio(vivo){const e=vivo===true?lsj('bv_edificio_actual'):lsj
   PL.etabs={joints:e.apoyos.map(a=>({...a,fijo:true})),placas:'',origen:'edificio',t:0.25,hz,firma:e.firma,nom:e.nom,okEd:e.ok,fc:e.fc};PL.cols=[];plArmar();const id=Object.fromEntries(PL.cols.map(c=>[c.n,c.id])),q=man.filter(m=>m.ns.length&&m.ns.every(n=>id[n]!=null&&(c=>c.x>m.R.x0&&c.x<m.R.x1&&c.y>m.R.y0&&c.y<m.R.y1)(PL.cols.find(c=>c.n===n))));
   if(q.length){PL.man=q.map(({ns,...m})=>({...m,cols:ns.map(n=>id[n])}));plUpdate(true);}try{localStorage.setItem('bv_edificio_reacciones',JSON.stringify(e));}catch(x){}plFit();plDraw();
   plMsg(`${PL.cols.length} apoyos recibidos del edificio «${e.nom}».${man.length?` Zapatas manuales conservadas: ${q.length} de ${man.length}.`:''}`);}
+/* Rigidez de cada apoyo (t/m y t·m/rad) para analizar el edificio sobre el suelo */
+function rigApoyos(){const g=G(),k={},by=Object.fromEntries(PL.cols.map(c=>[c.id,c])),r=v=>Math.round(v);if(PL.pla.on){if(PT&&PT.cols){const rg=PL.etabs&&PL.etabs.origen==='edificio'?PT.rGiro():null;if(rg)PT.cols.forEach((c,i)=>{const w=PT.sCol[i];if(!(w>1e-7))return;k[c.n]={kz:r((c.D[0]+c.L[0])/w),ky:r(rg[i][0]),kx:r(rg[i][1])};});}}
+  else{const ks=1200*g.st;ZP.forEach(z=>{const B=RW(z.R),L=RH(z.R),n=z.cols.length;z.cols.forEach(i=>{if(by[i])k[by[i].n]={kz:r(ks*B*L/n),ky:r(ks*L*B**3/12/n),kx:r(ks*B*L**3/12/n)};});});}return k;}
 /* Estado compartido con el edificio */
 function flujoCim(){const E=PL&&PL.etabs&&PL.etabs.origen==='edificio'?PL.etabs:null,v=lsj('bv_edificio_actual'),viejo=E&&v&&v.firma&&v.firma!==E.firma;let ok=false,txt='';
   if(PL&&PL.cols.length){const mal=ZP.filter(z=>!z.ok||z.clash).length+VG.filter(z=>!z.ok).length+MU.filter(m=>!m.ok).length+(PL.pla.on?(PT&&PT.ok?0:1):0),el=PL.pla.on?(PT?`Platea ${F(PT.B)} × ${F(PT.L)} × ${F(PT.h)} m`:'Platea sin equilibrio'):`${ZP.length} zapata${ZP.length===1?'':'s'}`;ok=!mal&&(PL.pla.on?!!PT:ZP.length>0);txt=`${el}: ${ok?'cumple':mal+' con observaciones'}`;}
-  if(E)try{localStorage.setItem('bv_cimentacion_estado',JSON.stringify({firma:E.firma,ok,txt}));}catch(x){}
+  if(E)try{localStorage.setItem('bv_cimentacion_estado',JSON.stringify({firma:E.firma,ok,txt,k:rigApoyos()}));}catch(x){}
   const p=(k,n,t,c,d,a)=>`<button data-f="${k}" class="${c}"${a?' aria-current="step"':''}><i>${c==='ok'?'✓':n}</i><span><b>${t}</b><small>${esc(d)}</small></span></button>`,sv=v?`«${v.nom}»`:'Sin modelo';
   $('fl').innerHTML=p('planta',1,'Modelo',v?'ok':'',sv)+p('sis',2,'Análisis E.030',v?'ok':'',v?'Calculado':'Pendiente')+p('vig',3,'Diseño E.060',v?(v.ok?'ok':'bad'):'',v?(v.ok?'Todo cumple':'Con observaciones'):'Pendiente')+p('',4,'Cimentación E.050',txt?(viejo?'warn':ok?'ok':'bad'):'',viejo?'Desactualizada':txt||'Sin cargas',true);
   const k=$('lk');k.hidden=!(viejo||(E&&E.okEd===false));if(viejo){k.innerHTML='<b>El edificio cambió después de pasar las cargas.</b> <button id="lkA" class="pri">Actualizar cargas</button> <span>Se conservan el suelo, los linderos y tus zapatas manuales.</span>';$('lkA').onclick=()=>plTraerEdificio(true);}else if(E&&E.okEd===false)k.innerHTML='<span>El edificio tiene elementos o derivas que no cumplen: toma esta cimentación como preliminar.</span>';}
