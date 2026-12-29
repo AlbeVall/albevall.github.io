@@ -1,5 +1,5 @@
 // =====================================================================
-//  DISEÑO EDITABLE · Cálculo vivo
+//  DISEÑO EDITABLE · StructoCode
 //  Aplica en todas las páginas lo que el administrador guarda en el
 //  editor (tabla "ajustes", clave "sitio"): colores, tipografía, nombre,
 //  logo, textos de la portada, orden de secciones y aviso destacado.
